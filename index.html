@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurnal OJT Screening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --ink:#16202e; --ink2:#566174; --line:#dfe4ec; --soft:#eef1f6;
+  --btn:#1d66bd; --btn-ink:#ffffff; --bar:#257de0; --off:#8f9bb0; --gap:#f2a600;
+  --good:#17703a; --good-bg:#e3f4e9; --warn:#8f5400; --warn-bg:#fdf0d5; --bad:#a3262a; --bad-bg:#fbe4e4;
+  --font-head:"Space Grotesk","Segoe UI",system-ui,sans-serif; --font-body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --ink:#e8ecf3; --ink2:#9aa5b8; --line:#2b3342; --soft:#222a37;
+  --btn:#3b8ef0; --btn-ink:#0b1220; --bar:#338ced; --off:#6d788c; --gap:#d28e05;
+  --good:#5cc98d; --good-bg:#17301f; --warn:#e8b04a; --warn-bg:#35280d; --bad:#f08a8c; --bad-bg:#3a1c1e; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font-body);margin:0;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance}
+h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:600}
+h3{font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.muted{color:var(--ink2)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.top p{margin:4px 0 0;max-width:62ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.btn{font:inherit;font-weight:600;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:5px 10px;font-size:12.5px}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.tab:focus-visible,tr[tabindex]:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.drop{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;border:1.5px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.drop.over{border-color:var(--bar);background:var(--soft)}
+.drop b{font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--ink2);background:var(--soft);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+#roster tbody tr{cursor:pointer}
+#roster tbody tr:hover{background:var(--soft)}
+#roster tbody tr.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--bar)}
+.pill{display:inline-flex;gap:5px;align-items:center;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start}
+.fields{display:flex;flex-wrap:wrap;gap:10px 14px}
+.fields label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink2);min-width:0}
+.fields input{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;width:min(260px,100%)}
+.prog{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.track{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;background:var(--bar);border-radius:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--bg);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font:700 22px/1.2 var(--font-head);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--ink2)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2);margin:6px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+svg text{fill:var(--ink2);font:11px var(--font-body)}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:5px 10px;align-items:center;margin-top:8px;font-size:13px}
+.hb .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .bar{height:12px;background:var(--soft);border-radius:3px;overflow:hidden}
+.hb .bar i{display:block;height:100%;background:var(--bar);border-radius:0 3px 3px 0}
+.hb .val{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{font:inherit;font-weight:600;color:var(--ink2);background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--bar)}
+.scroll{max-height:460px;overflow:auto}
+.desc{max-width:520px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:2px 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+details.rules summary{cursor:pointer;font-weight:600}
+details.rules ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.switch{display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 9px;font-size:12px;max-width:260px;display:none;white-space:pre-line}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:30;max-width:90vw}
+.empty{padding:28px 12px;text-align:center;color:var(--ink2)}
+@media (prefers-reduced-motion:no-preference){.track i{transition:width .3s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Jurnal OJT Screening</h1>
+      <p class="muted">Upload each student's journal. The page screens the rows, shows where the days are missing, and exports the final report per student. Journals are stored in your Google Spreadsheet, which is the database. <a id="dbLink" href="#" target="_blank" rel="noopener" hidden>Open the spreadsheet</a></p>
+    </div>
+    <div class="actions">
+      <span class="muted" id="status" role="status"></span>
+      <button class="btn ghost" id="clearAll" type="button">Delete all data</button>
+      <button class="btn" id="exportAll" type="button">Export all students (.xlsx)</button>
+    </div>
+  </header>
+
+  <label class="drop" id="drop" for="fileIn">
+    <span><b>Add student journals</b><br><span class="muted">Drop files here, or choose them. Portal journals (.xls) and the combined master workbook (.xlsx) both work. A student with the same name is replaced.</span></span>
+    <span class="btn" role="button">Choose files</span>
+    <input id="fileIn" type="file" multiple accept=".xls,.xlsx,.csv,.html,.htm" hidden>
+  </label>
+  <div id="msg" class="notice" hidden></div>
+
+  <section class="panel" aria-labelledby="rosterH">
+    <h2 id="rosterH">Students</h2>
+    <div class="tablebox" style="margin-top:10px"><table id="roster">
+      <thead><tr><th>Student</th><th>Site</th><th class="num">Rows in</th><th class="num">Kept</th><th class="num">Dropped</th><th class="num">Days logged</th><th class="num">Hours</th><th>Status</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+  </section>
+
+  <section id="detail" class="panel" hidden></section>
+
+  <details class="panel rules">
+    <summary>Screening rules</summary>
+    <ol>
+      <li>An exact duplicate row (same date, attendance, activity, unit, hours and description) is dropped. The first copy stays.</li>
+      <li>Different descriptions on the same date are all kept. They count as separate shifts.</li>
+      <li>A blank, "None" or 0 description is dropped when the same date has a row with a real description.</li>
+      <li>A blank description that is the only row on its date is kept only if it has hours above 0.</li>
+      <li>An OFF row is dropped when the same date has an ON row with a real description.</li>
+    </ol>
+    <label class="switch"><input type="checkbox" id="keepOff" checked><span>Keep OFF days that have no description and 0 hours as a day off. Turn this off to match the earlier Excel workbook, which counted those days as missing.</span></label>
+  </details>
+</div>
+<div id="tip"></div><div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ CONFIG ============ */
+const CONFIG={
+  // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
+  API_URL:"https://script.google.com/macros/s/AKfycbzCOWbhFcSE_mlWNo83vblmgsOHIWNfcfjZristt-bHcSf72ndIm2uix1W1mHEn7ANh/exec"
+};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const isBlank=s=>{const t=String(s==null?'':s).trim().toLowerCase();return t===''||t==='none'||t==='0'};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const dayMs=864e5, tms=iso=>Date.parse(iso+'T00:00:00Z');
+const addDays=(iso,n)=>new Date(tms(iso)+n*dayMs).toISOString().slice(0,10);
+const diffDays=(a,b)=>Math.round((tms(b)-tms(a))/dayMs);
+const serialToIso=n=>new Date(Date.UTC(1899,11,30)+Math.floor(n)*dayMs).toISOString().slice(0,10);
+const isoToSerial=iso=>tms(iso)/dayMs+25569;
+const fmtD=iso=>{const d=new Date(tms(iso));return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const fmtH=h=>(Math.round(h*10)/10).toString();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+function showMsg(t,bad){const e=$('#msg');e.hidden=!t;e.textContent=t||'';}
+
+/* ---------- screening ---------- */
+function screen(rows,keepOff){
+  const real=new Map(),onReal=new Map();
+  for(const r of rows){if(!isBlank(r.desc)){real.set(r.date,(real.get(r.date)||0)+1);if(r.att==='ON')onReal.set(r.date,(onReal.get(r.date)||0)+1)}}
+  const seen=new Set();
+  return rows.map((r,i)=>{
+    const k=[r.date,r.att,r.act,r.unit,r.hours,String(r.desc||'').trim().toLowerCase()].join('|');
+    let flag='KEEP',reason='';
+    if(seen.has(k)){flag='DROP';reason='Exact duplicate'}
+    else{
+      seen.add(k);
+      if(isBlank(r.desc)){
+        if((real.get(r.date)||0)>0){flag='DROP';reason='Blank description, the day has a real entry'}
+        else if(r.att==='OFF'&&keepOff){reason='Day off'}
+        else if(r.hours>0){reason='Blank description, kept (hours above 0)'}
+        else{flag='DROP';reason='Blank description, 0 hours'}
+      }else if(r.att==='OFF'&&(onReal.get(r.date)||0)>0){flag='DROP';reason='OFF row, the day has an ON entry'}
+    }
+    return Object.assign({},r,{i,flag,reason});
+  });
+}
+function analyse(st,keepOff){
+  const rows=screen(st.rows,keepOff), kept=rows.filter(r=>r.flag==='KEEP'), dropped=rows.filter(r=>r.flag==='DROP');
+  const dates=[...new Set(kept.map(r=>r.date))].sort();
+  const out={rows,kept,dropped,dates,days:[],gaps:[],off:0,hours:0,first:null,last:null,start:null,elapsed:0,total:0,extra:0};
+  if(!dates.length)return out;
+  out.first=dates[0];out.last=dates[dates.length-1];
+  out.start=(st.period&&st.period.start&&st.period.start<out.first)?st.period.start:out.first;
+  out.extra=kept.length-dates.length;
+  const by=new Map();for(const r of kept){if(!by.has(r.date))by.set(r.date,[]);by.get(r.date).push(r)}
+  const n=diffDays(out.start,out.last)+1;
+  for(let k=0;k<n;k++){
+    const d=addDays(out.start,k),rs=by.get(d)||[];
+    const hours=rs.filter(r=>r.att==='ON').reduce((a,r)=>a+r.hours,0);
+    const off=rs.length>0&&rs.every(r=>r.att==='OFF');
+    out.days.push({date:d,rows:rs,hours,off,gap:rs.length===0});
+    if(!rs.length)out.gaps.push(d);
+  }
+  out.hours=kept.reduce((a,r)=>a+r.hours,0);out.off=out.days.filter(d=>d.off).length;
+  out.elapsed=n;
+  out.total=(st.period&&st.period.days)||(st.period&&st.period.end?diffDays(st.period.start,st.period.end)+1:0);
+  return out;
+}
+
+/* ---------- parsing ---------- */
+function parsePortalHtml(text,fname){
+  const doc=new DOMParser().parseFromString(text,'text/html'),meta={},rows=[];
+  doc.querySelectorAll('tr').forEach(tr=>{
+    const th=tr.querySelectorAll('th'),td=tr.querySelectorAll('td');
+    if(th.length===1&&td.length===1){meta[th[0].textContent.trim().toLowerCase()]=td[0].textContent.trim()}
+    else if(td.length>=6&&/^\d{4}-\d{2}-\d{2}/.test(td[0].textContent.trim())){
+      const c=[...td].map(x=>x.textContent.replace(/\r/g,'').trim());
+      rows.push({date:c[0].slice(0,10),att:c[1].toUpperCase(),act:c[2],unit:c[3],hours:num(c[4]),desc:c[5]});
+    }
+  });
+  if(!rows.length)return [];
+  const name=meta['nama peserta']||fname.replace(/\.[^.]+$/,'').replace(/^jurnal\s*-\s*/i,'');
+  const site=meta['lokasi ojt']||'';
+  const m=/SITE\s+(.+)$/i.exec(site);
+  const pm=/(\d{4}-\d\d-\d\d)\s*s\/d\s*(\d{4}-\d\d-\d\d)/.exec(meta['periode']||'');
+  const dm=/(\d+)/.exec(meta['durasi']||'');
+  return [{name,lokasi:m?m[1].trim():site,site,source:fname,period:pm?{start:pm[1],end:pm[2],days:dm?+dm[1]:diffDays(pm[1],pm[2])+1}:null,rows}];
+}
+function normDate(v){
+  if(typeof v==='number')return serialToIso(v);
+  const s=String(v||'').trim();let m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(s);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  return '';
+}
+function tableToStudents(aoa,fname){
+  let h=-1,idx={};
+  for(let i=0;i<Math.min(aoa.length,20);i++){
+    const low=(aoa[i]||[]).map(x=>String(x==null?'':x).trim().toLowerCase());
+    if(low.includes('tanggal')&&low.includes('deskripsi')){h=i;low.forEach((t,j)=>{if(t&&!(t in idx))idx[t]=j});break}
+  }
+  if(h<0)return null;
+  const col=n=>idx[n],unitCol=Object.keys(idx).find(k=>k.startsWith('unit'));
+  const g=new Map();
+  for(let i=h+1;i<aoa.length;i++){
+    const r=aoa[i]||[],d=normDate(r[col('tanggal')]);if(!d)continue;
+    const nm=col('nama')!=null?String(r[col('nama')]||'').trim():'';
+    const name=nm||fname.replace(/\.[^.]+$/,'').replace(/^jurnal\s*-\s*/i,'');
+    if(!g.has(name))g.set(name,{name,lokasi:col('lokasi')!=null?String(r[col('lokasi')]||'').trim():'',site:'',source:fname,period:null,rows:[]});
+    g.get(name).rows.push({date:d,att:String(r[col('kehadiran')]||'').trim().toUpperCase(),act:String(r[col('kegiatan')]==null?'':r[col('kegiatan')]),unit:unitCol?String(r[idx[unitCol]]==null?'':r[idx[unitCol]]):'',hours:num(r[col('durasi')]),desc:String(r[col('deskripsi')]==null?'':r[col('deskripsi')])});
+  }
+  return [...g.values()];
+}
+async function inflateRaw(u8){
+  const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function openZip(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);let e=u8.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('not a zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const ents={},td=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    ents[td.decode(u8.subarray(p+46,p+46+nl))]={method,csize,lo};p+=46+nl+el+cl;
+  }
+  return async name=>{
+    const en=ents[name];if(!en)return null;
+    const ln=dv.getUint16(en.lo+26,true),le=dv.getUint16(en.lo+28,true),s=en.lo+30+ln+le,raw=u8.subarray(s,s+en.csize);
+    return td.decode(en.method===0?raw:await inflateRaw(raw));
+  };
+}
+const colIdx=ref=>{const m=/^([A-Z]+)/.exec(ref)[1];let n=0;for(const ch of m)n=n*26+ch.charCodeAt(0)-64;return n-1};
+async function parseXlsx(buf,fname){
+  const get=await openZip(buf),X=t=>new DOMParser().parseFromString(t,'application/xml');
+  const wbx=X(await get('xl/workbook.xml')),rels=X(await get('xl/_rels/workbook.xml.rels'));
+  const target={};for(const r of rels.getElementsByTagName('Relationship'))target[r.getAttribute('Id')]=r.getAttribute('Target');
+  const sst=[];const ss=await get('xl/sharedStrings.xml');
+  if(ss){for(const si of X(ss).getElementsByTagName('si')){let t='';for(const x of si.getElementsByTagName('t')){if(x.parentNode.nodeName!=='rPh')t+=x.textContent}sst.push(t)}}
+  for(const sh of wbx.getElementsByTagName('sheet')){
+    const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    let path=target[rid];if(!path)continue;path=path.startsWith('/')?path.slice(1):'xl/'+path;
+    const xml=await get(path);if(!xml)continue;
+    const aoa=[];
+    for(const row of X(xml).getElementsByTagName('row')){
+      const r=[];
+      for(const c of row.getElementsByTagName('c')){
+        const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';
+        if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+        else if(v){const s=v.textContent;val=t==='s'?sst[+s]:(t==='str'||t==='e'||t==='b')?s:+s}
+        r[colIdx(c.getAttribute('r'))]=val;
+      }
+      aoa[+row.getAttribute('r')-1]=r;
+    }
+    const res=tableToStudents(Array.from(aoa,x=>x||[]),fname);
+    if(res&&res.length)return res;
+  }
+  return [];
+}
+async function readFile(f){
+  const buf=await f.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(400,buf.byteLength))).trimStart().toLowerCase();
+  if(head.startsWith('<')||head.includes('<table'))return parsePortalHtml(new TextDecoder().decode(buf),f.name);
+  if(head.startsWith('pk'))return parseXlsx(buf,f.name);
+  const text=new TextDecoder().decode(buf),sep=text.indexOf('\t')>-1&&text.indexOf(',')<0?'\t':',';
+  return tableToStudents(parseCsv(text,sep),f.name)||[];
+}
+function parseCsv(t,sep){const out=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}else if(ch==='\n'){r.push(c.replace(/\r$/,''));out.push(r);r=[];c=''}else c+=ch}
+  if(c||r.length){r.push(c);out.push(r)}return out}
+
+/* ---------- xlsx writer (no library) ---------- */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const te=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=te.encode(f.name),data=te.encode(f.text),crc=crc32(data),sz=data.length;
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,data);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz;
+  }
+  const cs=cen.reduce((a,p)=>a+p.length,0),en=new DataView(new ArrayBuffer(22));
+  en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(en.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+/* cell: number, string, or {d:'YYYY-MM-DD'} for a date. */
+function sheetXml(header,rows,widths,wrapCol){
+  const all=[header].concat(rows);let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>';
+  widths.forEach((w,i)=>{x+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'});
+  x+='</cols><sheetData>';
+  all.forEach((r,ri)=>{
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach((v,ci)=>{
+      if(v==null||v==='')return;const ref=colName(ci)+(ri+1);
+      if(ri===0)x+='<c r="'+ref+'" s="1" t="inlineStr"><is><t>'+xe(v)+'</t></is></c>';
+      else if(typeof v==='number')x+='<c r="'+ref+'"><v>'+v+'</v></c>';
+      else if(typeof v==='object'&&v.d)x+='<c r="'+ref+'" s="2"><v>'+isoToSerial(v.d)+'</v></c>';
+      else x+='<c r="'+ref+'"'+(ci===wrapCol?' s="3"':'')+' t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  x+='</sheetData>'+(rows.length?'<autoFilter ref="A1:'+colName(header.length-1)+(rows.length+1)+'"/>':'')+'</worksheet>';
+  return x;
+}
+function buildXlsx(sheets){
+  const used=new Set(),names=sheets.map(s=>{let n=s.name.replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31)||'Sheet',b=n,k=2;while(used.has(n.toLowerCase())){n=b.slice(0,28)+' '+k++}used.add(n.toLowerCase());return n});
+  const f=[];
+  f.push({name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'});
+  f.push({name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'});
+  f.push({name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map((n,i)=>'<sheet name="'+xe(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'});
+  f.push({name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'});
+  f.push({name:'xl/styles.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'});
+  sheets.forEach((s,i)=>f.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',text:sheetXml(s.header,s.rows,s.widths,s.wrapCol)}));
+  return zipStore(f);
+}
+
+/* ---------- exports ---------- */
+const FINAL_HEAD=['Tanggal','Kehadiran','Kegiatan','Unit / Alat Berat','Durasi','Deskripsi','Nama','Lokasi','Tahun','Month'];
+const FINAL_W=[13,11,36,26,8,60,26,12,7,8];
+function finalRows(st,a){
+  return a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i).map(r=>[{d:r.date},r.att,r.act,r.unit,r.hours,r.desc,st.name,st.lokasi,+r.date.slice(0,4),MON[+r.date.slice(5,7)-1]]);
+}
+function summaryPairs(st,a){
+  const by={};a.dropped.forEach(r=>by[r.reason]=(by[r.reason]||0)+1);
+  const p=[['Name',st.name],['Lokasi',st.lokasi],['Site',st.site||''],['Period',st.period?st.period.start+' to '+st.period.end+' ('+st.period.days+' days)':''],['Source file',st.source||''],['Rows in file',st.rows.length],['Rows kept',a.kept.length],['Rows dropped',a.dropped.length]];
+  Object.keys(by).forEach(k=>p.push(['  Dropped: '+k,by[k]]));
+  p.push(['Days logged',a.dates.length],['Gap days (no entry)',a.gaps.length],['Days off',a.off],['Rows beyond one per day',a.extra],['Total hours',a.hours],['First entry',a.first||''],['Last entry',a.last||'']);
+  return p;
+}
+function studentSheets(st,a){
+  return [
+    {name:'Final report',header:FINAL_HEAD,rows:finalRows(st,a),widths:FINAL_W,wrapCol:5},
+    {name:'Summary',header:['Item','Value'],rows:summaryPairs(st,a),widths:[40,40]},
+    {name:'Dropped rows',header:['Tanggal','Kehadiran','Kegiatan','Unit / Alat Berat','Durasi','Deskripsi','Reason'],rows:a.dropped.map(r=>[{d:r.date},r.att,r.act,r.unit,r.hours,r.desc,r.reason]),widths:[13,11,36,26,8,60,40],wrapCol:5},
+    {name:'Gap days',header:['Tanggal','Day'],rows:a.gaps.map(d=>[{d},DOW[new Date(tms(d)).getUTCDay()]]),widths:[13,8]}
+  ];
+}
+async function saveFile(filename,data){
+  try{
+    const blob=data instanceof Blob?data:new Blob([data],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Downloading '+filename);
+  }catch(e){toast('The download did not start. Use "Write to spreadsheet" and download from Google Sheets instead.')}
+}
+async function writeSheet(id){
+  const st=S.students.find(s=>s.id===id);if(!st)return;const a=analyse(st,S.keepOff);
+  const rows=finalRows(st,a).map(r=>[r[0].d,r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]]);
+  let res=null;
+  const ok=await guard('Writing the final sheet',async()=>{res=await run('writeFinalSheet',st.name,rows)});
+  if(ok&&res){showMsg('');const e=$('#msg');e.hidden=false;e.textContent='Final report written to the sheet "'+res.sheet+'" ('+res.count+' rows). ';const l=document.createElement('a');l.href=res.url;l.target='_blank';l.rel='noopener';l.textContent='Open it';e.appendChild(l)}
+}
+const safeName=s=>String(s).replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
+async function exportOne(id){
+  const st=S.students.find(s=>s.id===id);if(!st)return;const a=analyse(st,S.keepOff);
+  await saveFile('Final report - '+safeName(st.name)+'.xlsx',buildXlsx(studentSheets(st,a)));
+}
+async function exportCsv(id){
+  const st=S.students.find(s=>s.id===id);if(!st)return;const a=analyse(st,S.keepOff);
+  const q=v=>{const s=v&&v.d?v.d:String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const csv='\ufeff'+[FINAL_HEAD].concat(finalRows(st,a)).map(r=>r.map(q).join(',')).join('\r\n');
+  await saveFile('Final report - '+safeName(st.name)+'.csv',csv);
+}
+async function exportAll(){
+  if(!S.students.length)return;
+  const all=S.students.map(st=>({st,a:analyse(st,S.keepOff)}));
+  const sheets=[{name:'Summary',header:['Student','Lokasi','Rows in','Kept','Dropped','Days logged','Gap days','Days off','Hours','First entry','Last entry'],
+    rows:all.map(({st,a})=>[st.name,st.lokasi,st.rows.length,a.kept.length,a.dropped.length,a.dates.length,a.gaps.length,a.off,a.hours,a.first?{d:a.first}:'',a.last?{d:a.last}:'']),widths:[28,14,9,8,9,11,9,10,9,13,13]}];
+  all.forEach(({st,a})=>sheets.push({name:st.name,header:FINAL_HEAD,rows:finalRows(st,a),widths:FINAL_W,wrapCol:5}));
+  await saveFile('OJT final reports - all students.xlsx',buildXlsx(sheets));
+}
+
+/* ---------- state ---------- */
+const S={students:[],sel:null,tab:'kept',keepOff:true,loading:true,url:''};
+const slug=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+/* Calls a function of Code.gs through the Apps Script web app (POST, text/plain avoids a CORS preflight). */
+const run=async(fn,...args)=>{
+  if(!CONFIG.API_URL)throw new Error('Paste the Apps Script /exec URL into CONFIG.API_URL.');
+  let res;
+  try{res=await fetch(CONFIG.API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args})})}
+  catch(e){throw new Error('Cannot reach the server. Check your connection and the deployment URL.')}
+  let j;try{j=JSON.parse(await res.text())}catch(e){throw new Error('Apps Script did not return JSON. Check the deployment: Who has access must be Anyone.')}
+  if(!j.ok)throw new Error(j.message||'Server error');
+  return j.data;
+};
+const errText=e=>String((e&&e.message)||e||'unknown error').replace(/^Error:\s*/,'');
+function setStatus(t){$('#status').textContent=t||''}
+async function load(){
+  setStatus('Loading from the spreadsheet...');
+  try{
+    const d=await run('loadAll');
+    S.students=d.students.map(s=>({id:s.id,name:s.name,lokasi:s.lokasi,site:s.site,source:s.source,period:s.period,rows:s.rows.map(r=>({date:r[0],att:r[1],act:r[2],unit:r[3],hours:r[4],desc:r[5]}))}));
+    S.keepOff=d.settings.keepOff!==false;S.url=d.url||'';S.sel=S.students[0]?S.students[0].id:null;
+    showMsg('');
+  }catch(e){showMsg('Could not load the spreadsheet: '+errText(e))}
+  S.loading=false;setStatus('');render();
+}
+async function pushStudent(st,label){
+  await run('saveStudent',{id:st.id,name:st.name,lokasi:st.lokasi,site:st.site||'',source:st.source||'',period:st.period,rowCount:st.rows.length});
+  for(let i=0;i<st.rows.length;i+=400){
+    setStatus(label+': '+Math.min(i+400,st.rows.length)+' of '+st.rows.length+' rows');
+    await run('appendRows',st.id,st.rows.slice(i,i+400).map(r=>[r.date,r.att,r.act,r.unit,r.hours,r.desc]));
+  }
+}
+async function guard(label,fn){
+  setStatus(label+'...');
+  try{await fn();setStatus('Saved to the spreadsheet');setTimeout(()=>setStatus(''),2500);return true}
+  catch(e){setStatus('');showMsg(label+' failed: '+errText(e));return false}
+}
+async function addFiles(files){
+  const list=[...files];if(!list.length)return;showMsg('');let added=0,problems=[];
+  for(const f of list){
+    let res;
+    try{res=await readFile(f)}catch(e){problems.push(f.name+': could not be read ('+errText(e)+').');continue}
+    if(!res||!res.length){problems.push(f.name+': no journal rows found (expected the columns Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi, Deskripsi).');continue}
+    for(const st of res){
+      const old=S.students.find(x=>slug(x.name)===slug(st.name));
+      let id=old?old.id:slug(st.name);
+      if(!old){let n=2;const base=id;while(S.students.some(x=>x.id===id))id=base+'-'+n++}
+      st.id=id;
+      const ok=await guard('Saving '+st.name,()=>pushStudent(st,'Saving '+st.name));
+      if(!ok)continue;
+      const k=S.students.findIndex(x=>x.id===id);if(k>=0)S.students[k]=st;else S.students.push(st);
+      S.sel=id;added++;render();
+    }
+  }
+  if(problems.length)showMsg(problems.join(' '));
+  if(added)toast(added+' student'+(added>1?'s':'')+' saved');
+  render();
+}
+
+/* ---------- render ---------- */
+function statusPill(a){
+  if(!a.dates.length)return '<span class="pill bad">▲ No rows kept</span>';
+  return a.gaps.length?'<span class="pill warn">▲ '+a.gaps.length+' gap day'+(a.gaps.length>1?'s':'')+'</span>':'<span class="pill good">✓ No gaps</span>';
+}
+function renderRoster(){
+  const tb=$('#roster tbody');
+  if(!S.students.length){tb.innerHTML='<tr><td colspan="9" class="empty">'+(S.loading?'Loading from the spreadsheet...':'No students yet. Add a journal file above.')+'</td></tr>';return}
+  tb.innerHTML=S.students.map(st=>{const a=analyse(st,S.keepOff);
+    return '<tr data-id="'+esc(st.id)+'" tabindex="0" class="'+(st.id===S.sel?'sel':'')+'"><td><b>'+esc(st.name)+'</b></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+st.rows.length+'</td><td class="num">'+a.kept.length+'</td><td class="num">'+a.dropped.length+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+'</td><td><button class="btn ghost small" data-rm="'+esc(st.id)+'" type="button">Remove</button></td></tr>'}).join('');
+}
+function hbars(entries,unit){
+  if(!entries.length)return '<p class="muted">Nothing to show.</p>';
+  const max=Math.max(...entries.map(e=>e[1]))||1;
+  return '<div class="hb">'+entries.map(e=>'<span class="lab" title="'+esc(e[0])+'">'+esc(e[0])+'</span><span class="bar"><i style="width:'+(e[1]/max*100).toFixed(1)+'%"></i></span><span class="val">'+fmtH(e[1])+' '+unit+'</span>').join('')+'</div>';
+}
+function group(kept,key,blankLabel){
+  const m=new Map();for(const r of kept){if(r.att!=='ON'||!r.hours)continue;const k=isBlank(r[key])?blankLabel:r[key];m.set(k,(m.get(k)||0)+r.hours)}
+  let e=[...m.entries()].sort((a,b)=>b[1]-a[1]);
+  if(e.length>8){const rest=e.slice(7).reduce((a,x)=>a+x[1],0);e=e.slice(0,7).concat([['Other ('+(e.length-7)+')',rest]])}
+  return e;
+}
+function tableHtml(rows,withReason){
+  if(!rows.length)return '<div class="empty">Nothing here.</div>';
+  return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th>'+(withReason?'<th>Reason</th>':'')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr><td style="white-space:nowrap">'+esc(fmtD(r.date))+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td>'+(withReason?'<td>'+esc(r.reason)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>';
+}
+function renderDetail(){
+  const box=$('#detail'),st=S.students.find(s=>s.id===S.sel);
+  if(!st){box.hidden=true;return}
+  box.hidden=false;const a=analyse(st,S.keepOff);
+  const pct=a.total?Math.min(100,a.elapsed/a.total*100):0;
+  const tabs=[['kept','Kept rows ('+a.kept.length+')'],['dropped','Dropped rows ('+a.dropped.length+')'],['gaps','Gap days ('+a.gaps.length+')']];
+  let body='';
+  if(S.tab==='kept')body=tableHtml(a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false);
+  else if(S.tab==='dropped')body=tableHtml(a.dropped,true);
+  else body=a.gaps.length?'<p class="muted" style="margin-top:0">Days between '+esc(fmtD(a.start))+' and '+esc(fmtD(a.last))+' that have no kept row.</p><div class="chips">'+a.gaps.map(d=>'<span>'+esc(fmtD(d))+'</span>').join('')+'</div>':'<div class="empty">No gap days between the start and the last entry.</div>';
+  box.innerHTML=
+   '<div class="head"><div class="fields"><label>Name<input id="fName" value="'+esc(st.name)+'"></label><label>Lokasi (goes into the report)<input id="fLok" value="'+esc(st.lokasi)+'"></label></div>'+
+   '<div class="actions"><button class="btn ghost" id="wrSheet" type="button">Write to spreadsheet</button><button class="btn ghost" id="expCsv" type="button">CSV</button><button class="btn" id="expOne" type="button">Final report (.xlsx)</button></div></div>'+
+   '<p class="muted" style="margin:8px 0 0">'+esc(st.site||'')+(st.period?' · Period '+esc(st.period.start)+' to '+esc(st.period.end):'')+'</p>'+
+   (a.total?'<div class="prog"><div class="track"><i style="width:'+pct.toFixed(1)+'%"></i></div><span class="muted">Day '+a.elapsed+' of '+a.total+' of the program, up to the last entry on '+esc(a.last?fmtD(a.last):'-')+'</span></div>':'')+
+   '<div class="kpis"><div class="kpi"><b>'+a.kept.length+'</b><span>rows kept, of '+st.rows.length+'</span></div><div class="kpi"><b>'+fmtH(a.hours)+'</b><span>hours logged</span></div><div class="kpi"><b>'+a.dates.length+'</b><span>days with an entry</span></div><div class="kpi"><b>'+a.gaps.length+'</b><span>gap days</span></div><div class="kpi"><b>'+a.off+'</b><span>days off</span></div></div>'+
+   '<div class="charts" style="margin-top:18px"><div style="grid-column:1/-1;min-width:0"><h3>Hours per day</h3><div class="legend"><span><i style="background:var(--bar)"></i>Hours on a work day</span><span><i style="background:var(--off)"></i>Day off</span><span><i style="background:var(--gap);opacity:.5"></i>Gap, no entry</span></div><div id="tl"></div></div>'+
+   '<div><h3>Hours by activity</h3>'+hbars(group(a.kept,'act','No activity label'),'h')+'</div><div><h3>Hours by unit</h3>'+hbars(group(a.kept,'unit','No unit'),'h')+'</div></div>'+
+   '<div style="margin-top:22px"><div class="tabs" role="tablist">'+tabs.map(t=>'<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'" type="button">'+esc(t[1])+'</button>').join('')+'</div>'+body+'</div>';
+  S.cur={st,a};drawTimeline();
+}
+function drawTimeline(){
+  const el=$('#tl');if(!el||!S.cur)return;const days=S.cur.a.days;
+  if(!days.length){el.innerHTML='<p class="muted">No rows kept.</p>';return}
+  const W=Math.max(280,el.clientWidth||600),H=200,m={l:32,r:6,t:8,b:22},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const maxH=Math.max(12,Math.ceil(Math.max(...days.map(d=>d.hours))/4)*4),bw=iw/days.length,gapPx=bw>4?1.5:(bw>2?.6:0);
+  const y=v=>m.t+ih-v/maxH*ih;let s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Hours logged per day">';
+  [0,maxH/2,maxH].forEach(t=>{s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(m.l-5)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>'});
+  const nm=days.findIndex((d,k)=>k>0&&d.date.slice(8)==='01');
+  days.forEach((d,i)=>{
+    const x=m.l+i*bw;
+    if(d.gap)s+='<rect x="'+x.toFixed(2)+'" y="'+m.t+'" width="'+bw.toFixed(2)+'" height="'+ih+'" fill="var(--gap)" opacity=".28"/>';
+    else if(d.off&&!d.hours)s+='<rect x="'+(x+gapPx/2).toFixed(2)+'" y="'+(m.t+ih-4)+'" width="'+Math.max(1,bw-gapPx).toFixed(2)+'" height="4" fill="var(--off)"/>';
+    else{const h=d.hours/maxH*ih;s+='<rect x="'+(x+gapPx/2).toFixed(2)+'" y="'+(m.t+ih-h).toFixed(2)+'" width="'+Math.max(1,bw-gapPx).toFixed(2)+'" height="'+Math.max(1,h).toFixed(2)+'" rx="'+(bw>6?1.5:0)+'" fill="'+(d.off?'var(--off)':'var(--bar)')+'"/>'}
+    if((i===0&&!(nm>=0&&nm*bw<46))||d.date.slice(8)==='01'){s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':'middle')+'">'+(d.date.slice(8)==='01'?MON[+d.date.slice(5,7)-1]:d.date.slice(8)+' '+MON[+d.date.slice(5,7)-1])+'</text>'}
+  });
+  s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'" stroke="var(--off)" stroke-width="1"/>';
+  s+='<rect id="hov" x="0" y="'+m.t+'" width="'+Math.max(1,bw).toFixed(2)+'" height="'+ih+'" fill="var(--ink)" opacity="0" pointer-events="none"/><rect id="hit" x="'+m.l+'" y="'+m.t+'" width="'+iw+'" height="'+ih+'" fill="transparent"/></svg>';
+  el.innerHTML=s;
+  const hit=el.querySelector('#hit'),hov=el.querySelector('#hov'),tip=$('#tip');
+  const show=e=>{
+    const r=hit.getBoundingClientRect(),i=Math.max(0,Math.min(days.length-1,Math.floor((e.clientX-r.left)/r.width*days.length))),d=days[i];
+    hov.setAttribute('x',(m.l+i*bw).toFixed(2));hov.setAttribute('opacity','.08');
+    const items=d.rows.map(x=>(isBlank(x.act)?'(no label)':x.act)+' · '+fmtH(x.hours)+' h').slice(0,5).join('\n');
+    tip.textContent=fmtD(d.date)+'\n'+(d.gap?'No entry':d.off&&!d.hours?'Day off':fmtH(d.hours)+' h')+(items&&!d.gap?'\n'+items:'');
+    tip.style.display='block';const tx=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12);tip.style.left=Math.max(8,tx)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px';
+  };
+  hit.addEventListener('mousemove',show);hit.addEventListener('click',show);
+  hit.addEventListener('mouseleave',()=>{tip.style.display='none';hov.setAttribute('opacity','0')});
+}
+function render(){
+  $('#keepOff').checked=S.keepOff;const dl=$('#dbLink');dl.hidden=!S.url;if(S.url)dl.href=S.url;
+  $('#exportAll').disabled=!S.students.length;
+  renderRoster();renderDetail();
+}
+
+/* ---------- events ---------- */
+$('#fileIn').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('#roster').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){e.stopPropagation();const id=rm.dataset.rm,st=S.students.find(s=>s.id===id);if(rm.dataset.sure!==id){rm.dataset.sure=id;rm.textContent='Click again to delete';setTimeout(()=>{rm.dataset.sure='';rm.textContent='Remove'},3500);return}guard('Deleting '+(st?st.name:''),()=>run('deleteStudent',id)).then(ok=>{if(!ok)return;S.students=S.students.filter(s=>s.id!==id);if(S.sel===id)S.sel=S.students[0]?S.students[0].id:null;render()});return}
+  const tr=e.target.closest('tr[data-id]');if(tr){S.sel=tr.dataset.id;S.tab='kept';render()}
+});
+$('#roster').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-id]')){e.preventDefault();S.sel=e.target.dataset.id;S.tab='kept';render()}});
+$('#detail').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;renderDetail();return}
+  if(e.target.id==='expOne')exportOne(S.sel);if(e.target.id==='expCsv')exportCsv(S.sel);if(e.target.id==='wrSheet')writeSheet(S.sel);
+});
+$('#detail').addEventListener('change',e=>{
+  const st=S.students.find(s=>s.id===S.sel);if(!st)return;
+  if(e.target.id==='fName'&&e.target.value.trim())st.name=e.target.value.trim();
+  if(e.target.id==='fLok')st.lokasi=e.target.value.trim();
+  render();guard('Saving',()=>run('updateStudent',st.id,st.name,st.lokasi));
+});
+$('#keepOff').addEventListener('change',e=>{S.keepOff=e.target.checked;render();guard('Saving the setting',()=>run('saveSettings',{keepOff:S.keepOff}))});
+$('#exportAll').addEventListener('click',exportAll);
+$('#clearAll').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to delete everything';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete all data'},4000);return}
+  b.dataset.sure='';b.textContent='Delete all data';
+  guard('Deleting all data',()=>run('deleteEverything')).then(ok=>{if(ok){S.students=[];S.sel=null;render()}});
+});
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(drawTimeline,80)}).observe(document.body);
+render();load();
+</script>
+</body>
+</html>
