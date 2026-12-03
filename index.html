@@ -130,7 +130,13 @@ html.dark .topbar{background:rgba(14,26,44,.92)}
 .kicker{font-size:.68rem;font-weight:800;letter-spacing:.2em;color:var(--cyan)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:8px}
 .kpi-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
-.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s}
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s;text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
+.kpi-label,.kpi-value,.kpi-sub{display:block}
+.kpi-more{margin-top:4px;font-size:.72rem;font-weight:700;color:var(--blue);display:inline-flex;align-items:center;gap:4px}
+html.dark .kpi-more{color:#93c5fd}
+.kpi-more i,.stat .more i{transition:transform .15s}
+.kpi:hover .kpi-more i,.stat:hover .more i{transform:translateX(3px)}
+.kpi:focus-visible,.stat:focus-visible{outline:3px solid rgba(34,211,238,.55);outline-offset:2px}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(37,99,235,.14)}
 .kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .kpi-label{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:4px}
@@ -138,7 +144,11 @@ html.dark .topbar{background:rgba(14,26,44,.92)}
 .ico-blue{background:rgba(37,99,235,.12);color:#2563eb}.ico-green{background:rgba(16,185,129,.14);color:#059669}.ico-violet{background:rgba(124,58,237,.13);color:#7c3aed}.ico-amber{background:rgba(245,158,11,.16);color:#d97706}.ico-slate{background:var(--soft);color:var(--muted)}
 .kpi-value{font-size:clamp(1.3rem,1.8vw,1.75rem);font-weight:900;line-height:1.15}
 .kpi-sub{font-size:.72rem;color:var(--muted)}
-.stat{border-radius:14px;padding:14px 16px;min-width:0}
+.stat{border-radius:14px;padding:14px 16px;min-width:0;border:0;text-align:left;font:inherit;color:inherit;width:100%;display:block}
+.stat .l,.stat .v,.stat .more{display:block}
+.stat .more{font-size:.68rem;font-weight:700;color:var(--muted);margin-top:2px}
+button.stat{cursor:pointer;transition:transform .15s,box-shadow .15s}
+button.stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(37,99,235,.12)}
 .stat .l{font-size:.74rem;color:var(--muted)}
 .stat .v{font-size:1.5rem;font-weight:900;margin-top:2px}
 .stat-blue{background:rgba(37,99,235,.09)}.stat-blue .v{color:#1d4ed8}
@@ -244,10 +254,31 @@ html.dark .rule-n{color:#93c5fd}
   .split{grid-template-columns:minmax(0,1fr)}
   .list-panel{position:static;max-height:360px}
 }
-#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:.74rem;max-width:260px;display:none;white-space:pre-line}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:.84rem;font-weight:600;display:none;z-index:70;max-width:90vw}
+#tip{position:fixed;z-index:90;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:.74rem;max-width:260px;display:none;white-space:pre-line}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:.84rem;font-weight:600;display:none;z-index:95;max-width:90vw}
 @media(max-width:767px){#toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- popups, charts, calendar ---------- */
+.mbg{position:fixed;inset:0;z-index:80;background:rgba(2,6,23,.58);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:min(860px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px rgba(2,6,23,.45);animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.mhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.mhead h2{font-size:1.2rem;font-weight:900}
+.mtl{flex:1;min-width:0}
+.mbody{padding:18px 20px 24px;display:flex;flex-direction:column;gap:22px}
+.msec h3{margin-bottom:10px}
+.msec a{color:var(--blue);font-weight:800;text-transform:none;letter-spacing:0}
+.cc{width:100%;height:auto;display:block}
+.cc .v{fill:var(--text);font-weight:700}
+.heatwrap{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.heatdow{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font-size:10px;line-height:14px;color:var(--muted);flex:none}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);grid-auto-columns:14px;gap:3px}
+.heat i{border-radius:3px;background:var(--soft);display:block}
+.heat .pad0{background:transparent}
+.heat .h1{background:rgba(37,99,235,.3)}.heat .h2{background:rgba(37,99,235,.5)}.heat .h3{background:rgba(37,99,235,.75)}.heat .h4{background:#2563eb}
+.heat .c-gap{background:var(--gap);opacity:.6}.heat .c-off{background:var(--off)}
+@media(max-width:767px){.mbg{align-items:flex-end;padding:0}.modal{border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh}}
 </style>
 </head>
 <body>
@@ -294,6 +325,7 @@ html.dark .rule-n{color:#93c5fd}
 </nav>
 
 <input id="fileIn" type="file" multiple accept=".xls,.xlsx,.csv,.html,.htm" hidden>
+<div id="modal"></div>
 <div id="tip"></div><div id="toast" role="status"></div>
 
 <script>
@@ -649,8 +681,8 @@ function tableHtml(rows,withReason){
   return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th>'+(withReason?'<th>Reason</th>':'')+'</tr></thead><tbody>'+
     rows.map(r=>'<tr><td style="white-space:nowrap">'+esc(fmtD(r.date))+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td>'+(withReason?'<td>'+esc(r.reason)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>';
 }
-function drawTimeline(){
-  const el=$('#tl');if(!el||!S.cur)return;const days=S.cur.a.days;
+function drawTimeline(){const el=$('#tl');if(el&&S.cur)drawTimelineIn(el,S.cur.a.days)}
+function drawTimelineIn(el,days){
   if(!days.length){el.innerHTML='<p class="muted">No rows kept.</p>';return}
   const W=Math.max(280,el.clientWidth||600),H=200,m={l:32,r:6,t:8,b:22},iw=W-m.l-m.r,ih=H-m.t-m.b;
   const maxH=Math.max(12,Math.ceil(Math.max(...days.map(d=>d.hours))/4)*4),bw=iw/days.length,gapPx=bw>4?1.5:(bw>2?.6:0);
@@ -661,7 +693,7 @@ function drawTimeline(){
     const x=m.l+i*bw;
     if(d.gap)s+='<rect x="'+x.toFixed(2)+'" y="'+m.t+'" width="'+bw.toFixed(2)+'" height="'+ih+'" fill="var(--gap)" opacity=".28"/>';
     else if(d.off&&!d.hours)s+='<rect x="'+(x+gapPx/2).toFixed(2)+'" y="'+(m.t+ih-4)+'" width="'+Math.max(1,bw-gapPx).toFixed(2)+'" height="4" fill="var(--off)"/>';
-    else{const h=d.hours/maxH*ih;s+='<rect x="'+(x+gapPx/2).toFixed(2)+'" y="'+(m.t+ih-h).toFixed(2)+'" width="'+Math.max(1,bw-gapPx).toFixed(2)+'" height="'+Math.max(1,h).toFixed(2)+'" rx="'+(bw>6?1.5:0)+'" fill="'+(d.off?'var(--off)':'var(--bar)')+'"/>'}
+    else if(d.hours>0){const h=d.hours/maxH*ih;s+='<rect x="'+(x+gapPx/2).toFixed(2)+'" y="'+(m.t+ih-h).toFixed(2)+'" width="'+Math.max(1,bw-gapPx).toFixed(2)+'" height="'+Math.max(1,h).toFixed(2)+'" rx="'+(bw>6?1.5:0)+'" fill="'+(d.off?'var(--off)':'var(--bar)')+'"/>'}
     if((i===0&&!(nm>=0&&nm*bw<46))||d.date.slice(8)==='01'){s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':'middle')+'">'+(d.date.slice(8)==='01'?MON[+d.date.slice(5,7)-1]:d.date.slice(8)+' '+MON[+d.date.slice(5,7)-1])+'</text>'}
   });
   s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'" stroke="var(--off)" stroke-width="1"/>';
@@ -705,8 +737,8 @@ function totals(){
   for(const st of S.students){const a=an(st);t.rows+=st.rows.length;t.kept+=a.kept.length;t.dropped+=a.dropped.length;t.hours+=a.hours;t.days+=a.dates.length;t.gaps+=a.gaps.length;if(a.gaps.length)t.withGaps++}
   return t;
 }
-const kpi=(ico,cls,label,val,sub)=>'<div class="card kpi"><div class="kpi-top"><div class="kpi-label">'+label+'</div><div class="kpi-ico ico-'+cls+'"><i class="ph '+ico+'"></i></div></div><div class="kpi-value">'+val+'</div><div class="kpi-sub">'+sub+'</div></div>';
-const stat=(cls,l,v)=>'<div class="stat stat-'+cls+'"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';
+const kpi=(key,ico,cls,label,val,sub)=>'<button type="button" class="card kpi" data-a="card" data-s="all" data-k="'+key+'"><span class="kpi-top"><span class="kpi-label">'+label+'</span><span class="kpi-ico ico-'+cls+'"><i class="ph '+ico+'"></i></span></span><span class="kpi-value">'+val+'</span><span class="kpi-sub">'+sub+'</span><span class="kpi-more">View details <i class="ph ph-arrow-right"></i></span></button>';
+const stat=(key,cls,l,v)=>'<button type="button" class="stat stat-'+cls+'" data-a="card" data-s="one" data-k="'+key+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">Details <i class="ph ph-arrow-right"></i></span></button>';
 const dropHtml=big=>'<label class="drop'+(big?' big':'')+'" for="fileIn"><i class="ph ph-cloud-arrow-up drop-ico"></i><span class="drop-t"><b>Add student journals</b><span class="muted">Drop files here, or choose them. Portal journals (.xls) and the combined master workbook (.xlsx) both work. A student with the same name is replaced.</span></span><span class="btn primary" role="button">Choose files</span></label>';
 
 /* ---------- views ---------- */
@@ -722,12 +754,13 @@ function viewOverview(){
   const lead=t.withGaps?t.withGaps+' of '+t.n+' student'+(t.n>1?'s':'')+' have missing days. Open a student to see which dates.':(t.n>1?'All '+t.n+' students have':'The student has')+' a complete journal.';
   return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Journal screening overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button></div></section>'+
   '<div class="kpi-grid">'+
-    kpi('ph-users-three','blue','Students',t.n,t.withGaps+' with gap days')+
-    kpi('ph-funnel','violet','Rows kept',t.kept,'of '+t.rows+' rows in · '+t.dropped+' dropped')+
-    kpi('ph-clock','green','Hours logged',fmtH(t.hours),'across all students')+
-    kpi('ph-calendar-check','blue','Days logged',t.days,'days with an entry')+
-    kpi('ph-warning','amber','Gap days',t.gaps,'days without an entry')+
+    kpi('students','ph-users-three','blue','Students',t.n,t.withGaps+' with gap days')+
+    kpi('rows','ph-funnel','violet','Rows kept',t.kept,'of '+t.rows+' rows in · '+t.dropped+' dropped')+
+    kpi('hours','ph-clock','green','Hours logged',fmtH(t.hours),'across all students')+
+    kpi('days','ph-calendar-check','blue','Days logged',t.days,'days with an entry')+
+    kpi('gaps','ph-warning','amber','Gap days',t.gaps,'days without an entry')+
   '</div>'+
+  '<section class="card pad"><div class="card-h"><h2>Hours per day</h2><span class="muted small">All students combined</span></div><div class="legend"><span><i style="background:var(--bar)"></i>Hours logged that day</span></div><div id="otl"></div></section>'+
   '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Most gap days first</span></div><div class="alist">'+
     ranked.slice(0,6).map(({st,a})=>'<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(a.elapsed?Math.min(100,a.dates.length/a.elapsed*100):0).toFixed(1)+'%"></i></span><small class="muted">'+a.dates.length+' of '+a.elapsed+' days logged</small></span>'+statusPill(a)+'</button>').join('')+
   '</div></section><div class="col"><section class="card pad"><div class="card-h"><h2>Hours by student</h2></div>'+hbars(hours,'h')+'</section>'+
@@ -766,7 +799,7 @@ function detailHtml(st){
     '<div class="fields"><label>Name<input id="fName" class="input" value="'+esc(st.name)+'"></label><label>Lokasi (goes into the report)<input id="fLok" class="input" value="'+esc(st.lokasi)+'"></label></div>'+
     (a.total?'<div class="prog"><div class="track"><i style="width:'+pct.toFixed(1)+'%"></i></div><span class="muted small">Day '+a.elapsed+' of '+a.total+' of the program, up to the last entry on '+esc(a.last?fmtD(a.last):'-')+'</span></div>':'')+
   '</div>'+
-  '<div class="stats">'+stat('blue','Rows kept, of '+st.rows.length,a.kept.length)+stat('green','Hours logged',fmtH(a.hours))+stat('purple','Days with an entry',a.dates.length)+stat('amber','Gap days',a.gaps.length)+stat('slate','Days off',a.off)+'</div>'+
+  '<div class="stats">'+stat('rows','blue','Rows kept, of '+st.rows.length,a.kept.length)+stat('hours','green','Hours logged',fmtH(a.hours))+stat('days','purple','Days with an entry',a.dates.length)+stat('gaps','amber','Gap days',a.gaps.length)+stat('off','slate','Days off',a.off)+'</div>'+
   '<div class="card pad"><h3>Hours per day</h3><div class="legend"><span><i style="background:var(--bar)"></i>Hours on a work day</span><span><i style="background:var(--off)"></i>Day off</span><span><i style="background:var(--gap);opacity:.5"></i>Gap, no entry</span></div><div id="tl"></div></div>'+
   '<div class="charts"><div class="card pad"><h3>Hours by activity</h3>'+hbars(group(a.kept,'act','No activity label'),'h')+'</div><div class="card pad"><h3>Hours by unit</h3>'+hbars(group(a.kept,'unit','No unit'),'h')+'</div></div>'+
   '<div class="card pad"><div class="tabs" role="tablist">'+tabs.map(t=>'<button class="tab" role="tab" data-a="tab" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'" type="button">'+esc(t[1])+'</button>').join('')+'</div>'+body+'</div>';
@@ -825,7 +858,7 @@ function render(){
   $('#exportAll').disabled=!S.students.length;
   renderSide();
   $('#view').innerHTML=(VIEWS[S.view]||viewOverview)();
-  drawTimeline();
+  drawTimeline();drawOverviewTl();
 }
 function go(v){S.view=v;S.drawer=false;render();window.scrollTo({top:0})}
 
@@ -839,9 +872,12 @@ function twoClick(b,label,fn){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.tagName==='A')e.preventDefault();
   switch(b.dataset.a){
+    case 'card':openCard(b.dataset.s,b.dataset.k,b);break;
+    case 'mclose':if(b.classList.contains('mbg')&&e.target!==b)break;closeModal();break;
     case 'nav':go(b.dataset.v);break;
-    case 'open':S.sel=b.dataset.id;S.view='students';S.tab='kept';S.drawer=false;render();window.scrollTo({top:0});break;
+    case 'open':closeModal(true);S.sel=b.dataset.id;S.view='students';S.tab='kept';S.drawer=false;render();window.scrollTo({top:0});break;
     case 'drawer':S.drawer=!S.drawer;render();break;
     case 'side-toggle':
       if(window.matchMedia('(max-width:767px)').matches)S.drawer=!S.drawer;
@@ -868,6 +904,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{
+  if(S.modal){if(e.key==='Escape'){closeModal();return}if(e.key==='Tab'){trapTab(e);return}}
   if(e.key==='Escape'&&S.drawer){S.drawer=false;render();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-a="open"]')){e.preventDefault();e.target.click()}
 });
@@ -888,7 +925,162 @@ const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('File
 document.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const d=e.target.closest&&e.target.closest('.drop');document.querySelectorAll('.drop.over').forEach(x=>{if(x!==d)x.classList.remove('over')});if(d)d.classList.add('over')});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('.drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('over')});
 document.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();document.querySelectorAll('.drop.over').forEach(x=>x.classList.remove('over'));addFiles(e.dataTransfer.files)});
-let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(drawTimeline,80)}).observe(document.body);
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{drawTimeline();drawOverviewTl();drawModalTl()},80)}).observe(document.body);
+/* ============ DETAIL POPUPS ============ */
+S.modal=null;S.lastFocus=null;
+const niceMax=v=>{if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p};
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const wdIdx=iso=>(new Date(tms(iso)).getUTCDay()+6)%7;
+const mstats=list=>'<div class="stats">'+list.map(x=>'<div class="stat stat-'+x[0]+'"><span class="l">'+x[1]+'</span><span class="v">'+x[2]+'</span></div>').join('')+'</div>';
+const msec=(title,html)=>'<div class="msec"><h3>'+title+'</h3>'+html+'</div>';
+const chipsHtml=list=>'<div class="chips">'+list.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
+const stackBar=(kept,dropped)=>{const t=kept+dropped,p=t?kept/t*100:0;return '<div class="stack" role="img" aria-label="Kept versus dropped rows"><i class="s-kept" style="width:'+p.toFixed(1)+'%"></i><i class="s-drop" style="width:'+(t?100-p:0).toFixed(1)+'%"></i></div><div class="legend"><span><i style="background:var(--blue)"></i>Kept '+kept+'</span><span><i style="background:var(--gap)"></i>Dropped '+dropped+'</span></div>'};
+function ranges(ds){const o=[];for(const d of ds){const l=o[o.length-1];if(l&&diffDays(l.e,d)===1)l.e=d;else o.push({s:d,e:d})}return o}
+const rangeLbl=r=>r.s===r.e?fmtD(r.s):fmtD(r.s)+' to '+fmtD(r.e)+' ('+(diffDays(r.s,r.e)+1)+' days)';
+function reasonEntries(list){const m={};for(const a of list)for(const r of a.dropped)m[r.reason]=(m[r.reason]||0)+1;return Object.entries(m).sort((x,y)=>y[1]-x[1])}
+const reasonsHtml=list=>{const e=reasonEntries(list);return e.length?hbars(e,'rows'):'<p class="muted">No rows were dropped.</p>'};
+
+/* Column chart for categories (months, students, weekdays). items: [label, value, optional colour] */
+function colChart(items,unit){
+  if(!items.length||!items.some(i=>i[1]>0))return '<p class="muted">Nothing to show.</p>';
+  const rot=items.length>7,W=560,H=220,m={l:38,r:8,t:18,b:rot?56:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const max=niceMax(Math.max(...items.map(i=>i[1]))),bw=iw/items.length,bi=Math.min(48,bw*.64),y=v=>m.t+ih-v/max*ih;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="cc" role="img" aria-label="Bar chart">';
+  [0,max/2,max].forEach(t=>{s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+fmtH(t)+'</text>'});
+  items.forEach((it,i)=>{
+    const x=m.l+i*bw+(bw-bi)/2,cx=x+bi/2,lab=String(it[0]),cut=rot?11:16,L=lab.length>cut?lab.slice(0,cut-1)+'…':lab,ly=H-m.b+15;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y(it[1]).toFixed(1)+'" width="'+bi.toFixed(1)+'" height="'+Math.max(0,it[1]/max*ih).toFixed(1)+'" rx="4" fill="'+(it[2]||'var(--bar)')+'"><title>'+esc(lab)+': '+fmtH(it[1])+' '+unit+'</title></rect>';
+    s+='<text class="v" x="'+cx.toFixed(1)+'" y="'+(y(it[1])-5).toFixed(1)+'" text-anchor="middle">'+fmtH(it[1])+'</text>';
+    s+=rot?'<text x="'+cx.toFixed(1)+'" y="'+ly+'" text-anchor="end" transform="rotate(-35 '+cx.toFixed(1)+' '+ly+')">'+esc(L)+'</text>':'<text x="'+cx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(L)+'</text>';
+  });
+  return s+'</svg>';
+}
+/* Calendar heat map: one square per day, a column per week (Monday first). */
+function heatHtml(a){
+  const days=a.days;if(!days.length)return '<p class="muted">Nothing to show.</p>';
+  let cells='';for(let i=0;i<wdIdx(days[0].date);i++)cells+='<i class="pad0"></i>';
+  for(const d of days){
+    const cls=d.gap?'c-gap':(d.off&&!d.hours)?'c-off':d.hours>8?'h4':d.hours>5?'h3':d.hours>2?'h2':'h1';
+    cells+='<i class="'+cls+'" title="'+esc(fmtD(d.date)+' · '+(d.gap?'no entry':(d.off&&!d.hours)?'day off':fmtH(d.hours)+' h'))+'"></i>';
+  }
+  return '<div class="heatwrap"><div class="heatdow"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div><div class="heat">'+cells+'</div></div>'+
+    '<div class="legend"><span><i style="background:rgba(37,99,235,.3)"></i>Few hours</span><span><i style="background:#2563eb"></i>Many hours</span><span><i style="background:var(--off)"></i>Day off</span><span><i style="background:var(--gap)"></i>Gap, no entry</span></div>';
+}
+/* Hours per day summed over all students, for the overview graph. */
+function combinedDays(){
+  const m=new Map();
+  for(const st of S.students)for(const r of an(st).kept){
+    if(r.att!=='ON'||!r.hours)continue;
+    let d=m.get(r.date);if(!d){d={rows:[],hours:0};m.set(r.date,d)}
+    d.hours+=r.hours;d.rows.push(r);
+  }
+  const ds=[...m.keys()].sort();if(!ds.length)return [];
+  const last=ds[ds.length-1];let start=ds[0],n=diffDays(start,last)+1;
+  if(n>366){start=addDays(last,-365);n=366}
+  const out=[];for(let k=0;k<n;k++){const d=addDays(start,k),x=m.get(d);out.push({date:d,rows:x?x.rows:[],hours:x?x.hours:0,off:false,gap:false})}
+  return out;
+}
+function drawOverviewTl(){const el=$('#otl');if(el)drawTimelineIn(el,combinedDays())}
+function drawModalTl(){const el=$('#mtl');if(el&&S.modal&&S.modal.days)drawTimelineIn(el,S.modal.days)}
+
+function progTable(L,head,cells){
+  return '<div class="tablebox"><table class="rost"><thead><tr><th>Student</th>'+head.map(h=>'<th class="num">'+h+'</th>').join('')+'<th style="min-width:120px"></th></tr></thead><tbody>'+
+    L.map(({st,a})=>{const c=cells(st,a);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td>'+c[0].map(v=>'<td class="num">'+v+'</td>').join('')+'<td><div class="track"><i style="width:'+Math.max(0,Math.min(100,c[1])).toFixed(1)+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div>';
+}
+const studentTable=L=>'<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
+  L.map(({st,a})=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+'</td></tr>').join('')+'</tbody></table></div>';
+const legendHours='<div class="legend"><span><i style="background:var(--bar)"></i>Hours logged</span></div>';
+
+/* ----- cards of the Overview page (all students) ----- */
+function allCard(key){
+  const L=S.students.map(st=>({st,a:an(st)})),t=totals(),allKept=L.flatMap(x=>x.a.kept),elapsed=L.reduce((s,x)=>s+x.a.elapsed,0);
+  if(key==='students')return{ico:'ph-users-three',cls:'blue',title:'Students',sub:t.n+' student'+(t.n>1?'s':'')+' · '+t.withGaps+' with gap days',
+    html:mstats([['blue','Students',t.n],['green','Complete journals',t.n-t.withGaps],['amber','With gap days',t.withGaps]])+
+    msec('Hours per student',colChart(L.map(x=>[x.st.name,x.a.hours]),'h'))+msec('All students',studentTable(L))};
+  if(key==='rows')return{ico:'ph-funnel',cls:'violet',title:'Rows kept',sub:t.kept+' of '+t.rows+' rows kept after screening',
+    html:mstats([['blue','Rows in',t.rows],['green','Kept',t.kept],['amber','Dropped',t.dropped]])+
+    msec('Kept versus dropped',stackBar(t.kept,t.dropped))+msec('Why rows were dropped',reasonsHtml(L.map(x=>x.a)))+
+    msec('Per student',progTable(L,['Rows in','Kept','Dropped'],(st,a)=>[[st.rows.length,a.kept.length,a.dropped.length],st.rows.length?a.kept.length/st.rows.length*100:0]))};
+  if(key==='hours'){
+    const mo=new Map();for(const r of allKept){if(r.att!=='ON'||!r.hours)continue;const k=r.date.slice(0,7);mo.set(k,(mo.get(k)||0)+r.hours)}
+    const months=[...mo.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(e=>[MON[+e[0].slice(5,7)-1]+' '+e[0].slice(2,4),e[1]]);
+    return{ico:'ph-clock',cls:'green',title:'Hours logged',sub:fmtH(t.hours)+' hours across '+t.n+' student'+(t.n>1?'s':''),days:combinedDays(),
+      html:mstats([['green','Total hours',fmtH(t.hours)],['blue','Average per student',t.n?fmtH(t.hours/t.n):'0'],['purple','Average per logged day',t.days?fmtH(t.hours/t.days):'0']])+
+      msec('Hours per day, all students',legendHours+'<div id="mtl"></div>')+msec('Hours per month',colChart(months,'h'))+
+      msec('Hours per student',hbars(L.map(x=>[x.st.name,x.a.hours]).sort((x,y)=>y[1]-x[1]).slice(0,10),'h'))+
+      msec('Hours by activity',hbars(group(allKept,'act','No activity label'),'h'))+msec('Hours by unit',hbars(group(allKept,'unit','No unit'),'h'))};
+  }
+  if(key==='days')return{ico:'ph-calendar-check',cls:'blue',title:'Days logged',sub:t.days+' of '+elapsed+' days have an entry',
+    html:mstats([['blue','Days logged',t.days],['slate','Days elapsed',elapsed],['green','Completion',(elapsed?Math.round(t.days/elapsed*100):0)+'%']])+
+    msec('Days logged per student',colChart(L.map(x=>[x.st.name,x.a.dates.length]),'days'))+
+    msec('Completion per student',progTable(L,['Logged','Elapsed'],(st,a)=>[[a.dates.length,a.elapsed],a.elapsed?a.dates.length/a.elapsed*100:0]))};
+  if(key==='gaps'){
+    const G=L.filter(x=>x.a.gaps.length),longest=Math.max(0,...G.flatMap(x=>ranges(x.a.gaps).map(r=>diffDays(r.s,r.e)+1)));
+    return{ico:'ph-warning',cls:'amber',title:'Gap days',sub:t.gaps?t.gaps+' day'+(t.gaps>1?'s':'')+' without an entry':'No missing days',
+      html:mstats([['amber','Gap days',t.gaps],['slate','Students with gaps',t.withGaps],['purple','Longest gap',longest+(longest===1?' day':' days')]])+
+      (G.length?msec('Gap days per student',colChart(G.map(x=>[x.st.name,x.a.gaps.length,'var(--gap)']),'days'))+
+        G.map(x=>msec(esc(x.st.name)+' · <a href="#" data-a="open" data-id="'+esc(x.st.id)+'">open</a>',chipsHtml(ranges(x.a.gaps).map(rangeLbl)))).join(''):
+        '<p class="muted">Every student has an entry for every day between the start and the last entry.</p>')};
+  }
+  return null;
+}
+/* ----- cards of one student ----- */
+function oneCard(key){
+  const st=S.students.find(s=>s.id===S.sel);if(!st)return null;
+  const a=an(st),pct=a.elapsed?Math.round(a.dates.length/a.elapsed*100):0;
+  if(key==='rows')return{ico:'ph-funnel',cls:'violet',title:'Rows kept',sub:st.name+' · '+a.kept.length+' of '+st.rows.length+' rows kept',
+    html:mstats([['blue','Rows in',st.rows.length],['green','Kept',a.kept.length],['amber','Dropped',a.dropped.length]])+
+    msec('Kept versus dropped',stackBar(a.kept.length,a.dropped.length))+msec('Why rows were dropped',reasonsHtml([a]))+
+    (a.dropped.length?msec('Dropped rows'+(a.dropped.length>10?' (first 10 of '+a.dropped.length+')':''),tableHtml(a.dropped.slice(0,10),true)):'')+
+    (a.extra?msec('Several rows on one day','<p class="muted">'+a.extra+' kept row'+(a.extra>1?'s are':' is')+' beyond the first on its date. These are separate shifts with different descriptions.</p>'):'')};
+  if(key==='hours'){
+    const wd=Array(7).fill(0);for(const d of a.days)wd[wdIdx(d.date)]+=d.hours;
+    const best=a.days.reduce((b,d)=>d.hours>(b?b.hours:0)?d:b,null);
+    return{ico:'ph-clock',cls:'green',title:'Hours logged',sub:st.name+' · '+fmtH(a.hours)+' hours',days:a.days,
+      html:mstats([['green','Total hours',fmtH(a.hours)],['blue','Average per logged day',a.dates.length?fmtH(a.hours/a.dates.length):'0'],['purple','Longest day',best?fmtH(best.hours)+' h':'0'],['slate','Best day',best?esc(fmtD(best.date)):'-']])+
+      msec('Hours per day',legendHours+'<div id="mtl"></div>')+msec('Hours by weekday',colChart(WD.map((w,i)=>[w,wd[i]]),'h'))+
+      msec('Hours by activity',hbars(group(a.kept,'act','No activity label'),'h'))+msec('Hours by unit',hbars(group(a.kept,'unit','No unit'),'h'))};
+  }
+  if(key==='days')return{ico:'ph-calendar-check',cls:'blue',title:'Days with an entry',sub:st.name+' · '+a.dates.length+' of '+a.elapsed+' days',
+    html:mstats([['purple','Days with an entry',a.dates.length],['slate','Days elapsed',a.elapsed],['blue','Program days',a.total||'-'],['green','Completion',pct+'%']])+
+    msec('Calendar',heatHtml(a))+(a.extra?msec('Several rows on one day','<p class="muted">'+a.extra+' kept row'+(a.extra>1?'s are':' is')+' beyond the first on its date.</p>'):'')};
+  if(key==='gaps'){
+    const R=ranges(a.gaps),longest=Math.max(0,...R.map(r=>diffDays(r.s,r.e)+1));
+    return{ico:'ph-warning',cls:'amber',title:'Gap days',sub:st.name+' · '+(a.gaps.length?a.gaps.length+' day'+(a.gaps.length>1?'s':'')+' without an entry':'no missing days'),
+      html:mstats([['amber','Gap days',a.gaps.length],['slate','Gap periods',R.length],['purple','Longest gap',longest+(longest===1?' day':' days')]])+
+      (a.gaps.length?msec('Missing periods',chipsHtml(R.map(rangeLbl)))+msec('Calendar',heatHtml(a)):'<p class="muted">There is an entry for every day between the start and the last entry.</p>')};
+  }
+  if(key==='off'){
+    const O=a.days.filter(d=>d.off);
+    return{ico:'ph-coffee',cls:'slate',title:'Days off',sub:st.name+' · '+O.length+' day'+(O.length===1?'':'s')+' off',
+      html:mstats([['slate','Days off',O.length],['blue','Work days',a.dates.length-O.length]])+
+      '<p class="muted">A day off is a date where every kept row is an OFF row.</p>'+(O.length?msec('Dates',chipsHtml(O.map(d=>fmtD(d.date))))+msec('Calendar',heatHtml(a)):'')};
+  }
+  return null;
+}
+
+/* ----- open and close ----- */
+function openCard(scope,key,btn){
+  const b=scope==='all'?allCard(key):oneCard(key);if(!b)return;
+  S.modal={scope,key,days:b.days||null};S.lastFocus=btn||null;
+  $('#modal').innerHTML='<div class="mbg" data-a="mclose"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><span class="kpi-ico ico-'+b.cls+'"><i class="ph '+b.ico+'"></i></span><div class="mtl"><h2 id="mttl">'+esc(b.title)+'</h2><div class="muted small">'+esc(b.sub)+'</div></div><button type="button" class="btn ghost icon" data-a="mclose" aria-label="Close"><i class="ph ph-x"></i></button></div><div class="mbody">'+b.html+'</div></div></div>';
+  document.body.style.overflow='hidden';
+  const x=$('#modal .mhead button');if(x)x.focus();
+  drawModalTl();
+}
+function closeModal(noFocus){
+  if(!S.modal)return;
+  S.modal=null;$('#modal').innerHTML='';document.body.style.overflow='';
+  const f=S.lastFocus;S.lastFocus=null;if(!noFocus&&f&&f.isConnected)f.focus();
+}
+function trapTab(e){
+  const m=$('#modal .modal');if(!m)return;
+  const f=[...m.querySelectorAll('button,[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(!m.contains(document.activeElement)){e.preventDefault();first.focus()}
+  else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+}
 render();load();
 </script>
 </body>
