@@ -59,6 +59,9 @@ html.dark .input{border-color:var(--line)}
 .pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
 .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;flex:none}
 .dot.ok{background:#10b981}.dot.bad{background:#ef4444}
+.pill.mute{background:var(--soft);color:var(--muted)}
+.pill.info{background:rgba(37,99,235,.12);color:#1d4ed8}
+html.dark .pill.info{color:#93c5fd}
 .pill .dot{width:7px;height:7px;background:currentColor}
 
 /* ---------- layout ---------- */
@@ -129,7 +132,7 @@ html.dark .topbar{background:rgba(14,26,44,.92)}
 .hero p{color:#c7d7f7;max-width:56ch;margin-top:6px}
 .kicker{font-size:.68rem;font-weight:800;letter-spacing:.2em;color:var(--cyan)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:8px}
-.kpi-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.kpi-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s;text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
 .kpi-label,.kpi-value,.kpi-sub{display:block}
 .kpi-more{margin-top:4px;font-size:.72rem;font-weight:700;color:var(--blue);display:inline-flex;align-items:center;gap:4px}
@@ -147,6 +150,7 @@ html.dark .kpi-more{color:#93c5fd}
 .stat{border-radius:14px;padding:14px 16px;min-width:0;border:0;text-align:left;font:inherit;color:inherit;width:100%;display:block}
 .stat .l,.stat .v,.stat .more{display:block}
 .stat .more{font-size:.68rem;font-weight:700;color:var(--muted);margin-top:2px}
+.stat .sub{display:block;font-size:.72rem;color:var(--muted);margin-top:1px}
 button.stat{cursor:pointer;transition:transform .15s,box-shadow .15s}
 button.stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(37,99,235,.12)}
 .stat .l{font-size:.74rem;color:var(--muted)}
@@ -155,9 +159,12 @@ button.stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(37,99,2
 .stat-green{background:rgba(16,185,129,.10)}.stat-green .v{color:#047857}
 .stat-purple{background:rgba(124,58,237,.09)}.stat-purple .v{color:#6d28d9}
 .stat-amber{background:rgba(245,158,11,.12)}.stat-amber .v{color:#b45309}
+.stat-red{background:rgba(239,68,68,.10)}.stat-red .v{color:#b91c1c}
+html.dark .stat-red .v{color:#fca5a5}
+.ico-red{background:rgba(239,68,68,.14);color:#dc2626}
 .stat-slate{background:var(--panel2);border:1px solid var(--line)}
 html.dark .stat-blue .v{color:#93c5fd}html.dark .stat-green .v{color:#6ee7b7}html.dark .stat-purple .v{color:#c4b5fd}html.dark .stat-amber .v{color:#fcd34d}
-.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
 .grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .charts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
@@ -279,19 +286,6 @@ html.dark .rule-n{color:#93c5fd}
 .heat .h1{background:rgba(37,99,235,.3)}.heat .h2{background:rgba(37,99,235,.5)}.heat .h3{background:rgba(37,99,235,.75)}.heat .h4{background:#2563eb}
 .heat .c-gap{background:var(--gap);opacity:.6}.heat .c-off{background:var(--off)}
 @media(max-width:767px){.mbg{align-items:flex-end;padding:0}.modal{border-radius:20px 20px 0 0;max-height:92vh;max-height:92dvh}}
-
-/* ---------- review: gap detail, CHECK badge, PDF dialog ---------- */
-.chips button{border:0;font:inherit;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:700;cursor:pointer}
-.chips button:hover{filter:brightness(.94)}
-.chips button:focus-visible{outline:3px solid rgba(34,211,238,.55);outline-offset:2px}
-.chk{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 8px;font-size:.68rem;font-weight:900;letter-spacing:.06em;background:var(--bad-bg);color:var(--bad);white-space:nowrap}
-.chk-why{display:block;margin-top:4px;font-size:.74rem;font-weight:600;color:var(--bad);white-space:normal;max-width:210px}
-tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
-.stat-red{background:var(--bad-bg)}.stat-red .v{color:var(--bad)}
-.dtag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--muted)}
-.dtag.we{color:var(--text)}
-.pdfopt{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}
-.pdfopt input{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -318,7 +312,7 @@ tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
         <span class="muted small status" id="status" role="status"></span>
         <label class="btn primary" for="fileIn"><i class="ph ph-upload-simple"></i><span class="desktop">Add journals</span></label>
         <button class="btn ghost desktop" id="exportAll" type="button" data-a="exportAll"><i class="ph ph-download-simple"></i>Export all (.xlsx)</button>
-        <button class="btn ghost desktop" id="exportPdf" type="button" data-a="pdfDlg"><i class="ph ph-file-pdf"></i>PDF report</button>
+        <button class="btn ghost desktop" id="pdfAll" type="button" data-a="pdfAll"><i class="ph ph-file-pdf"></i>PDF</button>
         <button class="btn soft icon" type="button" data-a="reload" aria-label="Reload data" title="Reload data"><i class="ph ph-arrows-clockwise"></i></button>
         <button class="btn soft icon" type="button" data-a="theme" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme"><i class="ph ph-moon"></i></button>
       </div>
@@ -347,7 +341,7 @@ tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbzCOWbhFcSE_mlWNo83vblmgsOHIWNfcfjZristt-bHcSf72ndIm2uix1W1mHEn7ANh/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbw9-hRfQUHNkNsxlcVtC2XxqskHpmYnWTWfcIDQUt7btdpS58XTxdyvL1kSVFzfXiGP/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -363,10 +357,6 @@ const serialToIso=n=>new Date(Date.UTC(1899,11,30)+Math.floor(n)*dayMs).toISOStr
 const isoToSerial=iso=>tms(iso)/dayMs+25569;
 const fmtD=iso=>{const d=new Date(tms(iso));return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
 const fmtH=h=>(Math.round(h*10)/10).toString();
-const WDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const fmtLong=iso=>{const d=new Date(tms(iso));return WDAYS[d.getUTCDay()]+', '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()};
-const isWeekend=iso=>{const w=new Date(tms(iso)).getUTCDay();return w===0||w===6};
-const todayIso=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 function showMsg(t,bad){const e=$('#msg');e.hidden=!t;e.textContent=t||'';}
 
@@ -393,13 +383,14 @@ function screen(rows,keepOff){
 }
 function analyse(st,keepOff){
   const rows=screen(st.rows,keepOff), kept=rows.filter(r=>r.flag==='KEEP'), dropped=rows.filter(r=>r.flag==='DROP');
-  const dates=[...new Set(kept.map(r=>r.date))].sort();
-  const out={rows,kept,dropped,dates,days:[],gaps:[],off:0,hours:0,first:null,last:null,start:null,elapsed:0,total:0,extra:0,checks:new Map()};
+  const today=todayIso();let dayRows=kept.filter(r=>r.date<=today);if(!dayRows.length)dayRows=kept;
+  const dates=[...new Set(dayRows.map(r=>r.date))].sort();
+  const out={rows,kept,dropped,dates,days:[],gaps:[],off:0,hours:0,first:null,last:null,start:null,elapsed:0,total:0,extra:0};
   if(!dates.length)return out;
   out.first=dates[0];out.last=dates[dates.length-1];
   out.start=(st.period&&st.period.start&&st.period.start<out.first)?st.period.start:out.first;
-  out.extra=kept.length-dates.length;
-  const by=new Map();for(const r of kept){if(!by.has(r.date))by.set(r.date,[]);by.get(r.date).push(r)}
+  out.extra=dayRows.length-dates.length;
+  const by=new Map();for(const r of dayRows){if(!by.has(r.date))by.set(r.date,[]);by.get(r.date).push(r)}
   const n=diffDays(out.start,out.last)+1;
   for(let k=0;k<n;k++){
     const d=addDays(out.start,k),rs=by.get(d)||[];
@@ -411,27 +402,7 @@ function analyse(st,keepOff){
   out.hours=kept.reduce((a,r)=>a+r.hours,0);out.off=out.days.filter(d=>d.off).length;
   out.elapsed=n;
   out.total=(st.period&&st.period.days)||(st.period&&st.period.end?diffDays(st.period.start,st.period.end)+1:0);
-  out.checks=flagChecks(st,out);
   return out;
-}
-/* CHECK flags. Only KEPT rows are looked at, so a row the screening already drops (duplicate, blank next to a real entry,
-   OFF next to an ON entry) is never flagged, and a kept "Day off" row with a blank description is not a blank-description case.
-   Returns Map(row index -> [reasons]). Nothing is changed, hidden or removed. */
-function flagChecks(st,a){
-  const m=new Map(),today=todayIso(),p=st.period,on=new Map();
-  for(const r of a.kept)if(r.att==='ON')on.set(r.date,(on.get(r.date)||0)+r.hours);
-  const add=(i,t)=>{if(!m.has(i))m.set(i,[]);m.get(i).push(t)};
-  for(const r of a.kept){
-    const tot=on.get(r.date)||0;
-    if(r.hours>12)add(r.i,'Over 12 hours in one row ('+fmtH(r.hours)+' h)');
-    else if(r.att==='ON'&&tot>12)add(r.i,'Over 12 hours on this date (total '+fmtH(tot)+' h)');
-    if(r.att==='ON'&&!(r.hours>0))add(r.i,'Status ON but 0 hours');
-    if(p&&p.start&&r.date<p.start)add(r.i,'Date is before the program period (starts '+p.start+')');
-    else if(p&&p.end&&r.date>p.end)add(r.i,'Date is after the program period (ends '+p.end+')');
-    if(r.date>today)add(r.i,'Date is in the future');
-    if(isBlank(r.desc)&&r.reason!=='Day off')add(r.i,'Activity description is blank');
-  }
-  return m;
 }
 
 /* ---------- parsing ---------- */
@@ -594,7 +565,7 @@ function summaryPairs(st,a){
   const by={};a.dropped.forEach(r=>by[r.reason]=(by[r.reason]||0)+1);
   const p=[['Name',st.name],['Lokasi',st.lokasi],['Site',st.site||''],['Period',st.period?st.period.start+' to '+st.period.end+' ('+st.period.days+' days)':''],['Source file',st.source||''],['Rows in file',st.rows.length],['Rows kept',a.kept.length],['Rows dropped',a.dropped.length]];
   Object.keys(by).forEach(k=>p.push(['  Dropped: '+k,by[k]]));
-  p.push(['Days logged',a.dates.length],['Gap days (no entry)',a.gaps.length],['Days off',a.off],['Rows beyond one per day',a.extra],['Total hours',a.hours],['First entry',a.first||''],['Last entry',a.last||'']);
+  p.push(['Days logged',a.dates.length],['Days present',a.dates.length-a.off],['Gap days (no entry)',a.gaps.length],['Gap days on weekends',gapRows(a).filter(r=>r.weekend).length],['Days off',a.off],['Needs check',a.checks?a.checks.count:0],['Rows beyond one per day',a.extra],['Total hours',a.hours],['First entry',a.first||''],['Last entry',a.last||'']);
   return p;
 }
 function studentSheets(st,a){
@@ -602,7 +573,8 @@ function studentSheets(st,a){
     {name:'Final report',header:FINAL_HEAD,rows:finalRows(st,a),widths:FINAL_W,wrapCol:5},
     {name:'Summary',header:['Item','Value'],rows:summaryPairs(st,a),widths:[40,40]},
     {name:'Dropped rows',header:['Tanggal','Kehadiran','Kegiatan','Unit / Alat Berat','Durasi','Deskripsi','Reason'],rows:a.dropped.map(r=>[{d:r.date},r.att,r.act,r.unit,r.hours,r.desc,r.reason]),widths:[13,11,36,26,8,60,40],wrapCol:5},
-    {name:'Gap days',header:['Tanggal','Day'],rows:a.gaps.map(d=>[{d},DOW[new Date(tms(d)).getUTCDay()]]),widths:[13,8]}
+    {name:'Gap days',header:['Tanggal','Day','Type','Day before','Day after'],rows:gapRows(a).map(r=>[{d:r.date},r.dow,r.weekend?'Weekend':'Weekday',r.before,r.after]),widths:[13,8,10,14,14]},
+    {name:'Checks',header:['Tanggal','Day','Check','Detail','Kegiatan','Durasi','Deskripsi'],rows:(a.checks?a.checks.list:[]).map(x=>[{d:x.date},DOW[new Date(tms(x.date)).getUTCDay()],CHECKS[x.type].l,x.msg,x.row.act,x.row.hours,x.row.desc]),widths:[13,8,22,40,28,8,60],wrapCol:6}
   ];
 }
 async function saveFile(filename,data){
@@ -613,7 +585,7 @@ async function saveFile(filename,data){
   }catch(e){toast('The download did not start. Use "Write to spreadsheet" and download from Google Sheets instead.')}
 }
 async function writeSheet(id){
-  const st=S.students.find(s=>s.id===id);if(!st)return;const a=analyse(st,S.keepOff);
+  const st=S.students.find(s=>s.id===id);if(!st)return;const a=an(st);
   const rows=finalRows(st,a).map(r=>[r[0].d,r[1],r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]]);
   let res=null;
   const ok=await guard('Writing the final sheet',async()=>{res=await run('writeFinalSheet',st.name,rows)});
@@ -621,105 +593,22 @@ async function writeSheet(id){
 }
 const safeName=s=>String(s).replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
 async function exportOne(id){
-  const st=S.students.find(s=>s.id===id);if(!st)return;const a=analyse(st,S.keepOff);
+  const st=S.students.find(s=>s.id===id);if(!st)return;const a=an(st);
   await saveFile('Final report - '+safeName(st.name)+'.xlsx',buildXlsx(studentSheets(st,a)));
 }
 async function exportCsv(id){
-  const st=S.students.find(s=>s.id===id);if(!st)return;const a=analyse(st,S.keepOff);
+  const st=S.students.find(s=>s.id===id);if(!st)return;const a=an(st);
   const q=v=>{const s=v&&v.d?v.d:String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const csv='\ufeff'+[FINAL_HEAD].concat(finalRows(st,a)).map(r=>r.map(q).join(',')).join('\r\n');
   await saveFile('Final report - '+safeName(st.name)+'.csv',csv);
 }
 async function exportAll(){
   if(!S.students.length)return;
-  const all=S.students.map(st=>({st,a:analyse(st,S.keepOff)}));
-  const sheets=[{name:'Summary',header:['Student','Lokasi','Rows in','Kept','Dropped','Days logged','Gap days','Days off','Hours','First entry','Last entry'],
-    rows:all.map(({st,a})=>[st.name,st.lokasi,st.rows.length,a.kept.length,a.dropped.length,a.dates.length,a.gaps.length,a.off,a.hours,a.first?{d:a.first}:'',a.last?{d:a.last}:'']),widths:[28,14,9,8,9,11,9,10,9,13,13]}];
+  const all=S.students.map(st=>({st,a:an(st)}));
+  const sheets=[{name:'Summary',header:['Student','Lokasi','Rows in','Kept','Dropped','Days logged','Days present','Gap days','Days off','Hours','Needs check','First entry','Last entry'],
+    rows:all.map(({st,a})=>[st.name,st.lokasi,st.rows.length,a.kept.length,a.dropped.length,a.dates.length,a.dates.length-a.off,a.gaps.length,a.off,a.hours,a.checks.count,a.first?{d:a.first}:'',a.last?{d:a.last}:'']),widths:[28,14,9,8,9,11,12,9,10,9,11,13,13]}];
   all.forEach(({st,a})=>sheets.push({name:st.name,header:FINAL_HEAD,rows:finalRows(st,a),widths:FINAL_W,wrapCol:5}));
   await saveFile('OJT final reports - all students.xlsx',buildXlsx(sheets));
-}
-
-/* ---------- PDF reports (browser print, "Save as PDF"; no library, no server) ---------- */
-const REPORT_CSS='@page{size:A4;margin:14mm 12mm 16mm}@page{@bottom-center{content:"Page " counter(page) " of " counter(pages);font:9px Arial,sans-serif;color:#666}}'+
-'*{box-sizing:border-box}html,body{margin:0}body{font:10.5px/1.45 Arial,Helvetica,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
-'h1{font-size:20px;margin:2px 0 0}h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#1e3a8a;border-bottom:1.5px solid #1e3a8a;padding-bottom:3px;margin:16px 0 8px;page-break-after:avoid}'+
-'.sec{page-break-before:always}.sec.first{page-break-before:auto}'+
-'.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0b1738;padding-bottom:8px;margin-bottom:10px}.kick{font-size:9px;letter-spacing:.2em;color:#2563eb;font-weight:700}.meta{font-size:9.5px;color:#555;text-align:right}'+
-'table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;vertical-align:top;font-size:9.5px}th{background:#eef2f9;font-size:8.5px;text-transform:uppercase;letter-spacing:.03em}thead{display:table-header-group}tr{page-break-inside:avoid}.num{text-align:right}.pre{white-space:pre-wrap;word-break:break-word}'+
-'.info td:first-child{width:26%;font-weight:700;background:#f8fafc}'+
-'.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.k{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;page-break-inside:avoid}.k .l{font-size:8.5px;color:#555;text-transform:uppercase;letter-spacing:.03em}.k .v{font-size:16px;font-weight:800}.k.big{background:#0b1738;color:#fff;border-color:#0b1738}.k.big .l{color:#cbd5e1}.k.warn .v{color:#b45309}.k.bad .v{color:#b91c1c}'+
-'.dates{columns:4;column-gap:10px;font-size:9.5px}.dates div{break-inside:avoid;padding:1px 0}.note{font-size:9px;color:#555;margin:0 0 6px}.ok{color:#047857;font-weight:700}'+
-'.chk{display:inline-block;border:1px solid #b91c1c;color:#b91c1c;border-radius:4px;padding:0 5px;font-size:8px;font-weight:800;letter-spacing:.05em}tr.flag td{background:#fef2f2}'+
-'.sign{page-break-inside:avoid;margin-top:22px}.sign p{margin:0 0 6px}.sigrow{display:grid;grid-template-columns:2fr 2fr 1fr;gap:22px;margin-top:46px}.sigrow div{border-top:1px solid #111;padding-top:4px;font-size:9.5px}.box{display:inline-block;width:11px;height:11px;border:1px solid #111;vertical-align:-2px;margin:0 4px 0 12px}.notes{border:1px solid #cbd5e1;height:60px;margin-top:6px}';
-const kv=(a,b)=>'<tr><td>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>';
-const rk=(cls,l,v)=>'<div class="k '+cls+'"><div class="l">'+esc(l)+'</div><div class="v">'+v+'</div></div>';
-function breakdownHtml(kept,key,blank,title,head){
-  const m=new Map();for(const r of kept){if(r.att!=='ON'||!r.hours)continue;const k=isBlank(r[key])?blank:r[key];m.set(k,(m.get(k)||0)+r.hours)}
-  const e=[...m.entries()].sort((x,y)=>y[1]-x[1]);if(!e.length)return '';
-  const tot=e.reduce((x,y)=>x+y[1],0),mode=S.pdfMode,hrs=mode!=='pct',pct=mode!=='hours',P=v=>(tot?v/tot*100:0).toFixed(1)+'%';
-  return '<h2>'+title+'</h2><table><thead><tr><th>'+head+'</th>'+(hrs?'<th class="num">Hours</th>':'')+(pct?'<th class="num">Share</th>':'')+'</tr></thead><tbody>'+
-    e.map(x=>'<tr><td>'+esc(x[0])+'</td>'+(hrs?'<td class="num">'+fmtH(x[1])+'</td>':'')+(pct?'<td class="num">'+P(x[1])+'</td>':'')+'</tr>').join('')+
-    '<tr><td><b>Total</b></td>'+(hrs?'<td class="num"><b>'+fmtH(tot)+'</b></td>':'')+(pct?'<td class="num"><b>100%</b></td>':'')+'</tr></tbody></table>';
-}
-function reportSection(st,a,full,first){
-  const pct=a.elapsed?Math.round(a.dates.length/a.elapsed*100):0,nChk=a.checks.size;
-  let h='<section class="sec'+(first?' first':'')+'"><div class="head"><div><div class="kick">JURNAL OJT / ATTENDANCE REPORT</div><h1>'+esc(st.name)+'</h1></div><div class="meta">Generated '+esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'<br>Keep days off: '+(S.keepOff?'yes':'no')+'</div></div>';
-  h+='<h2>Student information</h2><table class="info"><tbody>'+kv('Name',st.name)+kv('Lokasi',st.lokasi||'-')+kv('Site',st.site||'-')+kv('Program period',st.period?st.period.start+' to '+st.period.end+' ('+st.period.days+' days)':'-')+kv('First / last entry',a.first?fmtD(a.first)+'  /  '+fmtD(a.last):'-')+kv('Source file',st.source||'-')+'</tbody></table>';
-  h+='<h2>Attendance summary</h2><div class="kpis">'+rk('big','Total accumulated hours',fmtH(a.hours)+' h')+rk('','Days with an entry',a.dates.length)+rk('','Days elapsed',a.elapsed)+rk('','Completion',pct+'%')+
-    rk('warn','Gap days',a.gaps.length)+rk('','Days off',a.off)+rk('','Rows kept / in',a.kept.length+' / '+st.rows.length)+rk(nChk?'bad':'','Rows to CHECK',nChk)+'</div>';
-  h+='<h2>Gap dates ('+a.gaps.length+')</h2>';
-  h+=a.gaps.length?'<p class="note">Dates between the start and the last entry with no kept row. Weekends and public holidays are not excluded; the supervisor judges each date.</p><div class="dates">'+a.gaps.map(d=>'<div>'+esc(fmtD(d))+'</div>').join('')+'</div>':'<p class="ok">No gap days between the start and the last entry.</p>';
-  if(!full){
-    if(nChk)h+='<h2>Rows to CHECK ('+nChk+')</h2><p class="note">Flagged for review only. Open the individual report of this student for the rows and reasons.</p>';
-    return h+'</section>';
-  }
-  const mo=new Map();for(const r of a.kept){if(!r.hours)continue;const k=r.date.slice(0,7);mo.set(k,(mo.get(k)||0)+r.hours)}
-  const months=[...mo.entries()].sort((x,y)=>x[0]<y[0]?-1:1);
-  h+='<h2>Hours per month</h2>'+(months.length?'<table><thead><tr><th>Month</th><th class="num">Hours</th></tr></thead><tbody>'+months.map(e=>'<tr><td>'+MONTHS[+e[0].slice(5,7)-1]+' '+e[0].slice(0,4)+'</td><td class="num">'+fmtH(e[1])+'</td></tr>').join('')+'<tr><td><b>Total</b></td><td class="num"><b>'+fmtH(a.hours)+'</b></td></tr></tbody></table>':'<p class="note">No hours logged.</p>');
-  h+=breakdownHtml(a.kept,'act','No activity label',S.pdfMode==='pct'?'Share of hours by activity':'Hours by activity','Kegiatan')+breakdownHtml(a.kept,'unit','No unit',S.pdfMode==='pct'?'Share of hours by unit':'Hours by unit','Unit / Alat Berat');
-  const dr=reasonEntries([a]);
-  h+='<h2>Screening result</h2><p class="note">'+a.kept.length+' of '+st.rows.length+' rows kept, '+a.dropped.length+' dropped'+(dr.length?': '+dr.map(e=>esc(e[0])+' ('+e[1]+')').join('; '):'')+'.</p>';
-  const flagged=a.kept.filter(r=>a.checks.has(r.i)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i);
-  h+='<h2>Rows to CHECK ('+flagged.length+')</h2>'+(flagged.length?'<p class="note">Flagged for the supervisor to review. Nothing was changed or removed.</p><table><thead><tr><th>Date</th><th>Att.</th><th class="num">Hrs</th><th>Kegiatan</th><th>Reason</th></tr></thead><tbody>'+flagged.map(r=>'<tr class="flag"><td style="white-space:nowrap">'+esc(fmtD(r.date))+'</td><td>'+esc(r.att)+'</td><td class="num">'+fmtH(r.hours)+'</td><td>'+esc(r.act)+'</td><td>'+a.checks.get(r.i).map(esc).join('<br>')+'</td></tr>').join('')+'</tbody></table>':'<p class="ok">No rows flagged.</p>');
-  const kept=a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i);
-  h+='<h2>Attendance log ('+kept.length+' rows)</h2>'+(kept.length?'<table><thead><tr><th>Date</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th></tr></thead><tbody>'+kept.map(r=>'<tr'+(a.checks.has(r.i)?' class="flag"':'')+'><td style="white-space:nowrap">'+esc(fmtD(r.date))+(a.checks.has(r.i)?'<br><span class="chk">CHECK</span>':'')+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td class="pre">'+esc(r.desc)+'</td></tr>').join('')+'</tbody></table>':'<p class="note">No rows kept.</p>');
-  h+='<div class="sign"><h2>Supervisor approval</h2><p>I have reviewed this attendance report, including the gap dates and the rows marked CHECK.</p><p><span class="box"></span>Approved<span class="box"></span>Approved with notes<span class="box"></span>Not approved</p><div class="notes"></div><div class="sigrow"><div>Supervisor name</div><div>Signature</div><div>Date</div></div></div>';
-  return h+'</section>';
-}
-function printReport(title,html){
-  const old=document.getElementById('printFrame');if(old)old.remove();
-  const f=document.createElement('iframe');f.id='printFrame';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-  document.body.appendChild(f);
-  try{
-    const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+REPORT_CSS+'</style></head><body>'+html+'</body></html>');d.close();
-    const prev=document.title;document.title=title;let back=false;const restore=()=>{if(!back){back=true;document.title=prev}};
-    f.contentWindow.addEventListener('afterprint',restore);setTimeout(restore,120000);
-    setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){restore();toast('Printing is not available in this browser.')}},250);
-    toast('In the print dialog, choose "Save as PDF" as the destination.');
-  }catch(e){toast('The report could not be prepared.')}
-}
-function pdfOne(id){
-  const st=S.students.find(s=>s.id===id);if(!st)return;
-  printReport('Attendance report - '+safeName(st.name),reportSection(st,an(st),true,true));
-}
-function pdfAll(){
-  if(!S.students.length)return;
-  const L=S.students.map(st=>({st,a:an(st)})),t=totals();
-  let h='<section class="sec first"><div class="head"><div><div class="kick">JURNAL OJT / ATTENDANCE REPORT</div><h1>All students</h1></div><div class="meta">Generated '+esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'<br>'+t.n+' student'+(t.n>1?'s':'')+'</div></div>'+
-    '<h2>Overview</h2><table><thead><tr><th>Student</th><th>Lokasi</th><th>Program period</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Rows to CHECK</th><th class="num">Hours</th></tr></thead><tbody>'+
-    L.map(({st,a})=>'<tr><td>'+esc(st.name)+'</td><td>'+esc(st.lokasi||st.site||'-')+'</td><td>'+(st.period?esc(st.period.start+' to '+st.period.end):'-')+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+a.checks.size+'</td><td class="num">'+fmtH(a.hours)+'</td></tr>').join('')+
-    '<tr><td colspan="3"><b>Total</b></td><td class="num"><b>'+t.days+'</b></td><td class="num"><b>'+t.gaps+'</b></td><td class="num"><b>'+L.reduce((n,x)=>n+x.a.checks.size,0)+'</b></td><td class="num"><b>'+fmtH(t.hours)+'</b></td></tr></tbody></table></section>';
-  h+=L.map(({st,a})=>reportSection(st,a,false,false)).join('');
-  printReport('OJT attendance report - all students',h);
-}
-function openPdfDialog(btn){
-  const opts=S.students.map(st=>'<option value="'+esc(st.id)+'"'+(st.id===S.sel?' selected':'')+'>'+esc(st.name)+'</option>').join('');
-  const html='<p class="muted">The report opens your browser\'s print dialog. Choose "Save as PDF" as the destination.</p>'+
-    '<label class="pdfopt"><input type="radio" name="pdfScope" value="one" checked>One student, with signature section</label><select id="pdfStu" class="input" aria-label="Student">'+opts+'</select>'+
-    '<label class="pdfopt"><input type="radio" name="pdfScope" value="all">All students, one combined PDF</label>'+
-    '<div class="msec"><h3>Activity and unit breakdown</h3><div style="display:flex;flex-wrap:wrap;gap:8px 22px">'+[['hours','Hours'],['pct','Percentage'],['both','Hours and percentage']].map(x=>'<label class="pdfopt"><input type="radio" name="pdfMode" value="'+x[0]+'"'+(S.pdfMode===x[0]?' checked':'')+'>'+x[1]+'</label>').join('')+'</div></div>'+
-    '<div class="actions"><button type="button" class="btn primary" data-a="pdfGo"><i class="ph ph-file-pdf"></i>Create PDF</button></div>';
-  showModal({ico:'ph-file-pdf',cls:'blue',title:'PDF report',sub:'Choose what to export',html},'pdf','pdf',btn);
 }
 
 /* ---------- state ---------- */
@@ -742,7 +631,7 @@ async function load(){
   try{
     const d=await run('loadAll');
     S.students=d.students.map(s=>({id:s.id,name:s.name,lokasi:s.lokasi,site:s.site,source:s.source,period:s.period,rows:s.rows.map(r=>({date:r[0],att:r[1],act:r[2],unit:r[3],hours:r[4],desc:r[5]}))}));
-    S.keepOff=d.settings.keepOff!==false;S.url=d.url||'';S.conn='ok';S.sel=S.students.some(s=>s.id===S.sel)?S.sel:(S.students[0]?S.students[0].id:null);
+    S.keepOff=d.settings.keepOff!==false;S.maxHours=Number(d.settings.maxHours)>0?Number(d.settings.maxHours):12;S.url=d.url||'';S.conn='ok';S.sel=S.students.some(s=>s.id===S.sel)?S.sel:(S.students[0]?S.students[0].id:null);
     showMsg('');
   }catch(e){S.conn='error';showMsg('Could not load the spreadsheet: '+errText(e))}
   S.loading=false;setStatus('');render();
@@ -797,12 +686,10 @@ function group(kept,key,blankLabel){
   if(e.length>8){const rest=e.slice(7).reduce((a,x)=>a+x[1],0);e=e.slice(0,7).concat([['Other ('+(e.length-7)+')',rest]])}
   return e;
 }
-const chkBadge=l=>'<span class="chk"><i class="ph ph-flag"></i>CHECK</span><span class="chk-why">'+l.map(esc).join('<br>')+'</span>';
-const checkPill=a=>a.checks&&a.checks.size?' <span class="pill bad" title="Rows flagged for review">CHECK '+a.checks.size+'</span>':'';
-function tableHtml(rows,withReason,checks){
+function tableHtml(rows,withReason,flags){
   if(!rows.length)return '<div class="empty">Nothing here.</div>';
-  return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th>'+(withReason?'<th>Reason</th>':'')+'</tr></thead><tbody>'+
-    rows.map(r=>{const fl=checks&&checks.get(r.i);return '<tr'+(fl?' class="flagged"':'')+'><td style="min-width:150px"><span style="white-space:nowrap">'+esc(fmtD(r.date))+'</span>'+(fl?'<br>'+chkBadge(fl):'')+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td>'+(withReason?'<td>'+esc(r.reason)+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>';
+  return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th>'+(withReason?'<th>Reason</th>':'')+(flags?'<th>Check</th>':'')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr><td style="white-space:nowrap">'+esc(fmtD(r.date))+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td>'+(withReason?'<td>'+esc(r.reason)+'</td>':'')+(flags?'<td>'+chkPills(flags.get(r.i))+'</td>':'')+'</tr>').join('')+'</tbody></table></div>';
 }
 function drawTimeline(){const el=$('#tl');if(el&&S.cur)drawTimelineIn(el,S.cur.a.days)}
 function drawTimelineIn(el,days){
@@ -836,11 +723,11 @@ function drawTimelineIn(el,days){
 /* ============ UI ============ */
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 Object.assign(S,{
-  view:'overview',q:'',filter:'all',drawer:false,conn:'loading',an:new Map(),cur:null,
+  view:'overview',q:'',maxHours:12,filter:'all',drawer:false,conn:'loading',an:new Map(),cur:null,
   dark:ls.get('ojt_theme')?ls.get('ojt_theme')==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),
-  collapsed:ls.get('ojt_side')==='1',pdfMode:ls.get('ojt_pdfmode')||'hours'
+  collapsed:ls.get('ojt_side')==='1'
 });
-const an=st=>S.an.get(st.id)||analyse(st,S.keepOff);
+const an=st=>S.an.get(st.id)||analyseFull(st);
 const ini=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 const avatar=(n,cls)=>'<span class="avatar '+(cls||'')+'" style="--h:'+hue(n)+'">'+esc(ini(n))+'</span>';
@@ -856,12 +743,12 @@ const RULES=[
 ];
 
 function totals(){
-  const t={n:S.students.length,rows:0,kept:0,dropped:0,hours:0,days:0,gaps:0,withGaps:0};
-  for(const st of S.students){const a=an(st);t.rows+=st.rows.length;t.kept+=a.kept.length;t.dropped+=a.dropped.length;t.hours+=a.hours;t.days+=a.dates.length;t.gaps+=a.gaps.length;if(a.gaps.length)t.withGaps++}
+  const t={n:S.students.length,rows:0,kept:0,dropped:0,hours:0,days:0,gaps:0,withGaps:0,present:0,off:0,elapsed:0,withOff:0,checks:0,withChecks:0};
+  for(const st of S.students){const a=an(st);t.rows+=st.rows.length;t.kept+=a.kept.length;t.dropped+=a.dropped.length;t.hours+=a.hours;t.days+=a.dates.length;t.checks+=a.checks.count;if(a.checks.count)t.withChecks++;t.gaps+=a.gaps.length;t.present+=a.dates.length-a.off;t.off+=a.off;t.elapsed+=a.elapsed;if(a.gaps.length)t.withGaps++;if(a.off)t.withOff++}
   return t;
 }
 const kpi=(key,ico,cls,label,val,sub)=>'<button type="button" class="card kpi" data-a="card" data-s="all" data-k="'+key+'"><span class="kpi-top"><span class="kpi-label">'+label+'</span><span class="kpi-ico ico-'+cls+'"><i class="ph '+ico+'"></i></span></span><span class="kpi-value">'+val+'</span><span class="kpi-sub">'+sub+'</span><span class="kpi-more">View details <i class="ph ph-arrow-right"></i></span></button>';
-const stat=(key,cls,l,v)=>'<button type="button" class="stat stat-'+cls+'" data-a="card" data-s="one" data-k="'+key+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">Details <i class="ph ph-arrow-right"></i></span></button>';
+const stat=(key,cls,l,v,sub)=>'<button type="button" class="stat stat-'+cls+'" data-a="card" data-s="one" data-k="'+key+'"><span class="l">'+l+'</span><span class="v">'+v+'</span>'+(sub?'<span class="sub">'+sub+'</span>':'')+'<span class="more">Details <i class="ph ph-arrow-right"></i></span></button>';
 const dropHtml=big=>'<label class="drop'+(big?' big':'')+'" for="fileIn"><i class="ph ph-cloud-arrow-up drop-ico"></i><span class="drop-t"><b>Add student journals</b><span class="muted">Drop files here, or choose them. Portal journals (.xls) and the combined master workbook (.xlsx) both work. A student with the same name is replaced.</span></span><span class="btn primary" role="button">Choose files</span></label>';
 
 /* ---------- views ---------- */
@@ -871,25 +758,26 @@ function viewOverview(){
     if(S.loading)return '<div class="card pad empty">Loading from the spreadsheet...</div>';
     return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Welcome</h2><p>Add the first student journal. Rows are cleaned, missing days are found, and the final report is ready to export.</p></div></section>'+dropHtml(true);
   }
-  const ranked=S.students.map(st=>({st,a:an(st)})).sort((x,y)=>y.a.gaps.length-x.a.gaps.length||x.st.name.localeCompare(y.st.name));
+  const ranked=S.students.map(st=>({st,a:an(st)})).sort((x,y)=>(y.a.gaps.length+y.a.checks.count)-(x.a.gaps.length+x.a.checks.count)||x.st.name.localeCompare(y.st.name));
   const hours=S.students.map(st=>[st.name,an(st).hours]).sort((x,y)=>y[1]-x[1]).slice(0,8);
   const keptPct=t.rows?t.kept/t.rows*100:0;
   const lead=t.withGaps?t.withGaps+' of '+t.n+' student'+(t.n>1?'s':'')+' have missing days. Open a student to see which dates.':(t.n>1?'All '+t.n+' students have':'The student has')+' a complete journal.';
-  return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Journal screening overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button></div></section>'+
+  return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Journal screening overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button><button class="btn heroghost" type="button" data-a="pdfAll"><i class="ph ph-file-pdf"></i>All students PDF</button></div></section>'+
   '<div class="kpi-grid">'+
     kpi('students','ph-users-three','blue','Students',t.n,t.withGaps+' with gap days')+
-    kpi('rows','ph-funnel','violet','Rows kept',t.kept,'of '+t.rows+' rows in · '+t.dropped+' dropped')+
-    kpi('hours','ph-clock','green','Hours logged',fmtH(t.hours),'across all students')+
-    kpi('days','ph-calendar-check','blue','Days logged',t.days,'days with an entry')+
-    kpi('gaps','ph-warning','amber','Gap days',t.gaps,'days without an entry')+
+    kpi('present','ph-calendar-check','green','Days present',t.present,(t.elapsed?Math.round(t.present/t.elapsed*100):0)+'% of '+t.elapsed+' student-days')+
+    kpi('off','ph-coffee','slate','Days off',t.off,t.withOff+' student'+(t.withOff===1?'':'s')+' with days off')+
+    kpi('gaps','ph-warning','amber','Gap days',t.gaps,'days without a journal entry')+
+    kpi('hours','ph-clock','violet','Hours logged',fmtH(t.hours),'across all students')+
+    kpi('check','ph-warning-circle','red','Needs check',t.checks,t.checks?t.withChecks+' student'+(t.withChecks===1?'':'s')+' affected':'all clear')+
   '</div>'+
   '<section class="card pad"><div class="card-h"><h2>Hours per day</h2><span class="muted small">All students combined</span></div><div class="legend"><span><i style="background:var(--bar)"></i>Hours logged that day</span></div><div id="otl"></div></section>'+
-  '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Most gap days first</span></div><div class="alist">'+
-    ranked.slice(0,6).map(({st,a})=>'<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(a.elapsed?Math.min(100,a.dates.length/a.elapsed*100):0).toFixed(1)+'%"></i></span><small class="muted">'+a.dates.length+' of '+a.elapsed+' days logged</small></span>'+statusPill(a)+'</button>').join('')+
+  '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Most gaps and checks first</span></div><div class="alist">'+
+    ranked.slice(0,6).map(({st,a})=>'<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(a.elapsed?Math.min(100,a.dates.length/a.elapsed*100):0).toFixed(1)+'%"></i></span><small class="muted">'+a.dates.length+' of '+a.elapsed+' days logged</small></span>'+statusHtml(a)+'</button>').join('')+
   '</div></section><div class="col"><section class="card pad"><div class="card-h"><h2>Hours by student</h2></div>'+hbars(hours,'h')+'</section>'+
-  '<section class="card pad"><div class="card-h"><h2>Screening result</h2><span class="muted small">'+keptPct.toFixed(0)+'% of rows kept</span></div><div class="stack" role="img" aria-label="Kept versus dropped rows"><i class="s-kept" style="width:'+keptPct.toFixed(1)+'%"></i><i class="s-drop" style="width:'+(t.rows?100-keptPct:0).toFixed(1)+'%"></i></div><div class="legend"><span><i style="background:var(--blue)"></i>Kept '+t.kept+'</span><span><i style="background:var(--gap)"></i>Dropped '+t.dropped+'</span></div></section></div></div>'+
-  '<section class="card pad"><div class="card-h"><h2>All students</h2><span class="muted small">Click a row to open</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Rows in</th><th class="num">Kept</th><th class="num">Dropped</th><th class="num">Days logged</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
-    S.students.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+st.rows.length+'</td><td class="num">'+a.kept.length+'</td><td class="num">'+a.dropped.length+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+checkPill(a)+'</td></tr>'}).join('')+
+  '<section class="card pad"><div class="card-h"><h2>Screening result</h2><span class="muted small">'+keptPct.toFixed(0)+'% of rows kept</span></div><div class="stack" role="img" aria-label="Kept versus dropped rows"><i class="s-kept" style="width:'+keptPct.toFixed(1)+'%"></i><i class="s-drop" style="width:'+(t.rows?100-keptPct:0).toFixed(1)+'%"></i></div><div class="legend"><span><i style="background:var(--blue)"></i>Kept '+t.kept+'</span><span><i style="background:var(--gap)"></i>Dropped '+t.dropped+'</span></div><button type="button" class="kpi-more" data-a="card" data-s="all" data-k="rows" style="background:none;border:0;padding:0;margin-top:8px;cursor:pointer;font:inherit;font-weight:700;font-size:.72rem">View details <i class="ph ph-arrow-right"></i></button></section></div></div>'+
+  '<section class="card pad"><div class="card-h"><h2>All students</h2><span class="muted small">Click a row to open</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Days present</th><th class="num">Days off</th><th class="num">Gap days</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
+    S.students.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+(a.dates.length-a.off)+'</td><td class="num">'+a.off+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusHtml(a)+'</td></tr>'}).join('')+
   '</tbody></table></div></section>';
 }
 
@@ -905,25 +793,25 @@ function filtered(){
 function listItems(){
   const L=filtered();
   if(!L.length)return '<div class="empty">No student matches.</div>';
-  return L.map(st=>{const a=an(st);return '<button type="button" class="sitem'+(st.id===S.sel?' on':'')+'" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="sinfo"><b class="truncate">'+esc(st.name)+'</b><small class="muted truncate">'+esc(st.lokasi||st.site||'-')+' · '+fmtH(a.hours)+' h</small>'+statusPill(a)+checkPill(a)+'</span></button>'}).join('');
+  return L.map(st=>{const a=an(st);return '<button type="button" class="sitem'+(st.id===S.sel?' on':'')+'" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="sinfo"><b class="truncate">'+esc(st.name)+'</b><small class="muted truncate">'+esc(st.lokasi||st.site||'-')+' · '+fmtH(a.hours)+' h</small>'+statusHtml(a)+'</span></button>'}).join('');
 }
 function renderList(){const e=$('#slist');if(e)e.innerHTML=listItems()}
 
 function detailHtml(st){
   const a=an(st);S.cur={st,a};
   const pct=a.total?Math.min(100,a.elapsed/a.total*100):0;
-  const tabs=[['kept','Kept rows ('+a.kept.length+')'],['dropped','Dropped rows ('+a.dropped.length+')'],['gaps','Gap days ('+a.gaps.length+')'],['check','Check ('+a.checks.size+')']];
+  const tabs=[['kept','Kept rows ('+a.kept.length+')'],['dropped','Dropped rows ('+a.dropped.length+')'],['gaps','Gap days ('+a.gaps.length+')'],['check','Needs check ('+a.checks.count+')']];
   let body='';
-  if(S.tab==='kept')body=tableHtml(a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks);
-  else if(S.tab==='check')body=a.checks.size?'<p class="muted" style="margin-bottom:10px">Kept rows that look unusual. They are flagged for review only: nothing was changed, hidden or removed.</p>'+tableHtml(a.kept.filter(r=>a.checks.has(r.i)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks):'<div class="empty">No kept row needs a check.</div>';
+  if(S.tab==='kept')body=tableHtml(a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks.byRow);
   else if(S.tab==='dropped')body=tableHtml(a.dropped,true);
-  else body=a.gaps.length?'<p class="muted" style="margin-bottom:10px">Days between '+esc(fmtD(a.start))+' and '+esc(fmtD(a.last))+' that have no kept row. Click a date for details.</p><div class="chips">'+a.gaps.map(d=>'<button type="button" data-a="gap" data-id="'+esc(st.id)+'" data-s="'+d+'" data-e="'+d+'">'+esc(fmtD(d))+'</button>').join('')+'</div>':'<div class="empty">No gap days between the start and the last entry.</div>';
+  else if(S.tab==='check')body=checkTable(a);
+  else body=a.gaps.length?gapDetailHtml(a):'<div class="empty">No gap days between the start and the last entry.</div>';
   return '<div class="card pad"><div class="dtop">'+avatar(st.name,'lg')+'<div class="dtitle"><h2 class="truncate">'+esc(st.name)+'</h2><div class="muted">'+esc(st.site||st.lokasi||'')+(st.period?' · Period '+esc(st.period.start)+' to '+esc(st.period.end):'')+'</div></div>'+
-    '<div class="actions"><button class="btn ghost" type="button" data-a="wrSheet"><i class="ph ph-table"></i>Write to spreadsheet</button><button class="btn ghost" type="button" data-a="pdfOne"><i class="ph ph-file-pdf"></i>PDF</button><button class="btn ghost" type="button" data-a="expCsv"><i class="ph ph-file-csv"></i>CSV</button><button class="btn primary" type="button" data-a="expOne"><i class="ph ph-microsoft-excel-logo"></i>Final report (.xlsx)</button><button class="btn danger" type="button" data-a="rmStudent"><i class="ph ph-trash"></i>Remove</button></div></div>'+
+    '<div class="actions"><button class="btn ghost" type="button" data-a="wrSheet"><i class="ph ph-table"></i>Write to spreadsheet</button><button class="btn ghost" type="button" data-a="expCsv"><i class="ph ph-file-csv"></i>CSV</button><button class="btn ghost" type="button" data-a="pdfOne"><i class="ph ph-file-pdf"></i>PDF report</button><button class="btn primary" type="button" data-a="expOne"><i class="ph ph-microsoft-excel-logo"></i>Final report (.xlsx)</button><button class="btn danger" type="button" data-a="rmStudent"><i class="ph ph-trash"></i>Remove</button></div></div>'+
     '<div class="fields"><label>Name<input id="fName" class="input" value="'+esc(st.name)+'"></label><label>Lokasi (goes into the report)<input id="fLok" class="input" value="'+esc(st.lokasi)+'"></label></div>'+
     (a.total?'<div class="prog"><div class="track"><i style="width:'+pct.toFixed(1)+'%"></i></div><span class="muted small">Day '+a.elapsed+' of '+a.total+' of the program, up to the last entry on '+esc(a.last?fmtD(a.last):'-')+'</span></div>':'')+
   '</div>'+
-  '<div class="stats">'+stat('rows','blue','Rows kept, of '+st.rows.length,a.kept.length)+stat('hours','green','Hours logged',fmtH(a.hours))+stat('days','purple','Days with an entry',a.dates.length)+stat('gaps','amber','Gap days',a.gaps.length)+stat('off','slate','Days off',a.off)+'<button type="button" class="stat stat-red" data-a="tab" data-t="check"><span class="l">Rows to check</span><span class="v">'+a.checks.size+'</span><span class="more">Review <i class="ph ph-arrow-right"></i></span></button></div>'+
+  '<div class="stats">'+stat('present','green','Days present',a.dates.length-a.off,(a.elapsed?Math.round((a.dates.length-a.off)/a.elapsed*100):0)+'% of '+a.elapsed+' days')+stat('off','slate','Days off',a.off,'OFF days')+stat('gaps','amber','Gap days',a.gaps.length,'no journal entry')+stat('hours','blue','Hours logged',fmtH(a.hours),(a.dates.length-a.off?fmtH(a.hours/(a.dates.length-a.off)):'0')+' h per present day')+stat('check','red','Needs check',a.checks.count,a.checks.count?a.checks.days+' day'+(a.checks.days>1?'s':'')+' affected':'all clear')+stat('rows','purple','Rows kept',a.kept.length,'of '+st.rows.length+' in the file')+'</div>'+
   '<div class="card pad"><h3>Hours per day</h3><div class="legend"><span><i style="background:var(--bar)"></i>Hours on a work day</span><span><i style="background:var(--off)"></i>Day off</span><span><i style="background:var(--gap);opacity:.5"></i>Gap, no entry</span></div><div id="tl"></div></div>'+
   '<div class="charts"><div class="card pad"><h3>Hours by activity</h3>'+hbars(group(a.kept,'act','No activity label'),'h')+'</div><div class="card pad"><h3>Hours by unit</h3>'+hbars(group(a.kept,'unit','No unit'),'h')+'</div></div>'+
   '<div class="card pad"><div class="tabs" role="tablist">'+tabs.map(t=>'<button class="tab" role="tab" data-a="tab" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'" type="button">'+esc(t[1])+'</button>').join('')+'</div>'+body+'</div>';
@@ -949,13 +837,15 @@ function viewUpload(){
     S.students.map(st=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.source||'-')+'</td><td class="num">'+st.rows.length+'</td></tr>').join('')+'</tbody></table></div></section>':'');
 }
 function viewRules(){
-  return '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Screening rules</h2></div><ul class="flist">'+
+  return '<div class="grid2"><div class="col"><section class="card pad"><div class="card-h"><h2>Screening rules</h2></div><ul class="flist">'+
     RULES.map((r,i)=>'<li><span class="rule-n">'+(i+1)+'</span><span><b>'+esc(r[0])+'</b><span class="muted">'+esc(r[1])+'</span></span></li>').join('')+'</ul></section>'+
-  '<div class="col"><section class="card pad"><div class="card-h"><h2>Options</h2></div><label class="toggle"><input type="checkbox" id="keepOff"'+(S.keepOff?' checked':'')+'><span class="tg"></span><span><b>Keep days off</b><br><span class="muted">Keep OFF days that have no description and 0 hours as a day off. Turn this off to match the earlier Excel workbook, which counted those days as missing.</span></span></label></section>'+
+  '<section class="card pad"><div class="card-h"><h2>What is flagged for checking</h2></div><ul class="flist">'+Object.keys(CHECKS).map((k,i)=>'<li><span class="rule-n">'+(i+1)+'</span><span><b>'+esc(CHECKS[k].l)+'</b><span class="muted">'+esc(CHECKS[k].d)+'</span></span></li>').join('')+'</ul></section></div>'+
+  '<div class="col"><section class="card pad"><div class="card-h"><h2>Options</h2></div><label class="toggle"><input type="checkbox" id="keepOff"'+(S.keepOff?' checked':'')+'><span class="tg"></span><span><b>Keep days off</b><br><span class="muted">Keep OFF days that have no description and 0 hours as a day off. Turn this off to match the earlier Excel workbook, which counted those days as missing.</span></span></label>'+
+  '<div style="margin-top:18px"><label for="maxHours"><b>Long-day limit (hours)</b></label><input id="maxHours" class="input" type="number" min="1" max="24" step="0.5" value="'+S.maxHours+'" style="max-width:140px;margin-top:6px"><p class="muted small" style="margin-top:6px">A day whose hours add up to more than this is flagged for checking. Weekend overtime is allowed; it is only flagged when it passes this limit.</p></div></section>'+
   '<section class="card pad"><div class="card-h"><h2>Data</h2></div><div class="actions">'+
     (S.url?'<a class="btn ghost" href="'+esc(S.url)+'" target="_blank" rel="noopener"><i class="ph ph-table"></i>Open spreadsheet</a>':'')+
     '<button class="btn ghost" type="button" data-a="reload"><i class="ph ph-arrows-clockwise"></i>Reload data</button>'+
-    '<button class="btn ghost" type="button" data-a="exportAll"'+(S.students.length?'':' disabled')+'><i class="ph ph-download-simple"></i>Export all (.xlsx)</button><button class="btn ghost" type="button" data-a="pdfDlg"'+(S.students.length?'':' disabled')+'><i class="ph ph-file-pdf"></i>PDF report</button></div>'+
+    '<button class="btn ghost" type="button" data-a="exportAll"'+(S.students.length?'':' disabled')+'><i class="ph ph-download-simple"></i>Export all (.xlsx)</button><button class="btn ghost" type="button" data-a="pdfAll"'+(S.students.length?'':' disabled')+'><i class="ph ph-file-pdf"></i>All students PDF</button></div>'+
     '<div class="zone" style="margin-top:16px"><span><b>Delete all data</b><br><span class="muted small">Removes every student and journal row from the spreadsheet.</span></span><button class="btn danger" type="button" data-a="clearAll"><i class="ph ph-trash"></i>Delete all data</button></div></section></div></div>';
 }
 const VIEWS={overview:viewOverview,students:viewStudents,upload:viewUpload,rules:viewRules};
@@ -971,7 +861,7 @@ function renderSide(){
   $('#mnav').querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
 }
 function render(){
-  S.an=new Map(S.students.map(st=>[st.id,analyse(st,S.keepOff)]));S.cur=null;
+  S.an=new Map(S.students.map(st=>[st.id,analyseFull(st)]));S.cur=null;
   const R=document.documentElement;R.classList.toggle('dark',S.dark);R.classList.toggle('side-collapsed',S.collapsed);
   $('#side').classList.toggle('open',S.drawer);$('#ovl').hidden=!S.drawer;
   $('#ttl').textContent=TITLES[S.view]||'Overview';
@@ -979,7 +869,7 @@ function render(){
   $('#themeBtn').innerHTML='<i class="ph '+(S.dark?'ph-sun':'ph-moon')+'"></i>';
   const c=CONN[S.conn]||CONN.loading;$('#connDot').className='dot '+(c[1]==='warn'?'':c[1]);$('#connTxt').textContent=c[0];
   const dl=$('#dbLink');dl.hidden=!S.url;if(S.url)dl.href=S.url;
-  $('#exportAll').disabled=!S.students.length;$('#exportPdf').disabled=!S.students.length;
+  $('#exportAll').disabled=!S.students.length;$('#pdfAll').disabled=!S.students.length;
   renderSide();
   $('#view').innerHTML=(VIEWS[S.view]||viewOverview)();
   drawTimeline();drawOverviewTl();
@@ -1012,10 +902,8 @@ document.addEventListener('click',e=>{
     case 'filter':S.filter=b.dataset.f;render();break;
     case 'tab':S.tab=b.dataset.t;render();break;
     case 'exportAll':exportAll();break;
-    case 'pdfDlg':openPdfDialog(b);break;
-    case 'pdfOne':pdfOne(S.sel);break;
-    case 'pdfGo':{const all=document.querySelector('input[name="pdfScope"]:checked'),sel=$('#pdfStu');const one=all&&all.value==='one'&&sel?sel.value:null;const pm=document.querySelector('input[name="pdfMode"]:checked');if(pm){S.pdfMode=pm.value;ls.set('ojt_pdfmode',pm.value)}closeModal(true);if(one){S.sel=one;pdfOne(one)}else pdfAll();break}
-    case 'gap':openGap(b.dataset.id,b.dataset.s,b.dataset.e,b);break;
+    case 'pdfAll':pdfAll();break;
+    case 'pdfOne':pdfStudent(S.sel);break;
     case 'expOne':exportOne(S.sel);break;
     case 'expCsv':exportCsv(S.sel);break;
     case 'wrSheet':writeSheet(S.sel);break;
@@ -1038,17 +926,21 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;renderList()}});
 document.addEventListener('change',e=>{
+  if(S.busyChange)return;
+  S.busyChange=true;try{changeHandler(e)}finally{S.busyChange=false}
+});
+function changeHandler(e){
   const id=e.target.id;
-  if(e.target.name==='pdfScope'){const sel=$('#pdfStu');if(sel)sel.disabled=e.target.value==='all';return}
   if(id==='fileIn'){addFiles(e.target.files);e.target.value='';return}
-  if(id==='keepOff'){S.keepOff=e.target.checked;render();guard('Saving the setting',()=>run('saveSettings',{keepOff:S.keepOff}));return}
+  if(id==='keepOff'){S.keepOff=e.target.checked;render();guard('Saving the setting',()=>run('saveSettings',{keepOff:S.keepOff,maxHours:S.maxHours}));return}
+  if(id==='maxHours'){S.maxHours=Math.max(1,Math.min(24,+e.target.value||12));render();guard('Saving the setting',()=>run('saveSettings',{keepOff:S.keepOff,maxHours:S.maxHours}));return}
   if(id==='fName'||id==='fLok'){
     const st=S.students.find(s=>s.id===S.sel);if(!st)return;
     if(id==='fName'&&e.target.value.trim())st.name=e.target.value.trim();
     if(id==='fLok')st.lokasi=e.target.value.trim();
     render();guard('Saving',()=>run('updateStudent',st.id,st.name,st.lokasi));
   }
-});
+}
 /* Drag and drop: files can be dropped anywhere on the page; the drop zone highlights. */
 const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
 document.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const d=e.target.closest&&e.target.closest('.drop');document.querySelectorAll('.drop.over').forEach(x=>{if(x!==d)x.classList.remove('over')});if(d)d.classList.add('over')});
@@ -1062,7 +954,6 @@ const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const wdIdx=iso=>(new Date(tms(iso)).getUTCDay()+6)%7;
 const mstats=list=>'<div class="stats">'+list.map(x=>'<div class="stat stat-'+x[0]+'"><span class="l">'+x[1]+'</span><span class="v">'+x[2]+'</span></div>').join('')+'</div>';
 const msec=(title,html)=>'<div class="msec"><h3>'+title+'</h3>'+html+'</div>';
-const gapChips=(st,R)=>'<div class="chips">'+R.map(r=>'<button type="button" data-a="gap" data-id="'+esc(st.id)+'" data-s="'+r.s+'" data-e="'+r.e+'">'+esc(rangeLbl(r))+'</button>').join('')+'</div>';
 const chipsHtml=list=>'<div class="chips">'+list.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
 const stackBar=(kept,dropped)=>{const t=kept+dropped,p=t?kept/t*100:0;return '<div class="stack" role="img" aria-label="Kept versus dropped rows"><i class="s-kept" style="width:'+p.toFixed(1)+'%"></i><i class="s-drop" style="width:'+(t?100-p:0).toFixed(1)+'%"></i></div><div class="legend"><span><i style="background:var(--blue)"></i>Kept '+kept+'</span><span><i style="background:var(--gap)"></i>Dropped '+dropped+'</span></div>'};
 function ranges(ds){const o=[];for(const d of ds){const l=o[o.length-1];if(l&&diffDays(l.e,d)===1)l.e=d;else o.push({s:d,e:d})}return o}
@@ -1117,10 +1008,19 @@ function progTable(L,head,cells){
   return '<div class="tablebox"><table class="rost"><thead><tr><th>Student</th>'+head.map(h=>'<th class="num">'+h+'</th>').join('')+'<th style="min-width:120px"></th></tr></thead><tbody>'+
     L.map(({st,a})=>{const c=cells(st,a);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td>'+c[0].map(v=>'<td class="num">'+v+'</td>').join('')+'<td><div class="track"><i style="width:'+Math.max(0,Math.min(100,c[1])).toFixed(1)+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div>';
 }
-const studentTable=L=>'<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
-  L.map(({st,a})=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+'</td></tr>').join('')+'</tbody></table></div>';
+const studentTable=L=>'<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Days present</th><th class="num">Days off</th><th class="num">Gap days</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
+  L.map(({st,a})=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+(a.dates.length-a.off)+'</td><td class="num">'+a.off+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusHtml(a)+'</td></tr>').join('')+'</tbody></table></div>';
 const legendHours='<div class="legend"><span><i style="background:var(--bar)"></i>Hours logged</span></div>';
 
+function monthTable(a){
+  const m=new Map();
+  for(const d of a.days){const k=d.date.slice(0,7);let r=m.get(k);if(!r){r={p:0,o:0,g:0,h:0};m.set(k,r)}if(d.gap)r.g++;else if(d.off)r.o++;else r.p++;r.h+=d.hours}
+  const rows=[...m.entries()].sort((x,y)=>x[0]<y[0]?-1:1),tot={p:0,o:0,g:0,h:0};
+  rows.forEach(([,r])=>{tot.p+=r.p;tot.o+=r.o;tot.g+=r.g;tot.h+=r.h});
+  return '<div class="tablebox"><table><thead><tr><th>Month</th><th class="num">Present</th><th class="num">Days off</th><th class="num">Gap days</th><th class="num">Hours</th></tr></thead><tbody>'+
+    rows.map(([k,r])=>'<tr><td>'+MON[+k.slice(5,7)-1]+' '+k.slice(0,4)+'</td><td class="num">'+r.p+'</td><td class="num">'+r.o+'</td><td class="num">'+r.g+'</td><td class="num">'+fmtH(r.h)+'</td></tr>').join('')+
+    '<tr><td><b>Total</b></td><td class="num"><b>'+tot.p+'</b></td><td class="num"><b>'+tot.o+'</b></td><td class="num"><b>'+tot.g+'</b></td><td class="num"><b>'+fmtH(tot.h)+'</b></td></tr></tbody></table></div>';
+}
 /* ----- cards of the Overview page (all students) ----- */
 function allCard(key){
   const L=S.students.map(st=>({st,a:an(st)})),t=totals(),allKept=L.flatMap(x=>x.a.kept),elapsed=L.reduce((s,x)=>s+x.a.elapsed,0);
@@ -1135,22 +1035,41 @@ function allCard(key){
     const mo=new Map();for(const r of allKept){if(r.att!=='ON'||!r.hours)continue;const k=r.date.slice(0,7);mo.set(k,(mo.get(k)||0)+r.hours)}
     const months=[...mo.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(e=>[MON[+e[0].slice(5,7)-1]+' '+e[0].slice(2,4),e[1]]);
     return{ico:'ph-clock',cls:'green',title:'Hours logged',sub:fmtH(t.hours)+' hours across '+t.n+' student'+(t.n>1?'s':''),days:combinedDays(),
-      html:mstats([['green','Total hours',fmtH(t.hours)],['blue','Average per student',t.n?fmtH(t.hours/t.n):'0'],['purple','Average per logged day',t.days?fmtH(t.hours/t.days):'0']])+
+      html:mstats([['green','Total hours',fmtH(t.hours)],['blue','Average per student',t.n?fmtH(t.hours/t.n):'0'],['purple','Average per present day',t.present?fmtH(t.hours/t.present):'0']])+
       msec('Hours per day, all students',legendHours+'<div id="mtl"></div>')+msec('Hours per month',colChart(months,'h'))+
       msec('Hours per student',hbars(L.map(x=>[x.st.name,x.a.hours]).sort((x,y)=>y[1]-x[1]).slice(0,10),'h'))+
       msec('Hours by activity',hbars(group(allKept,'act','No activity label'),'h'))+msec('Hours by unit',hbars(group(allKept,'unit','No unit'),'h'))};
   }
-  if(key==='days')return{ico:'ph-calendar-check',cls:'blue',title:'Days logged',sub:t.days+' of '+elapsed+' days have an entry',
-    html:mstats([['blue','Days logged',t.days],['slate','Days elapsed',elapsed],['green','Completion',(elapsed?Math.round(t.days/elapsed*100):0)+'%']])+
-    msec('Days logged per student',colChart(L.map(x=>[x.st.name,x.a.dates.length]),'days'))+
-    msec('Completion per student',progTable(L,['Logged','Elapsed'],(st,a)=>[[a.dates.length,a.elapsed],a.elapsed?a.dates.length/a.elapsed*100:0]))};
+  if(key==='present'){
+    const pr=t.present,pc=elapsed?Math.round(pr/elapsed*100):0;
+    return{ico:'ph-calendar-check',cls:'green',title:'Days present',sub:pr+' days present · '+pc+'% of '+elapsed+' student-days',
+      html:mstats([['green','Days present',pr],['slate','Days off',t.off],['amber','Gap days',t.gaps],['blue','Attendance',pc+'%']])+
+      msec('Days present per student',colChart(L.map(x=>[x.st.name,x.a.dates.length-x.a.off]),'days'))+
+      msec('Attendance per student',progTable(L,['Present','Days off','Gap','Elapsed'],(st,a)=>[[a.dates.length-a.off,a.off,a.gaps.length,a.elapsed],a.elapsed?(a.dates.length-a.off)/a.elapsed*100:0]))};
+  }
+  if(key==='off'){
+    const O=L.filter(x=>x.a.off);
+    return{ico:'ph-coffee',cls:'slate',title:'Days off',sub:t.off?t.off+' day'+(t.off>1?'s':'')+' off':'No days off',
+      html:mstats([['slate','Days off',t.off],['blue','Students with days off',t.withOff]])+
+      '<p class="muted">A day off is a date where every kept row is an OFF row.</p>'+
+      (O.length?msec('Days off per student',colChart(O.map(x=>[x.st.name,x.a.off]),'days'))+O.map(x=>msec(esc(x.st.name)+' · <a href="#" data-a="open" data-id="'+esc(x.st.id)+'">open</a>',chipsHtml(ranges(x.a.days.filter(d=>d.off).map(d=>d.date)).map(rangeLbl)))).join(''):'')};
+  }
   if(key==='gaps'){
     const G=L.filter(x=>x.a.gaps.length),longest=Math.max(0,...G.flatMap(x=>ranges(x.a.gaps).map(r=>diffDays(r.s,r.e)+1)));
+    const we=G.reduce((n,x)=>n+gapRows(x.a).filter(r=>r.weekend).length,0);
     return{ico:'ph-warning',cls:'amber',title:'Gap days',sub:t.gaps?t.gaps+' day'+(t.gaps>1?'s':'')+' without an entry':'No missing days',
-      html:mstats([['amber','Gap days',t.gaps],['slate','Students with gaps',t.withGaps],['purple','Longest gap',longest+(longest===1?' day':' days')]])+
-      (G.length?msec('Gap days per student',colChart(G.map(x=>[x.st.name,x.a.gaps.length,'var(--gap)']),'days'))+
-        G.map(x=>msec(esc(x.st.name)+' · <a href="#" data-a="open" data-id="'+esc(x.st.id)+'">open</a>',gapChips(x.st,ranges(x.a.gaps)))).join(''):
+      html:mstats([['amber','Gap days',t.gaps],['slate','Students with gaps',t.withGaps],['purple','Longest gap',longest+(longest===1?' day':' days')],['blue','On weekends',we],['slate','On weekdays',t.gaps-we]])+
+      (G.length?'<p class="muted">Weekends can be overtime days. Open a student for every missing date with the weekday and the days around it.</p>'+msec('Gap days per student',colChart(G.map(x=>[x.st.name,x.a.gaps.length,'var(--gap)']),'days'))+
+        G.map(x=>msec(esc(x.st.name)+' · <a href="#" data-a="open" data-id="'+esc(x.st.id)+'">open</a>',chipsHtml(ranges(x.a.gaps).map(rangeLbl)))).join(''):
         '<p class="muted">Every student has an entry for every day between the start and the last entry.</p>')};
+  }
+  if(key==='check'){
+    const C=L.filter(x=>x.a.checks.count),top=Math.max(1,...C.map(x=>x.a.checks.count));
+    const types=Object.keys(CHECKS).map(k=>[CHECKS[k].l,L.reduce((n,x)=>n+x.a.checks.list.filter(y=>y.type===k).length,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+    return{ico:'ph-warning-circle',cls:'red',title:'Needs check',sub:t.checks?t.checks+' flagged entr'+(t.checks>1?'ies':'y')+' · '+t.withChecks+' student'+(t.withChecks>1?'s':''):'Nothing flagged',
+      html:mstats([['amber','Flagged entries',t.checks],['slate','Students affected',t.withChecks],['purple','Long-day limit',S.maxHours+' h']])+
+      '<p class="muted">A flag is a prompt to double-check an entry, not proof of a mistake. The checks are listed under Rules &amp; settings.</p>'+
+      (C.length?msec('By type',hbars(types,'entries'))+msec('Per student',progTable(C,['Flagged','Days'],(st,a)=>[[a.checks.count,a.checks.days],a.checks.count/top*100])):'<p class="muted">All clear.</p>')};
   }
   return null;
 }
@@ -1167,46 +1086,44 @@ function oneCard(key){
     const wd=Array(7).fill(0);for(const d of a.days)wd[wdIdx(d.date)]+=d.hours;
     const best=a.days.reduce((b,d)=>d.hours>(b?b.hours:0)?d:b,null);
     return{ico:'ph-clock',cls:'green',title:'Hours logged',sub:st.name+' · '+fmtH(a.hours)+' hours',days:a.days,
-      html:mstats([['green','Total hours',fmtH(a.hours)],['blue','Average per logged day',a.dates.length?fmtH(a.hours/a.dates.length):'0'],['purple','Longest day',best?fmtH(best.hours)+' h':'0'],['slate','Best day',best?esc(fmtD(best.date)):'-']])+
+      html:mstats([['green','Total hours',fmtH(a.hours)],['blue','Average per present day',a.dates.length-a.off?fmtH(a.hours/(a.dates.length-a.off)):'0'],['purple','Longest day',best?fmtH(best.hours)+' h':'0'],['slate','Best day',best?esc(fmtD(best.date)):'-']])+
       msec('Hours per day',legendHours+'<div id="mtl"></div>')+msec('Hours by weekday',colChart(WD.map((w,i)=>[w,wd[i]]),'h'))+
       msec('Hours by activity',hbars(group(a.kept,'act','No activity label'),'h'))+msec('Hours by unit',hbars(group(a.kept,'unit','No unit'),'h'))};
   }
-  if(key==='days')return{ico:'ph-calendar-check',cls:'blue',title:'Days with an entry',sub:st.name+' · '+a.dates.length+' of '+a.elapsed+' days',
-    html:mstats([['purple','Days with an entry',a.dates.length],['slate','Days elapsed',a.elapsed],['blue','Program days',a.total||'-'],['green','Completion',pct+'%']])+
-    msec('Calendar',heatHtml(a))+(a.extra?msec('Several rows on one day','<p class="muted">'+a.extra+' kept row'+(a.extra>1?'s are':' is')+' beyond the first on its date.</p>'):'')};
+  if(key==='present'){
+    const pr=a.dates.length-a.off,pp=a.elapsed?Math.round(pr/a.elapsed*100):0;
+    return{ico:'ph-calendar-check',cls:'green',title:'Days present',sub:st.name+' · '+pr+' of '+a.elapsed+' days ('+pp+'%)',
+      html:mstats([['green','Days present',pr],['slate','Days off',a.off],['amber','Gap days',a.gaps.length],['blue','Attendance',pp+'%'],['purple','Program days',a.total||'-']])+
+      '<p class="muted">Present means the date has at least one journal row that is not an OFF row. Attendance is days present out of the days from the start to the last entry.</p>'+
+      msec('Month by month',monthTable(a))+
+      msec('Days present by weekday',colChart(WD.map((w,i)=>[w,a.days.filter(d=>!d.gap&&!d.off&&wdIdx(d.date)===i).length]),'days'))+
+      msec('Calendar',heatHtml(a))+(a.extra?msec('Several rows on one day','<p class="muted">'+a.extra+' kept row'+(a.extra>1?'s are':' is')+' beyond the first on its date. These are separate shifts, so they add hours but not days.</p>'):'')};
+  }
   if(key==='gaps'){
-    const R=ranges(a.gaps),longest=Math.max(0,...R.map(r=>diffDays(r.s,r.e)+1));
+    const R=ranges(a.gaps),longest=Math.max(0,...R.map(r=>diffDays(r.s,r.e)+1)),we=gapRows(a).filter(r=>r.weekend).length;
     return{ico:'ph-warning',cls:'amber',title:'Gap days',sub:st.name+' · '+(a.gaps.length?a.gaps.length+' day'+(a.gaps.length>1?'s':'')+' without an entry':'no missing days'),
-      html:mstats([['amber','Gap days',a.gaps.length],['slate','Gap periods',R.length],['purple','Longest gap',longest+(longest===1?' day':' days')]])+
-      (a.gaps.length?msec('Missing periods','<p class="muted" style="margin-bottom:8px">Click a period to see its exact dates.</p>'+gapChips(st,R))+msec('Calendar',heatHtml(a)):'<p class="muted">There is an entry for every day between the start and the last entry.</p>')};
+      html:mstats([['amber','Gap days',a.gaps.length],['slate','Gap periods',R.length],['purple','Longest gap',longest+(longest===1?' day':' days')],['blue','On weekends',we],['slate','On weekdays',a.gaps.length-we]])+
+      (a.gaps.length?msec('Missing dates',gapDetailHtml(a))+msec('Missing periods',chipsHtml(R.map(rangeLbl)))+msec('Calendar',heatHtml(a)):'<p class="muted">There is an entry for every day between the start and the last entry.</p>')};
+  }
+  if(key==='check'){
+    const c=a.checks,types=Object.keys(CHECKS).map(k=>[CHECKS[k].l,c.list.filter(x=>x.type===k).length]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+    return{ico:'ph-warning-circle',cls:'red',title:'Needs check',sub:st.name+' · '+(c.count?c.count+' flagged entr'+(c.count>1?'ies':'y'):'nothing flagged'),
+      html:mstats([['amber','Flagged entries',c.count],['slate','Days affected',c.days],['purple','Long-day limit',S.maxHours+' h']])+
+      '<p class="muted">A flag is a prompt to double-check an entry, not proof of a mistake. Weekend overtime is fine; a day is only flagged as long when it passes the limit.</p>'+
+      (c.count?msec('By type',hbars(types,'entries'))+msec('Flagged entries',checkTable(a)):'<p class="muted">All clear. No entry was flagged.</p>')};
   }
   if(key==='off'){
     const O=a.days.filter(d=>d.off);
     return{ico:'ph-coffee',cls:'slate',title:'Days off',sub:st.name+' · '+O.length+' day'+(O.length===1?'':'s')+' off',
-      html:mstats([['slate','Days off',O.length],['blue','Work days',a.dates.length-O.length]])+
+      html:mstats([['slate','Days off',O.length],['green','Days present',a.dates.length-O.length]])+
       '<p class="muted">A day off is a date where every kept row is an OFF row.</p>'+(O.length?msec('Dates',chipsHtml(O.map(d=>fmtD(d.date))))+msec('Calendar',heatHtml(a)):'')};
   }
   return null;
 }
 
-/* ----- gap detail: exact dates, shown as information only. Nothing is excluded or reclassified. ----- */
-function openGap(id,s,e,btn){
-  const st=S.students.find(x=>x.id===id);if(!st)return;
-  const a=an(st),L=a.gaps.filter(d=>d>=s&&d<=e);if(!L.length)return;
-  const before=a.dates.filter(d=>d<L[0]).pop(),after=a.dates.find(d=>d>L[L.length-1]);
-  const ctx=d=>{if(!d)return 'none';const x=a.days.find(y=>y.date===d);return fmtLong(d)+' · '+(x&&x.off&&!x.hours?'day off':fmtH(x?x.hours:0)+' h')};
-  const we=L.filter(isWeekend).length;
-  const html=mstats([['amber','Missing',L.length+(L.length>1?' days':' day')],['slate','Fall on a weekend',we],['blue','Fall on other days',L.length-we]])+
-    msec('Missing '+(L.length>1?'dates':'date'),'<div class="tablebox"><table><thead><tr><th>Date</th><th>Day</th><th>Format</th></tr></thead><tbody>'+
-      L.map(d=>'<tr><td style="white-space:nowrap"><b>'+esc(fmtLong(d))+'</b></td><td><span class="dtag'+(isWeekend(d)?' we':'')+'">'+(isWeekend(d)?'Weekend':'Weekday')+'</span></td><td class="muted">'+d+'</td></tr>').join('')+'</tbody></table></div>')+
-    msec('Nearest entries','<p>Before: '+esc(ctx(before))+'<br>After: '+esc(ctx(after))+'</p>')+
-    '<p class="muted small">For the supervisor to judge. Weekends and public holidays are not excluded and are not treated as days off, so every date above still counts as a gap. Check the national holiday calendar for these dates if needed.</p>';
-  showModal({ico:'ph-calendar-x',cls:'amber',title:L.length===1?fmtLong(L[0]):'Missing dates',sub:st.name+' · '+(L.length===1?'1 day without an entry':rangeLbl({s:L[0],e:L[L.length-1]})),html},'gap','gap',btn);
-}
-
 /* ----- open and close ----- */
-function openCard(scope,key,btn){const b=scope==='all'?allCard(key):oneCard(key);if(!b)return;showModal(b,scope,key,btn)}
-function showModal(b,scope,key,btn){
+function openCard(scope,key,btn){
+  const b=scope==='all'?allCard(key):oneCard(key);if(!b)return;
   S.modal={scope,key,days:b.days||null};S.lastFocus=btn||null;
   $('#modal').innerHTML='<div class="mbg" data-a="mclose"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mttl"><div class="mhead"><span class="kpi-ico ico-'+b.cls+'"><i class="ph '+b.ico+'"></i></span><div class="mtl"><h2 id="mttl">'+esc(b.title)+'</h2><div class="muted small">'+esc(b.sub)+'</div></div><button type="button" class="btn ghost icon" data-a="mclose" aria-label="Close"><i class="ph ph-x"></i></button></div><div class="mbody">'+b.html+'</div></div></div>';
   document.body.style.overflow='hidden';
@@ -1225,6 +1142,249 @@ function trapTab(e){
   if(!m.contains(document.activeElement)){e.preventDefault();first.focus()}
   else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+}
+/* ============ CHECKS (things worth a second look) ============ */
+const CHECKS={
+  long:{l:'Long day',sev:'bad',d:'The hours of one day add up to more than the long-day limit set below.'},
+  zeroOn:{l:'Present, 0 hours',sev:'warn',d:'The row says ON (present) but no hours are logged. This is a different check from the long-day limit: it is about an empty entry, not a long one.'},
+  offHours:{l:'OFF with hours',sev:'bad',d:'The row says OFF (day off) but hours are logged.'},
+  outside:{l:'Outside period',sev:'bad',d:'The date is before the program start or after the program end.'},
+  future:{l:'Future date',sev:'bad',d:'The date is later than today.'},
+  noAct:{l:'No activity',sev:'warn',d:'A present row has no activity label.'},
+  noDesc:{l:'No description',sev:'warn',d:'A present row has no description.'}
+};
+const SEVCOL={bad:'#b91c1c',warn:'#b45309'};
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function checkRows(st,a){
+  const list=[],byRow=new Map(),max=S.maxHours,today=todayIso(),dayH=new Map(),longSeen=new Set();
+  for(const r of a.kept)if(r.att==='ON')dayH.set(r.date,(dayH.get(r.date)||0)+r.hours);
+  const tag=(type,r)=>{let t=byRow.get(r.i);if(!t){t=[];byRow.set(r.i,t)}if(!t.includes(type))t.push(type)};
+  const add=(type,r,msg)=>{list.push({type,date:r.date,row:r,msg});tag(type,r)};
+  for(const r of a.kept){
+    if(r.att==='ON'){
+      if(r.hours===0)add('zeroOn',r,'Marked ON but no hours logged');
+      if(isBlank(r.act))add('noAct',r,'No activity label');
+      if(isBlank(r.desc))add('noDesc',r,'No description');
+      const dh=dayH.get(r.date)||0;
+      if(dh>max){tag('long',r);if(!longSeen.has(r.date)){longSeen.add(r.date);add('long',r,'Day total is '+fmtH(dh)+' h, above the '+max+' h limit')}}
+    }else if(r.att==='OFF'&&r.hours>0)add('offHours',r,'Marked OFF but '+fmtH(r.hours)+' h logged');
+    const p=st.period;
+    if(p&&((p.start&&r.date<p.start)||(p.end&&r.date>p.end)))add('outside',r,'Outside the program period '+p.start+' to '+p.end);
+    if(r.date>today)add('future',r,'Date is later than today');
+  }
+  list.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+  return {list,byRow,count:list.length,days:new Set(list.map(x=>x.date)).size};
+}
+function analyseFull(st){const a=analyse(st,S.keepOff);a.checks=checkRows(st,a);return a}
+const chkPills=types=>(types||[]).map(t=>'<span class="pill '+CHECKS[t].sev+'" title="'+esc(CHECKS[t].d)+'">'+CHECKS[t].l+'</span>').join(' ');
+function statusHtml(a){const n=a.checks?a.checks.count:0;return statusPill(a)+(n?' <span class="pill bad">! '+n+' to check</span>':'')}
+function checkTable(a){
+  const L=a.checks.list;if(!L.length)return '<div class="empty">Nothing needs checking.</div>';
+  return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Check</th><th>Detail</th><th>Kegiatan</th><th class="num">Hrs</th><th>Deskripsi</th></tr></thead><tbody>'+
+    L.map(x=>{const r=x.row,c=CHECKS[x.type];return '<tr><td style="white-space:nowrap">'+esc(fmtD(x.date))+'</td><td><span class="pill '+c.sev+'">'+c.l+'</span></td><td>'+esc(x.msg)+'</td><td>'+esc(r.act)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td></tr>'}).join('')+'</tbody></table></div>';
+}
+
+/* ============ GAP DETAILS (date, weekday, and the days around it) ============ */
+function gapRows(a){
+  const m=new Map(a.days.map(d=>[d.date,d]));
+  const stt=date=>{const d=m.get(date);return !d?(date<a.start?'Start':'End'):d.gap?'No entry':d.off?'Day off':'Present'};
+  return a.gaps.map(date=>{const dow=new Date(tms(date)).getUTCDay();return{date,dow:DOW[dow],weekend:dow===0||dow===6,before:stt(addDays(date,-1)),after:stt(addDays(date,1))}});
+}
+const stPill=x=>'<span class="pill '+(x==='Present'?'good':x==='No entry'?'warn':'mute')+'">'+esc(x)+'</span>';
+function gapDetailHtml(a){
+  const R=gapRows(a);
+  return '<p class="muted" style="margin-bottom:10px">Weekends can be overtime days, so use the weekday and the days around a gap to decide whether it is a holiday, a weekend off or a missing entry.</p>'+
+    '<div class="tablebox scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Day before</th><th>Day after</th></tr></thead><tbody>'+
+    R.map(r=>'<tr><td style="white-space:nowrap"><b>'+esc(fmtD(r.date))+'</b></td><td>'+(r.weekend?'<span class="pill info">Weekend</span>':'<span class="pill mute">Weekday</span>')+'</td><td>'+stPill(r.before)+'</td><td>'+stPill(r.after)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function monthRows(a){
+  const m=new Map();
+  for(const d of a.days){const k=d.date.slice(0,7);let r=m.get(k);if(!r){r={p:0,o:0,g:0,h:0};m.set(k,r)}if(d.gap)r.g++;else if(d.off)r.o++;else r.p++;r.h+=d.hours}
+  return [...m.entries()].sort((x,y)=>x[0]<y[0]?-1:1).map(([k,r])=>({k,label:MON[+k.slice(5,7)-1]+' '+k.slice(0,4),...r}));
+}
+
+/* ============ PDF (written by hand, no library) ============ */
+const PW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const PB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN={8226:149,8211:150,8212:151,8217:146,8216:145,8220:147,8221:148,8230:133};
+function PdfDoc(){
+  const W=595.28,H=841.89,pages=[];let cur=null;
+  const f=n=>(+n).toFixed(2);
+  const col=hex=>{const n=parseInt(hex.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ')};
+  const enc=s=>{let o='';for(const ch of String(s)){let c=ch.charCodeAt(0);if(WIN[c])c=WIN[c];if(c<32)continue;if(c>255)c=63;if(c===40||c===41||c===92)o+='\\'+String.fromCharCode(c);else if(c>126)o+='\\'+c.toString(8).padStart(3,'0');else o+=String.fromCharCode(c)}return o};
+  const wch=(c,b)=>{if(c>=32&&c<=126)return (b?PB:PW)[c-32];const m=WIN[c];if(m===149)return 350;if(m===150)return 556;if(m===151)return 1000;if(c===183)return 278;return 556};
+  const tw=(s,sz,b)=>{let w=0;for(const ch of String(s))w+=wch(ch.charCodeAt(0),b);return w*sz/1000};
+  return {W,H,tw,
+    page(){cur={ops:[]};pages.push(cur);return cur},
+    on(i){cur=pages[i]},
+    count:()=>pages.length,
+    rect(x,y,w,h,fill){cur.ops.push(col(fill)+' rg '+f(x)+' '+f(H-y-h)+' '+f(w)+' '+f(h)+' re f')},
+    line(x1,y1,x2,y2,stroke,lw){cur.ops.push(col(stroke)+' RG '+(lw||.5)+' w '+f(x1)+' '+f(H-y1)+' m '+f(x2)+' '+f(H-y2)+' l S')},
+    text(x,y,s,sz,o){o=o||{};const w=tw(s,sz,o.b),xx=o.align==='right'?x-w:o.align==='center'?x-w/2:x;cur.ops.push('BT /'+(o.b?'F2':'F1')+' '+f(sz)+' Tf '+col(o.color||'#0f172a')+' rg '+f(xx)+' '+f(H-y)+' Td ('+enc(s)+') Tj ET')},
+    fit(s,w,sz,b){s=String(s);if(tw(s,sz,b)<=w)return s;while(s.length>1&&tw(s+'...',sz,b)>w)s=s.slice(0,-1);return s+'...'},
+    wrap(s,w,sz,b){
+      const out=[];
+      for(const para of String(s).split(/\r?\n/)){
+        let line='';
+        for(const word of para.split(/\s+/).filter(Boolean)){
+          const t=line?line+' '+word:word;
+          if(tw(t,sz,b)<=w)line=t;
+          else{
+            if(line)out.push(line);
+            let wd=word;
+            while(tw(wd,sz,b)>w&&wd.length>1){let k=wd.length;while(k>1&&tw(wd.slice(0,k),sz,b)>w)k--;out.push(wd.slice(0,k));wd=wd.slice(k)}
+            line=wd;
+          }
+        }
+        out.push(line);
+      }
+      return out.length?out:[''];
+    },
+    build(title){
+      const objs=[],n=pages.length;
+      objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+      objs.push('<< /Type /Pages /Kids ['+pages.map((p,i)=>(6+2*i)+' 0 R').join(' ')+'] /Count '+n+' >>');
+      objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      objs.push('<< /Title ('+enc(title||'Report')+') /Producer (Jurnal OJT Screening) >>');
+      pages.forEach((p,i)=>{
+        const s=p.ops.join('\n');
+        objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+f(W)+' '+f(H)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(7+2*i)+' 0 R >>');
+        objs.push('<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream');
+      });
+      let out='%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n';const offs=[];
+      objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+      const x=out.length;
+      out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R /Info 5 0 R >>\nstartxref\n'+x+'\n%%EOF';
+      const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+      return new Blob([u],{type:'application/pdf'});
+    }
+  };
+}
+function pdfCtx(title){
+  const d=PdfDoc(),M=40,top=58,bottom=d.H-46,CW=d.W-2*M,c={d,M,CW,y:top,title,bottom};
+  const stamp=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  c.newPage=()=>{d.page();d.rect(0,0,d.W,5,'#2563eb');d.text(M,26,'JURNAL OJT SCREENING',7.5,{b:true,color:'#2563eb'});d.text(d.W-M,26,title,7.5,{align:'right',color:'#566174'});d.line(M,34,d.W-M,34,'#e2e8f0',.6);c.y=top};
+  c.ensure=h=>{if(c.y+h>bottom)c.newPage()};
+  c.h2=t=>{c.ensure(40);c.y+=6;d.text(M,c.y+9,t.toUpperCase(),8.5,{b:true,color:'#566174'});c.y+=16};
+  c.p=(t,o)=>{o=o||{};const sz=o.size||8.5;for(const ln of d.wrap(t,CW,sz)){c.ensure(sz+5);d.text(M,c.y+sz,ln,sz,{color:o.color||'#566174'});c.y+=sz+3.5}c.y+=4};
+  c.kpis=items=>{
+    const gap=8,n=items.length,w=(CW-gap*(n-1))/n,h=56;c.ensure(h+10);
+    items.forEach((it,i)=>{const x=M+i*(w+gap);d.rect(x,c.y,w,h,it.bg);d.text(x+8,c.y+15,it.label,7.5,{color:'#566174'});d.text(x+8,c.y+37,String(it.value),18,{b:true,color:it.fg});if(it.sub)d.text(x+8,c.y+49,d.fit(it.sub,w-12,6.8),6.8,{color:'#566174'})});
+    c.y+=h+14;
+  };
+  c.legend=items=>{c.ensure(14);let x=M;for(const it of items){d.rect(x,c.y+1,8,8,it[0]);d.text(x+12,c.y+8,it[1],7.5,{color:'#566174'});x+=12+d.tw(it[1],7.5)+16}c.y+=16};
+  c.bar=(parts)=>{ // parts: [[fraction,color],...]
+    c.ensure(24);let x=M;const tot=parts.reduce((s,p)=>s+p[0],0)||1;d.rect(M,c.y,CW,10,'#eef2f9');
+    for(const p of parts){const w=CW*p[0]/tot;if(w>0)d.rect(x,c.y,w,10,p[1]);x+=w}
+    c.y+=18;
+  };
+  c.hoursChart=days=>{
+    const h=96,x0=M+28,w=CW-28,y0=c.y+4;c.ensure(h+36);
+    const y0b=c.y+4,max=niceMax(Math.max(8,...days.map(x=>x.hours))),bw=w/days.length,gp=bw>3?.6:0;
+    [0,max/2,max].forEach(t=>{const yy=y0b+h-t/max*h;d.line(x0,yy,x0+w,yy,'#e2e8f0',.5);d.text(x0-4,yy+2.5,fmtH(t),7,{align:'right',color:'#566174'})});
+    days.forEach((dd,i)=>{
+      const x=x0+i*bw;
+      if(dd.gap)d.rect(x,y0b,Math.max(.5,bw),h,'#fde8c0');
+      else if(dd.off&&!dd.hours)d.rect(x+gp,y0b+h-3,Math.max(.5,bw-2*gp),3,'#94a3b8');
+      else if(dd.hours>0){const bh=dd.hours/max*h;d.rect(x+gp,y0b+h-bh,Math.max(.5,bw-2*gp),bh,'#2563eb')}
+    });
+    d.line(x0,y0b+h,x0+w,y0b+h,'#94a3b8',.6);
+    const nm=days.findIndex((x,k)=>k>0&&x.date.slice(8)==='01');
+    days.forEach((dd,i)=>{if(dd.date.slice(8)==='01'||(i===0&&!(nm>=0&&nm*bw<30)))d.text(x0+i*bw,y0b+h+10,dd.date.slice(8)==='01'?MON[+dd.date.slice(5,7)-1]:dd.date.slice(8)+' '+MON[+dd.date.slice(5,7)-1],7,{color:'#566174'})});
+    c.y=y0b+h+18;
+    c.legend([['#2563eb','Hours on a work day'],['#94a3b8','Day off'],['#fde8c0','Gap, no entry']]);
+  };
+  c.table=(cols,rows,o)=>{
+    o=o||{};const rh=15,pad=4,fs=o.fs||8;
+    const head=()=>{c.ensure(rh*2);d.rect(M,c.y,CW,rh,'#eef2f9');let x=M;cols.forEach(cl=>{d.text(cl.align==='right'?x+cl.w-pad:x+pad,c.y+rh-5,cl.h,7,{b:true,color:'#566174',align:cl.align==='right'?'right':'left'});x+=cl.w});c.y+=rh};
+    head();
+    rows.forEach((r,ri)=>{
+      const cells=cols.map((cl,ci)=>{const v=r[ci],t=String(v&&typeof v==='object'?v.t:(v==null?'':v));return cl.wrap?d.wrap(t,cl.w-2*pad,fs,v&&v.b).slice(0,3):[d.fit(t,cl.w-2*pad,fs,v&&v.b)]});
+      const n=Math.max(...cells.map(x=>x.length)),h=Math.max(rh,n*(fs+2.5)+5);
+      if(c.y+h>bottom){c.newPage();head()}
+      if(ri%2)d.rect(M,c.y,CW,h,'#f8fafc');
+      let x=M;
+      cols.forEach((cl,ci)=>{const v=r[ci];cells[ci].forEach((ln,li)=>d.text(cl.align==='right'?x+cl.w-pad:x+pad,c.y+fs+3.5+li*(fs+2.5),ln,fs,{align:cl.align==='right'?'right':'left',color:(v&&v.color)||'#0f172a',b:!!(v&&v.b)}));x+=cl.w});
+      d.line(M,c.y+h,M+CW,c.y+h,'#e2e8f0',.4);c.y+=h;
+    });
+    c.y+=8;
+  };
+  c.finish=()=>{
+    const n=d.count();
+    for(let i=0;i<n;i++){d.on(i);d.line(M,d.H-34,d.W-M,d.H-34,'#e2e8f0',.6);d.text(M,d.H-22,'Generated '+stamp,7.5,{color:'#566174'});d.text(d.W-M,d.H-22,'Page '+(i+1)+' of '+n,7.5,{align:'right',color:'#566174'})}
+    return d.build(title);
+  };
+  return c;
+}
+function reportStudent(c,st,a){
+  const d=c.d,M=c.M,CW=c.CW,pr=a.dates.length-a.off,pct=a.elapsed?Math.round(pr/a.elapsed*100):0,G=gapRows(a),we=G.filter(r=>r.weekend).length,ck=a.checks;
+  d.text(M,c.y+17,d.fit(st.name,CW,19,true),19,{b:true});c.y+=25;
+  const sub=[st.site||st.lokasi,st.period?'Period '+st.period.start+' to '+st.period.end:''].filter(Boolean).join('   |   ');
+  if(sub){d.text(M,c.y+9,d.fit(sub,CW,9),9,{color:'#566174'});c.y+=14}
+  d.text(M,c.y+8,d.fit('Lokasi: '+(st.lokasi||'-')+'   |   Source file: '+(st.source||'-')+'   |   Entries: '+(a.first?fmtD(a.first):'-')+' to '+(a.last?fmtD(a.last):'-'),CW,8),8,{color:'#566174'});c.y+=22;
+  c.kpis([
+    {label:'Days present',value:pr,sub:pct+'% of '+a.elapsed+' days',bg:'#e1f5ec',fg:'#047857'},
+    {label:'Days off',value:a.off,sub:'OFF days',bg:'#eef1f6',fg:'#334155'},
+    {label:'Gap days',value:a.gaps.length,sub:we+' on weekends',bg:'#fdf1d6',fg:'#b45309'},
+    {label:'Hours logged',value:fmtH(a.hours),sub:(pr?fmtH(a.hours/pr):'0')+' h per present day',bg:'#e8effd',fg:'#1d4ed8'},
+    {label:'Needs check',value:ck.count,sub:ck.count?ck.days+' day'+(ck.days>1?'s':'')+' affected':'all clear',bg:ck.count?'#fbe4e4':'#e1f5ec',fg:ck.count?'#b91c1c':'#047857'},
+    {label:'Rows kept',value:a.kept.length,sub:'of '+st.rows.length+' in the file',bg:'#ece7fb',fg:'#6d28d9'}
+  ]);
+  if(!a.days.length){c.p('No journal rows were kept for this student.');return}
+  c.h2('Attendance, start to last entry');
+  c.bar([[pr,'#2563eb'],[a.off,'#94a3b8'],[a.gaps.length,'#f2a600']]);
+  c.legend([['#2563eb','Present '+pr+' ('+pct+'%)'],['#94a3b8','Day off '+a.off],['#f2a600','Gap '+a.gaps.length]]);
+  c.h2('Hours per day');c.hoursChart(a.days);
+  c.h2('Month by month');
+  const mr=monthRows(a),tot=mr.reduce((s,r)=>({p:s.p+r.p,o:s.o+r.o,g:s.g+r.g,h:s.h+r.h}),{p:0,o:0,g:0,h:0});
+  c.table([{h:'Month',w:175},{h:'Present',w:85,align:'right'},{h:'Days off',w:85,align:'right'},{h:'Gap days',w:85,align:'right'},{h:'Hours',w:85,align:'right'}],
+    mr.map(r=>[r.label,r.p,r.o,r.g,fmtH(r.h)]).concat([[{t:'Total',b:true},{t:tot.p,b:true},{t:tot.o,b:true},{t:tot.g,b:true},{t:fmtH(tot.h),b:true}]]));
+  c.h2('Gap days: dates with no journal entry');
+  if(G.length){
+    c.p('Weekends can be overtime days. Use the weekday and the days around a gap to decide whether it is a holiday, a weekend off or a missing entry.');
+    c.table([{h:'Date',w:150},{h:'Type',w:90},{h:'Day before',w:135},{h:'Day after',w:140}],
+      G.map(r=>[{t:fmtD(r.date),b:true},r.weekend?{t:'Weekend',color:'#1d4ed8',b:true}:'Weekday',{t:r.before,color:r.before==='No entry'?'#b45309':'#0f172a'},{t:r.after,color:r.after==='No entry'?'#b45309':'#0f172a'}]));
+  }else c.p('No gap days. There is an entry for every day.');
+  const O=a.days.filter(x=>x.off);
+  c.h2('Days off');
+  c.p(O.length?O.map(x=>fmtD(x.date)).join(',   '):'No days off.',{color:'#0f172a'});
+  c.h2('Needs check');
+  if(ck.count){
+    c.p('A flag is a prompt to double-check, not proof of a mistake. Long-day limit: '+S.maxHours+' h.');
+    c.table([{h:'Date',w:88},{h:'Check',w:92},{h:'Detail',w:150,wrap:true},{h:'Hrs',w:30,align:'right'},{h:'Description',w:155,wrap:true}],
+      ck.list.map(x=>[fmtD(x.date),{t:CHECKS[x.type].l,color:SEVCOL[CHECKS[x.type].sev],b:true},x.msg,fmtH(x.row.hours),x.row.desc]),{fs:7.5});
+  }else c.p('Nothing flagged.');
+  c.ensure(78);c.y+=16;
+  d.text(M,c.y+9,'REVIEWED BY SUPERVISOR',8.5,{b:true,color:'#566174'});c.y+=40;
+  const w=(CW-40)/3;['Name','Signature','Date'].forEach((l,i)=>{const x=M+i*(w+20);d.line(x,c.y,x+w,c.y,'#94a3b8',.6);d.text(x,c.y+10,l,7.5,{color:'#566174'})});
+  c.y+=20;
+}
+async function pdfStudent(id){
+  const st=S.students.find(s=>s.id===id);if(!st)return;
+  try{const c=pdfCtx('Student report');c.newPage();reportStudent(c,st,an(st));await saveFile('OJT report - '+safeName(st.name)+'.pdf',c.finish())}
+  catch(e){toast('The PDF could not be made: '+errText(e))}
+}
+async function pdfAll(){
+  if(!S.students.length)return;
+  try{
+    const c=pdfCtx('All students'),d=c.d,t=totals(),M=c.M;c.newPage();
+    d.text(M,c.y+17,'OJT journal screening report',19,{b:true});c.y+=25;
+    d.text(M,c.y+9,t.n+' student'+(t.n>1?'s':'')+'   |   Attendance counted from each program start to the last entry',9,{color:'#566174'});c.y+=24;
+    c.kpis([
+      {label:'Students',value:t.n,sub:t.withGaps+' with gap days',bg:'#e8effd',fg:'#1d4ed8'},
+      {label:'Days present',value:t.present,sub:(t.elapsed?Math.round(t.present/t.elapsed*100):0)+'% of '+t.elapsed,bg:'#e1f5ec',fg:'#047857'},
+      {label:'Days off',value:t.off,sub:t.withOff+' student'+(t.withOff===1?'':'s'),bg:'#eef1f6',fg:'#334155'},
+      {label:'Gap days',value:t.gaps,sub:'no journal entry',bg:'#fdf1d6',fg:'#b45309'},
+      {label:'Hours logged',value:fmtH(t.hours),sub:'all students',bg:'#ece7fb',fg:'#6d28d9'},
+      {label:'Needs check',value:t.checks,sub:t.withChecks+' student'+(t.withChecks===1?'':'s'),bg:t.checks?'#fbe4e4':'#e1f5ec',fg:t.checks?'#b91c1c':'#047857'}
+    ]);
+    c.h2('All students');
+    c.table([{h:'Student',w:165},{h:'Lokasi',w:80},{h:'Present',w:45,align:'right'},{h:'Days off',w:45,align:'right'},{h:'Gap days',w:48,align:'right'},{h:'Attend.',w:42,align:'right'},{h:'Hours',w:45,align:'right'},{h:'Checks',w:45,align:'right'}],
+      S.students.map(st=>{const a=an(st),pr=a.dates.length-a.off;return [{t:st.name,b:true},st.lokasi||st.site||'',pr,a.off,{t:a.gaps.length,color:a.gaps.length?'#b45309':'#0f172a',b:!!a.gaps.length},(a.elapsed?Math.round(pr/a.elapsed*100):0)+'%',fmtH(a.hours),{t:a.checks.count,color:a.checks.count?'#b91c1c':'#0f172a',b:!!a.checks.count}]}));
+    for(const st of S.students){c.newPage();reportStudent(c,st,an(st))}
+    await saveFile('OJT report - all students.pdf',c.finish());
+  }catch(e){toast('The PDF could not be made: '+errText(e))}
 }
 render();load();
 </script>
