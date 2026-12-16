@@ -379,7 +379,7 @@ select.input{padding-right:.5rem}
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbzaVxmhUshPkbu04ujPL76AY3phcg_-obQs2j8pdQ6y1qq_WXjafG6BILva6VPlApAN/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbwf3ArDDS9Ia90Zo1mgrdNf2LqZVrOOgmTFBQuVHaw4Mda2uziMz0IrkvkI6jsqvPPW/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -1953,6 +1953,125 @@ async function runTemplate(){
 }
 
 render();load();
+</script>
+<script>
+/* Jurnal OJT add-on. Load AFTER the main script in index.html. */
+(function(){
+"use strict";
+const css=document.createElement('style');
+css.textContent=`
+:root,html.dark{--gap:#dc2626}
+.heat .c-gap{opacity:1}
+.stat-amber{background:var(--bad-bg)}.stat-amber .v,html.dark .stat-amber .v{color:var(--bad)}
+.ico-amber{background:var(--bad-bg);color:var(--bad)}
+.chips button,.tree .pill.warn{background:var(--bad-bg);color:var(--bad)}
+.navgrp{font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fa6d6;padding:14px 14px 4px}
+.side-collapsed .navgrp{display:none}
+.cals{display:flex;flex-wrap:wrap;gap:16px 24px}
+.cal b{display:block;margin-bottom:6px}
+.calg{display:grid;grid-template-columns:repeat(7,30px);gap:4px;text-align:center}
+.calg small{color:var(--muted);font-size:.65rem}
+.calg i{font-style:normal;font-size:.75rem;font-weight:700;line-height:30px;border-radius:6px;color:var(--muted);background:var(--soft)}
+.calg i.p{background:#2563eb;color:#fff}.calg i.o{background:#64748b;color:#fff}.calg i.a{background:#dc2626;color:#fff}
+.stu{display:flex;flex-direction:column;gap:14px}`;
+document.head.appendChild(css);
+
+/* ---------- calendar with dates ---------- */
+heatHtml=function(a){
+  if(!a.days.length)return '<p class="muted">No journal yet.</p>';
+  const months=new Map();
+  for(const d of a.days){const k=d.date.slice(0,7);if(!months.has(k))months.set(k,new Map());months.get(k).set(d.date,d)}
+  let h='<div class="cals">';
+  for(const [k,days] of months){
+    const first=k+'-01',count=new Date(Date.UTC(+k.slice(0,4),+k.slice(5),0)).getUTCDate();
+    h+='<div class="cal"><b>'+MONTHS[+k.slice(5)-1]+' '+k.slice(0,4)+'</b><div class="calg">'+WD.map(w=>'<small>'+w+'</small>').join('')+'<span></span>'.repeat(wdIdx(first));
+    for(let n=0;n<count;n++){
+      const iso=addDays(first,n),d=days.get(iso);
+      const c=!d?'':d.gap?'a':(d.off&&!d.hours)?'o':'p';
+      const tip=!d?'Not counted':d.gap?'Alpha':c==='o'?'Day off':fmtH(d.hours)+' h';
+      h+='<i class="'+c+'" title="'+esc(fmtD(iso)+' · '+tip)+'">'+(n+1)+'</i>';
+    }
+    h+='</div></div>';
+  }
+  return h+'</div><div class="legend"><span><i style="background:#2563eb"></i>Present</span><span><i style="background:#64748b"></i>Day off</span><span><i style="background:#dc2626"></i>Alpha (no journal)</span></div>';
+};
+
+/* ---------- student dashboard for customers ---------- */
+const present=a=>a.days.filter(d=>!d.gap&&!(d.off&&!d.hours)).length;
+const rate=(p,al)=>p+al?Math.round(p/(p+al)*100)+'%':'-';
+const box=(cls,l,v,sub)=>'<div class="stat stat-'+cls+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">'+sub+'</span></div>';
+const dataView=viewOverview;
+VIEWS.data=dataView;
+VIEWS.overview=function(){
+  const L=VS();
+  if(!L.length)return dataView();
+  const t=totals(),p=L.reduce((n,s)=>n+present(an(s)),0);
+  return (S.areas.length?scopeBar():'')+
+  '<div class="stats">'+box('blue','Students',t.n,scoped()?esc(scopeLabel()):'All classrooms')+
+    box('green','Attendance',rate(p,t.gaps),'Present ÷ (present + alpha)')+
+    box('purple','Total hours',fmtH(t.hours),'Hours of practice')+
+    box('amber','Alpha',t.gaps,'Days with no journal')+'</div>'+
+  L.map(st=>{const a=an(st),pr=present(a);return '<section class="card pad stu"><div class="dtop">'+avatar(st.name,'lg')+'<div class="dtitle"><h2>'+esc(st.name)+'</h2><div class="muted">'+esc(whereOf(st))+'</div></div><button type="button" class="btn ghost" data-a="open" data-id="'+esc(st.id)+'">Details</button></div>'+
+    '<div class="stats">'+box('green','Attendance',rate(pr,a.gaps.length),'of counted days')+box('blue','Present',pr,'days')+box('slate','Day off',a.off,'days')+box('amber','Alpha',a.gaps.length,'days')+box('purple','Hours',fmtH(a.hours),'total')+'</div>'+
+    '<details'+(L.length<=3?' open':'')+'><summary><b>Calendar</b></summary><div style="margin-top:12px">'+heatHtml(a)+'</div></details></section>'}).join('');
+};
+
+/* ---------- side panel groups ---------- */
+NAV.splice(0,NAV.length,['overview','Student dashboard','ph-squares-four'],['students','Students','ph-users-three'],['companies','Companies','ph-buildings'],['upload','Add journals','ph-upload-simple'],['data','Screening data','ph-funnel'],['rules','Rules & settings','ph-sliders-horizontal']);
+TITLES.overview='Student dashboard';TITLES.data='Screening data';
+const side=renderSide;
+renderSide=function(){side();const b=$('#nav [data-v="data"]');if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">Data checking</div>')};
+
+/* ---------- easier words ---------- */
+const WORDS=[[/Gap, no entry/g,'Alpha (no journal)'],[/Gap dates/g,'Alpha dates'],[/Gap periods/g,'Alpha periods'],[/Longest gap/g,'Longest alpha'],[/With gap days/g,'With alpha'],[/with gap days/g,'with alpha'],[/Gap days/g,'Alpha days'],[/gap days?/g,'alpha'],[/Gap day/g,'Alpha day'],[/With gaps/g,'With alpha'],[/No gaps/g,'No alpha'],[/Days logged/g,'Days filled in'],[/Hours logged/g,'Total hours']];
+const words=s=>WORDS.reduce((x,w)=>x.replace(w[0],w[1]),s);
+function relabel(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){
+    if(n.parentElement.closest('.desc,textarea,script,style'))continue;
+    const v=words(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;
+  }
+}
+new MutationObserver(()=>['#view','#modal','#tip'].forEach(s=>relabel($(s)))).observe(document.body,{childList:true,subtree:true});
+const print0=printReport;
+printReport=(title,html)=>print0(title,words(html));
+
+/* ---------- upload straight into a classroom ---------- */
+let target='';
+const upBtn=id=>'<button class="btn primary" type="button" data-a="upCls" data-cl="'+esc(id)+'"><i class="ph ph-upload-simple"></i>Upload journals</button>';
+const card=classCard;
+classCard=c=>card(c).replace('<div class="actions">','<div class="actions">'+upBtn(c.id));
+const people=ptModal;
+ptModal=function(id){people(id);$('#modal .mbody').insertAdjacentHTML('afterbegin','<div class="actions">'+upBtn(id)+'<span class="muted small">Vocatic (.xls) or company template (.xlsx). Students go into this classroom.</span></div>')};
+document.addEventListener('click',e=>{
+  if(e.target.closest('label[for="fileIn"]')){target='';return}
+  const b=e.target.closest('[data-a="upCls"]');if(!b)return;
+  target=b.dataset.cl;closeModal(true);$('#fileIn').click();
+});
+document.addEventListener('drop',()=>{target=''},true);
+
+const assign=asgModal;
+asgModal=function(it){
+  assign(it);
+  const c=S.ix.cl.get(target);if(!c)return;
+  document.querySelectorAll('select.asg').forEach(s=>{s.value=c.id});
+  S.cSel=c.companyId;S.cNew=false;S.afterView='companies';
+  /* Ask first only if existing journal rows would be replaced or a student would move. */
+  const risky=it.students.some(st=>S.students.some(o=>slug(o.name)===slug(st.name)&&(o.rows.length||o.classroomId!==c.id)));
+  if(!risky)asgSave();
+};
+const plan=planTemplate;
+planTemplate=function(tpl){
+  const c=S.ix.cl.get(target),co=compOf(c),ar=areaOf(co);
+  if(!c||!co||!ar)return plan(tpl);
+  const other=norm(tpl.company)!==norm(co.name)||norm(tpl.classroom)!==norm(c.name);
+  const p=plan(Object.assign({},tpl,{company:co.name,classroom:c.name,area:ar.name}));
+  if(other)p.warnings.unshift('The file says "'+tpl.company+' / '+tpl.classroom+'", but it will be saved to "'+co.name+' / '+c.name+'". Skip this file if that is wrong.');
+  return p;
+};
+
+render();
+})();
 </script>
 </body>
 </html>
