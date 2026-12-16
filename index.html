@@ -323,26 +323,6 @@ html.dark .chips.blue span{color:#93c5fd}
 td .btn.icon{min-height:32px;width:32px}
 select.input{padding-right:.5rem}
 @media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}.form[style*="2fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}}
-.xmenu{position:relative}
-.xmenu summary{list-style:none;cursor:pointer}
-.xmenu summary::-webkit-details-marker{display:none}
-.xlist{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:flex;flex-direction:column;gap:6px;padding:8px;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.xlist .btn{justify-content:flex-start}
-.ovtabs{margin-bottom:12px}
-.thsort{all:unset;cursor:pointer}
-.thsort:focus-visible{outline:2px solid var(--blue)}
-.donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
-.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex:none}
-.ring>div{width:108px;height:108px;border-radius:50%;background:var(--panel);display:grid;place-content:center;text-align:center}
-.ring b{font-size:1.5rem}
-.dkey{display:flex;flex-direction:column;gap:6px;font-size:.82rem;min-width:120px}
-.dkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-.tile{font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
-.tile:hover{border-color:var(--blue)}
-.tile.low{border-left-color:var(--gap)}
-.tile small{color:var(--muted)}
-.arealbl{margin:12px 0 8px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -368,9 +348,8 @@ select.input{padding-right:.5rem}
         <div class="ttlbox"><b id="ttl">Overview</b><div class="muted small" id="sub"></div></div>
         <span class="muted small status" id="status" role="status"></span>
         <label class="btn primary" for="fileIn"><i class="ph ph-upload-simple"></i><span class="desktop">Add journals</span></label>
-        <details class="xmenu desktop"><summary class="btn ghost"><i class="ph ph-download-simple"></i>Export<i class="ph ph-caret-down"></i></summary><div class="xlist"><button class="btn ghost" id="exportAll" type="button" data-a="exportAll"><i class="ph ph-download-simple"></i>Export all (.xlsx)</button>
-        <button class="btn ghost" id="exportPdf" type="button" data-a="pdfDlg"><i class="ph ph-file-pdf"></i>PDF report</button>
-        </div></details>
+        <button class="btn ghost desktop" id="exportAll" type="button" data-a="exportAll"><i class="ph ph-download-simple"></i>Export all (.xlsx)</button>
+        <button class="btn ghost desktop" id="exportPdf" type="button" data-a="pdfDlg"><i class="ph ph-file-pdf"></i>PDF report</button>
         <button class="btn ghost desktop" type="button" data-a="tplDl" title="Download the template for companies that are not in Vocatic"><i class="ph ph-file-arrow-down"></i>Template</button>
         <button class="btn soft icon" type="button" data-a="reload" aria-label="Reload data" title="Reload data"><i class="ph ph-arrows-clockwise"></i></button>
         <button class="btn soft icon" type="button" data-a="theme" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme"><i class="ph ph-moon"></i></button>
@@ -400,7 +379,7 @@ select.input{padding-right:.5rem}
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbzaVxmhUshPkbu04ujPL76AY3phcg_-obQs2j8pdQ6y1qq_WXjafG6BILva6VPlApAN/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbwf3ArDDS9Ia90Zo1mgrdNf2LqZVrOOgmTFBQuVHaw4Mda2uziMz0IrkvkI6jsqvPPW/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -935,28 +914,25 @@ function viewOverview(){
   const bar=S.areas.length?scopeBar():'',t=totals(),tree=treeCard();
   if(!t.n)return bar+tree+'<div class="card pad empty-card"><i class="ph ph-users-three"></i><h2>'+(S.students.length?'No students in this selection':'No participants yet')+'</h2><p class="muted">'+(S.students.length?'Change the filter above, or add journals.':'Add participants under Companies, or upload journals.')+'</p></div>'+(S.students.length?'':dropHtml(false));
   const L=VS(),ranked=L.map(st=>({st,a:an(st)})).sort((x,y)=>y.a.gaps.length-x.a.gaps.length||x.st.name.localeCompare(y.st.name));
-  const T=S.ovSort?L.slice().sort((x,y)=>an(y).hours-an(x).hours):L;
-  const list='<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Company · Classroom</th><th class="num">Days logged</th><th class="num"><button type="button" class="thsort" data-a="ovsort" title="Sort by hours">Hours '+(S.ovSort?'▼':'↕')+'</button></th><th>Status</th></tr></thead><tbody>'+
-    T.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(whereOf(st))+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+checkPill(a)+'</td></tr>'}).join('')+
-  '</tbody></table></div>';
-  return bar+
+  const hours=L.map(st=>[st.name,an(st).hours]).sort((x,y)=>y[1]-x[1]).slice(0,8);
+  const keptPct=t.rows?t.kept/t.rows*100:0;
+  const lead=t.withGaps?t.withGaps+' of '+t.n+' student'+(t.n>1?'s':'')+' have missing days. Open a student to see which dates.':(t.n>1?'All '+t.n+' students have':'The student has')+' a complete journal.';
+  return bar+'<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING'+(scoped()?' · '+esc(scopeLabel()).toUpperCase():'')+'</div><h2>Journal screening overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button></div></section>'+
   '<div class="kpi-grid">'+
     kpi('students','ph-users-three','blue','Students',t.n,t.withGaps+' with gap days')+
+    kpi('rows','ph-funnel','violet','Rows kept',t.kept,'of '+t.rows+' rows in · '+t.dropped+' dropped')+
     kpi('hours','ph-clock','green','Hours logged',fmtH(t.hours),scoped()?'in this selection':'across all students')+
     kpi('days','ph-calendar-check','blue','Days logged',t.days,'days with an entry')+
     kpi('gaps','ph-warning','amber','Gap days',t.gaps,'days without an entry')+
-  '</div>'+
-  '<div class="grid2">'+'<section class="card pad"><div class="card-h"><h2>Hours per day</h2><span class="muted small">'+(scoped()?esc(scopeLabel()):'All students combined')+'</span></div><div class="legend"><span><i style="background:var(--bar)"></i>Hours logged that day</span></div><div id="otl"></div></section>'+
-  '<section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Most gap days first</span></div><div class="alist">'+
-    ranked.slice(0,5).map(({st,a})=>'<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(a.elapsed?Math.min(100,a.dates.length/a.elapsed*100):0).toFixed(1)+'%"></i></span><small class="muted">'+a.dates.length+' of '+a.elapsed+' days logged</small></span>'+statusPill(a)+'</button>').join('')+
-  '</div></section></div>'+
-  ovCard(tree,list);
-}
-function ovCard(tree,list){
-  const g=!!tree&&S.ovTab==='group';
-  const tabs=tree?'<div class="tabs ovtabs" role="tablist">'+[['student','By student'],['group','By company / classroom']].map(x=>'<button type="button" class="tab" role="tab" data-a="ovtab" data-t="'+x[0]+'" aria-selected="'+((x[0]==='group')===g)+'">'+x[1]+'</button>').join('')+'</div>':'';
-  const body=g?tree.replace(/^<section class="card pad">/,'').replace(/<\/section>$/,''):list;
-  return '<section class="card pad">'+tabs+body+'</section>';
+  '</div>'+tree+
+  '<section class="card pad"><div class="card-h"><h2>Hours per day</h2><span class="muted small">'+(scoped()?esc(scopeLabel()):'All students combined')+'</span></div><div class="legend"><span><i style="background:var(--bar)"></i>Hours logged that day</span></div><div id="otl"></div></section>'+
+  '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Most gap days first</span></div><div class="alist">'+
+    ranked.slice(0,6).map(({st,a})=>'<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(a.elapsed?Math.min(100,a.dates.length/a.elapsed*100):0).toFixed(1)+'%"></i></span><small class="muted">'+a.dates.length+' of '+a.elapsed+' days logged</small></span>'+statusPill(a)+'</button>').join('')+
+  '</div></section><div class="col"><section class="card pad"><div class="card-h"><h2>Hours by student</h2></div>'+hbars(hours,'h')+'</section>'+
+  '<section class="card pad"><div class="card-h"><h2>Screening result</h2><span class="muted small">'+keptPct.toFixed(0)+'% of rows kept</span></div><div class="stack" role="img" aria-label="Kept versus dropped rows"><i class="s-kept" style="width:'+keptPct.toFixed(1)+'%"></i><i class="s-drop" style="width:'+(t.rows?100-keptPct:0).toFixed(1)+'%"></i></div><div class="legend"><span><i style="background:var(--blue)"></i>Kept '+t.kept+'</span><span><i style="background:var(--gap)"></i>Dropped '+t.dropped+'</span></div></section></div></div>'+
+  '<section class="card pad"><div class="card-h"><h2>All students</h2><span class="muted small">Click a row to open</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Company · Classroom</th><th class="num">Rows in</th><th class="num">Kept</th><th class="num">Dropped</th><th class="num">Days logged</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
+    L.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(whereOf(st))+'</td><td class="num">'+st.rows.length+'</td><td class="num">'+a.kept.length+'</td><td class="num">'+a.dropped.length+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+checkPill(a)+'</td></tr>'}).join('')+
+  '</tbody></table></div></section>';
 }
 
 function filtered(){
@@ -1052,7 +1028,6 @@ function render(){
   $('#side').classList.toggle('open',S.drawer);$('#ovl').hidden=!S.drawer;
   $('#ttl').textContent=TITLES[S.view]||'Overview';
   $('#sub').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  if(S.view==='data'){const t=totals();if(t.n)$('#sub').textContent=t.withGaps?t.withGaps+' of '+t.n+' students have missing days':'No missing days';}
   $('#themeBtn').innerHTML='<i class="ph '+(S.dark?'ph-sun':'ph-moon')+'"></i>';
   const c=CONN[S.conn]||CONN.loading;$('#connDot').className='dot '+(c[1]==='warn'?'':c[1]);$('#connTxt').textContent=c[0];
   const dl=$('#dbLink');dl.hidden=!S.url;if(S.url)dl.href=S.url;
@@ -1072,14 +1047,12 @@ function twoClick(b,label,fn){
   b.dataset.sure='';fn();
 }
 document.addEventListener('click',e=>{
-  const x=document.querySelector('.xmenu[open]');if(x&&!e.target.closest('.xmenu summary'))x.open=false;
   const b=e.target.closest('[data-a]');if(!b)return;
   if(b.tagName==='A')e.preventDefault();
   switch(b.dataset.a){
     case 'card':openCard(b.dataset.s,b.dataset.k,b);break;
     case 'mclose':if(b.classList.contains('mbg')&&e.target!==b)break;closeModal();break;
-    case 'nav':S.stu='';go(b.dataset.v);break;
-    case 'stu':S.stu=b.dataset.id;render();window.scrollTo({top:0});break;
+    case 'nav':go(b.dataset.v);break;
     case 'open':closeModal(true);S.sel=b.dataset.id;S.view='students';S.tab='kept';S.drawer=false;render();window.scrollTo({top:0});break;
     case 'drawer':S.drawer=!S.drawer;render();break;
     case 'side-toggle':
@@ -1091,8 +1064,6 @@ document.addEventListener('click',e=>{
     case 'filter':S.filter=b.dataset.f;render();break;
     case 'tab':S.tab=b.dataset.t;render();break;
     case 'exportAll':exportAll();break;
-    case 'ovtab':S.ovTab=b.dataset.t;render();break;
-    case 'ovsort':S.ovSort=!S.ovSort;render();break;
     case 'pdfDlg':openPdfDialog(b);break;
     case 'pdfOne':pdfOne(S.sel);break;
     case 'pdfGo':{const all=document.querySelector('input[name="pdfScope"]:checked'),sel=$('#pdfStu');const one=all&&all.value==='one'&&sel?sel.value:null;const pm=document.querySelector('input[name="pdfMode"]:checked');if(pm){S.pdfMode=pm.value;ls.set('ojt_pdfmode',pm.value)}closeModal(true);if(one){S.sel=one;pdfOne(one)}else pdfAll();break}
@@ -1487,17 +1458,10 @@ function viewCompanies(){
   else if(co)right=companyForm(co)+classesCard(co);
   else{
     const np=S.students.filter(s=>classOf(s)).length;
-    {
-    const map=areaMap(co=>{const cl=S.classrooms.filter(c=>c.companyId===co.id).length,n=studentsOf(S.students,co).length;
-      return '<button type="button" class="tile" data-a="coOpen" data-id="'+esc(co.id)+'">'+avatar(co.name)+'<b>'+esc(co.name)+'</b><small>'+cl+' classroom'+(cl===1?'':'s')+' · '+n+' participant'+(n===1?'':'s')+'</small></button>'});
-    const cols=['var(--blue)','var(--cyan)','var(--violet)','var(--off)','var(--gap)'];
-    const share=S.companies.map(co=>[co.name,studentsOf(S.students,co).length]).sort((x,y)=>y[1]-x[1]);
-    const items=share.slice(0,4).map((x,k)=>[x[0],x[1],cols[k]]),rest=share.slice(4).reduce((n,x)=>n+x[1],0);
-    if(rest)items.push(['Other',rest,cols[4]]);
-    right='<div class="stats">'+box('blue','Areas',S.areas.length,'with a PIC')+box('green','Companies',S.companies.length,'registered')+box('purple','Classrooms',S.classrooms.length,'in total')+box('amber','Participants',S.students.length,'in total')+'</div>'+
-      panel('Companies by area','Click a company to open it',map||'<p class="muted">No company yet. Use New company to add one.</p>')+
-      panel('Participants per company','',donut(items,S.students.length,'participants'));
-  }}
+    right='<div class="card pad empty-card"><i class="ph ph-buildings"></i><h2>Company database</h2><p class="muted">Search a company on the left, or add a new one. A company belongs to an area and has one or more classrooms; each classroom has its participants.</p>'+
+      mstats([['blue','Areas',S.areas.length],['green','Companies',S.companies.length],['purple','Classrooms',S.classrooms.length],['amber','Participants',np]])+
+      '<div class="actions" style="justify-content:center"><button class="btn primary" type="button" data-a="coNew"><i class="ph ph-plus"></i>New company</button><button class="btn ghost" type="button" data-a="tplDl"><i class="ph ph-file-arrow-down"></i>Download template</button></div></div>';
+  }
   return '<div class="split"><aside class="card list-panel"><div class="list-tools"><div class="search"><i class="ph ph-magnifying-glass"></i><input id="cq" class="input" type="search" placeholder="ID, name, phone, area..." aria-label="Search companies" value="'+esc(S.cq)+'" autocomplete="off"></div>'+
     '<div class="actions"><button class="btn primary" type="button" data-a="coNew"><i class="ph ph-plus"></i>New company</button><button class="btn ghost" type="button" data-a="areasDlg"><i class="ph ph-map-pin-area"></i>Areas ('+S.areas.length+')</button></div></div>'+
     '<div id="colist" class="slist">'+coItems()+'</div></aside><section id="codetail" class="detail">'+right+'</section></div>';
@@ -1989,18 +1953,6 @@ async function runTemplate(){
 }
 
 render();load();
-const box=(cls,l,v,sub)=>'<div class="stat stat-'+cls+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">'+sub+'</span></div>';
-function donut(items,mid,sub){
-  const sum=items.reduce((n,x)=>n+x[1],0);let at=0;
-  const stops=items.map(x=>{const from=at;at+=sum?x[1]/sum*100:0;return x[2]+' '+from+'% '+at+'%'}).join(',');
-  return '<div class="donut"><div class="ring" style="background:'+(sum?'conic-gradient('+stops+')':'var(--soft)')+'"><div><b>'+mid+'</b><small class="muted">'+sub+'</small></div></div><div class="dkey">'+items.map(x=>'<span><i style="background:'+x[2]+'"></i>'+esc(x[0])+' · <b>'+fmtH(x[1])+'</b></span>').join('')+'</div></div>';
-}
-const panel=(title,note,body)=>'<section class="card pad"><div class="card-h"><h2>'+title+'</h2><span class="muted small">'+note+'</span></div>'+body+'</section>';
-function areaMap(tile){
-  return S.areas.map(ar=>{const cos=S.companies.filter(c=>c.areaId===ar.id);return cos.length?'<h3 class="arealbl"><i class="ph ph-map-pin-area"></i> '+esc(ar.name)+'</h3><div class="tiles">'+cos.map(tile).join('')+'</div>':''}).join('');
-}
-const studentsOf=(L,co)=>L.filter(st=>{const c=pathOf(st).co;return c&&c.id===co.id});
-
 </script>
 <script>
 /* Jurnal OJT add-on. Load AFTER the main script in index.html. */
@@ -2012,7 +1964,7 @@ css.textContent=`
 .heat .c-gap{opacity:1}
 .stat-amber{background:var(--bad-bg)}.stat-amber .v,html.dark .stat-amber .v{color:var(--bad)}
 .ico-amber{background:var(--bad-bg);color:var(--bad)}
-.chips button,.tree .pill.warn{background:var(--bad-bg);color:var(--bad)}
+.chips button,.tree .pill.warn,.arow .pill.warn,.sitem .pill.warn,.rost .pill.warn{background:var(--bad-bg);color:var(--bad)}
 .navgrp{font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fa6d6;padding:14px 14px 4px}
 .side-collapsed .navgrp{display:none}
 .cals{display:flex;flex-wrap:wrap;gap:16px 24px}
@@ -2047,47 +1999,32 @@ heatHtml=function(a){
 /* ---------- student dashboard for customers ---------- */
 const present=a=>a.days.filter(d=>!d.gap&&!(d.off&&!d.hours)).length;
 const rate=(p,al)=>p+al?Math.round(p/(p+al)*100)+'%':'-';
-function graphs(L,p,alpha){
-  const kept=L.flatMap(s=>an(s).kept),off=L.reduce((n,s)=>n+an(s).off,0),mo=new Map();
-  for(const r of kept){if(r.att!=='ON'||!r.hours)continue;const k=r.date.slice(0,7);mo.set(k,(mo.get(k)||0)+r.hours)}
-  const months=[...mo].sort().map(e=>[MON[+e[0].slice(5)-1]+' '+e[0].slice(2,4),e[1]]);
-  const card=(title,body)=>'<section class="card pad"><div class="card-h"><h2>'+title+'</h2></div>'+body+'</section>';
-  return card('Hours per day','<div id="otl"></div>')+'<div class="charts">'+
-    card('Attendance',colChart([['Present',p],['Day off',off,'var(--off)'],['Alpha',alpha,'var(--gap)']],'days'))+
-    card('Hours per month',colChart(months,'h'))+
-    card('Hours by student',hbars(L.map(s=>[s.name,an(s).hours]).sort((x,y)=>y[1]-x[1]).slice(0,10),'h'))+
-    card('Hours by activity',hbars(group(kept,'act','No activity label'),'h'))+
-    card('Hours by unit',hbars(group(kept,'unit','No unit'),'h'))+'</div>';
-}
+const box=(cls,l,v,sub)=>'<div class="stat stat-'+cls+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">'+sub+'</span></div>';
 const dataView=viewOverview;
 VIEWS.data=dataView;
 VIEWS.overview=function(){
   const L=VS();
   if(!L.length)return dataView();
-  const t=totals(),p=L.reduce((n,s)=>n+present(an(s)),0);
-  const one=L.find(s=>s.id===S.stu);
-  if(one)return stuPage(one);
-  const kept=L.flatMap(x=>an(x).kept),off=L.reduce((n,x)=>n+an(x).off,0);
-  const acts=group(kept,'act','No activity label').slice().sort((x,y)=>y[1]-x[1]),cols=['var(--blue)','var(--cyan)','var(--violet)','var(--off)'];
-  const top=acts.slice(0,3).map((x,n)=>[x[0],x[1],cols[n]]),rest=acts.slice(3).reduce((n,x)=>n+x[1],0);
-  if(rest)top.push(['Other',rest,cols[3]]);
-  const map=areaMap(co=>{const M=studentsOf(L,co);if(!M.length)return '';const pr=M.reduce((n,x)=>n+present(an(x)),0),al=M.reduce((n,x)=>n+an(x).gaps.length,0);
-    return '<button type="button" class="tile'+(al?' low':'')+'" data-a="scope" data-ar="'+esc(co.areaId)+'" data-co="'+esc(co.id)+'"><b>'+esc(co.name)+'</b><small>'+M.length+' student'+(M.length>1?'s':'')+' · '+al+' alpha</small><b>'+rate(pr,al)+'</b></button>'});
+  const t=totals(),p=L.reduce((n,s)=>n+present(an(s)),0),off=L.reduce((n,s)=>n+an(s).off,0),kept=L.flatMap(s=>an(s).kept);
+  const ranked=L.map(st=>({st,a:an(st)})).sort((x,y)=>y.a.gaps.length-x.a.gaps.length||x.st.name.localeCompare(y.st.name));
+  const card=(title,note,body)=>'<section class="card pad"><div class="card-h"><h2>'+title+'</h2><span class="muted small">'+note+'</span></div>'+body+'</section>';
+  const lead=t.withGaps?t.withGaps+' of '+t.n+' student'+(t.n>1?'s':'')+' have alpha days. Open a student to see which dates.':'No alpha days up to the last journal entry.';
   return (S.areas.length?scopeBar():'')+
-  '<div class="stats">'+box('blue','Students',t.n,scoped()?esc(scopeLabel()):'All classrooms')+box('purple','Total hours',fmtH(t.hours),'Hours of practice')+box('amber','Alpha',t.gaps,'Days with no journal')+'</div>'+
-  '<div class="charts">'+panel('Attendance','Present ÷ (present + alpha)',donut([['Present',p,'var(--blue)'],['Day off',off,'var(--off)'],['Alpha',t.gaps,'var(--gap)']],rate(p,t.gaps),'attendance'))+
-    panel('Hours by activity','Share of total hours',donut(top,fmtH(t.hours),'hours'))+'</div>'+
-  '<div class="grid2">'+panel('Hours per day','All shown students','<div id="otl"></div>')+
-    panel('Students','Click to see the calendar','<div class="alist" style="max-height:340px;overflow:auto">'+L.map(st=>{const x=an(st);return '<button type="button" class="arow" data-a="stu" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(parseInt(rate(present(x),x.gaps.length))||0)+'%"></i></span></span><b>'+rate(present(x),x.gaps.length)+'</b></button>'}).join('')+'</div>')+'</div>'+
-  (map?panel('Area map','Click a company to filter',map):'');
+  '<section class="hero"><div><div class="kicker">JURNAL OJT'+(scoped()?' · '+esc(scopeLabel()).toUpperCase():'')+'</div><h2>Student attendance overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button></div></section>'+
+  '<div class="kpi-grid">'+
+    kpi('students','ph-users-three','blue','Students',t.n,t.withGaps+' with alpha')+
+    kpi('days','ph-calendar-check','green','Attendance',rate(p,t.gaps),p+' days present')+
+    kpi('hours','ph-clock','violet','Total hours',fmtH(t.hours),'hours of practice')+
+    kpi('gaps','ph-warning','amber','Alpha',t.gaps,'days with no journal')+'</div>'+
+  card('Hours per day',scoped()?esc(scopeLabel()):'All students combined','<div id="otl"></div>')+
+  '<div class="grid2">'+card('Needs attention','Most alpha first','<div class="alist">'+ranked.slice(0,6).map(({st,a})=>{const pr=present(a),n=pr+a.gaps.length;return '<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(n?pr/n*100:0).toFixed(1)+'%"></i></span><small class="muted">'+pr+' present · '+a.off+' day off</small></span>'+statusPill(a)+'</button>'}).join('')+'</div>')+
+    '<div class="col">'+card('Hours by student','',hbars(L.map(s=>[s.name,an(s).hours]).sort((x,y)=>y[1]-x[1]).slice(0,8),'h'))+
+    card('Attendance',rate(p,t.gaps),colChart([['Present',p],['Day off',off,'var(--off)'],['Alpha',t.gaps,'var(--gap)']],'days'))+'</div></div>'+
+  card('All students','Click a row to open','<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Company · Classroom</th><th class="num">Present</th><th class="num">Day off</th><th class="num">Alpha</th><th class="num">Hours</th><th class="num">Attendance</th></tr></thead><tbody>'+
+    L.map(st=>{const a=an(st),pr=present(a);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(whereOf(st))+'</td><td class="num">'+pr+'</td><td class="num">'+a.off+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td class="num">'+rate(pr,a.gaps.length)+'</td></tr>'}).join('')+'</tbody></table></div>')+
+  '<div class="charts">'+card('Hours by activity','',hbars(group(kept,'act','No activity label'),'h'))+card('Hours by unit','',hbars(group(kept,'unit','No unit'),'h'))+'</div>'+
+  card('Attendance calendar','Click a name to show the dates',L.map(st=>'<details style="margin-top:10px"'+(L.length===1?' open':'')+'><summary><b>'+esc(st.name)+'</b></summary><div style="margin-top:12px">'+heatHtml(an(st))+'</div></details>').join(''));
 };
-function stuPage(st){
-  const a=an(st),pr=present(a);
-  return '<div><button type="button" class="btn ghost" data-a="stu" data-id=""><i class="ph ph-arrow-left"></i>All students</button></div>'+
-  '<section class="card pad stu"><div class="dtop">'+avatar(st.name,'lg')+'<div class="dtitle"><h2>'+esc(st.name)+'</h2><div class="muted">'+esc(whereOf(st))+'</div></div><button type="button" class="btn ghost" data-a="open" data-id="'+esc(st.id)+'">Full record</button></div>'+
-  '</section>'+
-  '<div class="grid2">'+panel('Calendar','',heatHtml(a))+panel('Attendance',fmtH(a.hours)+' hours in total',donut([['Present',pr,'var(--blue)'],['Day off',a.off,'var(--off)'],['Alpha',a.gaps.length,'var(--gap)']],rate(pr,a.gaps.length),'attendance'))+'</div>';
-}
 
 /* ---------- side panel groups ---------- */
 NAV.splice(0,NAV.length,['overview','Student dashboard','ph-squares-four'],['students','Students','ph-users-three'],['companies','Companies','ph-buildings'],['upload','Add journals','ph-upload-simple'],['data','Screening data','ph-funnel'],['rules','Rules & settings','ph-sliders-horizontal']);
@@ -2143,6 +2080,58 @@ planTemplate=function(tpl){
   return p;
 };
 
+render();
+})();
+</script>
+<script>
+/* Companies page layout */
+(function(){
+"use strict";
+const css=document.createElement('style');
+css.textContent=`
+.empty-card i{font-size:inherit;color:inherit}.empty-card>i{font-size:2.4rem;color:var(--blue)}
+.cobar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cobar .search{flex:1 1 240px}
+.cogrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.cogrid>.empty{grid-column:1/-1}
+.cocard{display:flex;flex-direction:column;gap:14px;padding:18px;text-align:left;color:inherit;font:inherit}
+.cocard:hover{border-color:var(--blue)}
+.cocard:focus-visible{outline:3px solid rgba(34,211,238,.55)}
+.cotop{display:flex;gap:12px;align-items:center;min-width:0}.cotop span:last-child{min-width:0;display:block}.cotop b,.cotop small{display:block}
+.conums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.conums span{display:block;background:var(--soft);border-radius:10px;padding:8px;font-size:.7rem;color:var(--muted)}.conums b{display:block;font-size:1.15rem;color:var(--text)}
+details.coinfo>summary{cursor:pointer;font-weight:800;padding:14px 18px}
+details.coinfo>.card{border:0;box-shadow:none}`;
+document.head.appendChild(css);
+
+const tile=(cls,l,v)=>'<div class="stat stat-'+cls+'"><span class="l">'+l+'</span><span class="v">'+v+'</span></div>';
+const back='<div><button class="btn ghost" type="button" data-a="coBack"><i class="ph ph-arrow-left"></i>All companies</button></div>';
+
+coItems=function(){
+  const q=S.cq.trim().toLowerCase(),list=S.companies.filter(c=>!q||coHay(c).includes(q)).sort(byName);
+  if(!list.length)return '<div class="card empty">No company matches your search.</div>';
+  return list.map(c=>{
+    const ar=S.ix.area.get(c.areaId),st=coStudents(c),g=aggOf(st);
+    return '<button type="button" class="card cocard" data-a="coOpen" data-id="'+esc(c.id)+'"><span class="cotop">'+avatar(c.name,'lg')+'<span><b class="truncate">'+esc(c.name)+'</b><small class="muted truncate">'+esc(ar?ar.name+(ar.pic?' · PIC '+ar.pic:''):'No area')+'</small></span></span>'+
+      '<span class="conums"><span><b>'+S.classrooms.filter(x=>x.companyId===c.id).length+'</b>Classrooms</span><span><b>'+st.length+'</b>Students</span><span><b>'+g.gaps+'</b>Alpha days</span></span></button>';
+  }).join('');
+};
+renderCoList=function(){const e=$('#colist');if(e)e.innerHTML=coItems()};
+
+VIEWS.companies=function(){
+  if(S.cNew)return back+companyForm(null);
+  const co=S.ix.co.get(S.cSel);
+  if(co)return back+classesCard(co)+'<details class="card coinfo"><summary>Company details (edit or delete)</summary>'+companyForm(co)+'</details>';
+  const free=S.students.filter(s=>!classOf(s));
+  const bar='<div class="cobar">'+(S.companies.length?'<div class="search"><i class="ph ph-magnifying-glass"></i><input id="cq" class="input" type="search" placeholder="Search name, area, phone..." aria-label="Search companies" value="'+esc(S.cq)+'" autocomplete="off"></div>':'<div style="flex:1"><h2>Companies</h2></div>')+
+    '<button class="btn primary" type="button" data-a="coNew"><i class="ph ph-plus"></i>New company</button><button class="btn ghost" type="button" data-a="areasDlg"><i class="ph ph-map-pin-area"></i>Areas</button><button class="btn ghost" type="button" data-a="tplDl"><i class="ph ph-file-arrow-down"></i>Template</button></div>';
+  const stats='<div class="stats">'+tile('blue','Areas',S.areas.length)+tile('green','Companies',S.companies.length)+tile('purple','Classrooms',S.classrooms.length)+tile('slate','Students',S.students.length)+'</div>';
+  const step=(n,t,d)=>'<li><span class="n">'+n+'</span><span><b>'+t+'</b><span class="muted">'+d+'</span></span></li>';
+  const main=S.companies.length?'<div id="colist" class="cogrid">'+coItems()+'</div>':
+    '<section class="card pad"><div class="card-h"><h2>Set up your first company</h2></div><ul class="flist">'+step(1,'Create the company','Press New company and give it a name and an area.')+step(2,'Add a classroom','For example Batch 1, with its period.')+step(3,'Upload journals','Use the Upload journals button on the classroom.')+'</ul><div class="actions" style="margin-top:16px"><button class="btn primary" type="button" data-a="coNew"><i class="ph ph-plus"></i>New company</button></div></section>';
+  const todo=free.length?'<section class="card pad"><div class="card-h"><h2>'+free.length+' student'+(free.length>1?'s':'')+' without a classroom</h2><span class="muted small">Click a name to choose one</span></div><div class="actions">'+free.map(s=>'<button type="button" class="btn ghost" data-a="open" data-id="'+esc(s.id)+'">'+avatar(s.name,'sm')+esc(s.name)+'</button>').join('')+'</div></section>':'';
+  return bar+stats+todo+main;
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-a="coBack"]')){S.cSel=null;S.cNew=false;render()}});
 render();
 })();
 </script>
