@@ -292,6 +292,37 @@ tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .dtag.we{color:var(--text)}
 .pdfopt{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}
 .pdfopt input{width:18px;height:18px}
+
+/* ---------- hierarchy: scope filter, tree, companies, forms ---------- */
+.scope{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.scope-ico{font-size:1.3rem;color:var(--blue);align-self:center}
+.scope label{display:flex;flex-direction:column;gap:3px;font-size:.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:150px;flex:1 1 170px}
+.scope select{font-weight:600;text-transform:none;letter-spacing:0;font-size:.88rem}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:.8rem;font-weight:600;color:var(--muted);margin:2px 0}
+.crumb a{color:var(--blue);font-weight:800;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb i{font-size:.72rem}
+.crumb.warn{color:var(--warn)}
+.tree tbody tr{cursor:pointer}
+.tree tbody tr:focus-visible{outline:3px solid rgba(34,211,238,.55);outline-offset:-3px}
+.tree .ind0{padding-left:12px}.tree .ind1{padding-left:34px}.tree .ind2{padding-left:58px}.tree .ind3{padding-left:12px}
+.lvl{display:inline-block;min-width:62px;margin-right:8px;border-radius:6px;padding:1px 7px;font-size:.62rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.lvl.l0{background:rgba(124,58,237,.14);color:#6d28d9}.lvl.l1{background:rgba(37,99,235,.13);color:#1d4ed8}.lvl.l2{background:rgba(16,185,129,.15);color:#047857}.lvl.l3{background:var(--soft);color:var(--muted)}
+html.dark .lvl.l0{color:#c4b5fd}html.dark .lvl.l1{color:#93c5fd}html.dark .lvl.l2{color:#6ee7b7}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:700;min-width:0}
+.form .full{grid-column:1/-1}
+.form .input:disabled{background:var(--soft);color:var(--muted)}
+textarea.input{min-height:84px;resize:vertical;line-height:1.45}
+.grp{font-size:.66rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:12px 10px 4px}
+.cls{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--panel2)}
+.cls-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.chips.blue span{background:rgba(37,99,235,.12);color:#1d4ed8}
+html.dark .chips.blue span{color:#93c5fd}
+.btn.icon.danger{width:34px;min-height:34px}
+td .btn.icon{min-height:32px;width:32px}
+select.input{padding-right:.5rem}
+@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}.form[style*="2fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body>
@@ -319,6 +350,7 @@ tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
         <label class="btn primary" for="fileIn"><i class="ph ph-upload-simple"></i><span class="desktop">Add journals</span></label>
         <button class="btn ghost desktop" id="exportAll" type="button" data-a="exportAll"><i class="ph ph-download-simple"></i>Export all (.xlsx)</button>
         <button class="btn ghost desktop" id="exportPdf" type="button" data-a="pdfDlg"><i class="ph ph-file-pdf"></i>PDF report</button>
+        <button class="btn ghost desktop" type="button" data-a="tplDl" title="Download the template for companies that are not in Vocatic"><i class="ph ph-file-arrow-down"></i>Template</button>
         <button class="btn soft icon" type="button" data-a="reload" aria-label="Reload data" title="Reload data"><i class="ph ph-arrows-clockwise"></i></button>
         <button class="btn soft icon" type="button" data-a="theme" id="themeBtn" aria-label="Switch light or dark theme" title="Switch theme"><i class="ph ph-moon"></i></button>
       </div>
@@ -334,7 +366,7 @@ tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
   <button type="button" data-a="nav" data-v="overview"><i class="ph ph-squares-four"></i>Overview</button>
   <button type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>Students</button>
   <label class="fab" for="fileIn" aria-label="Add journals"><i class="ph ph-plus"></i></label>
-  <button type="button" data-a="nav" data-v="rules"><i class="ph ph-sliders-horizontal"></i>Rules</button>
+  <button type="button" data-a="nav" data-v="companies"><i class="ph ph-buildings"></i>Companies</button>
   <button type="button" data-a="drawer"><i class="ph ph-list"></i>More</button>
 </nav>
 
@@ -347,7 +379,7 @@ tr.flagged>td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbwf3ArDDS9Ia90Zo1mgrdNf2LqZVrOOgmTFBQuVHaw4Mda2uziMz0IrkvkI6jsqvPPW/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbzaVxmhUshPkbu04ujPL76AY3phcg_-obQs2j8pdQ6y1qq_WXjafG6BILva6VPlApAN/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -397,7 +429,7 @@ function analyse(st,keepOff){
   const out={rows,kept,dropped,dates,days:[],gaps:[],off:0,hours:0,first:null,last:null,start:null,elapsed:0,total:0,extra:0,checks:new Map()};
   if(!dates.length)return out;
   out.first=dates[0];out.last=dates[dates.length-1];
-  out.start=(st.period&&st.period.start&&st.period.start<out.first)?st.period.start:out.first;
+  out.start=(periodOf(st)&&periodOf(st).start&&periodOf(st).start<out.first)?periodOf(st).start:out.first;
   out.extra=kept.length-dates.length;
   const by=new Map();for(const r of kept){if(!by.has(r.date))by.set(r.date,[]);by.get(r.date).push(r)}
   const n=diffDays(out.start,out.last)+1;
@@ -410,7 +442,7 @@ function analyse(st,keepOff){
   }
   out.hours=kept.reduce((a,r)=>a+r.hours,0);out.off=out.days.filter(d=>d.off).length;
   out.elapsed=n;
-  out.total=(st.period&&st.period.days)||(st.period&&st.period.end?diffDays(st.period.start,st.period.end)+1:0);
+  const pr=periodOf(st);out.total=(pr&&pr.days)||(pr&&pr.end?diffDays(pr.start,pr.end)+1:0);
   out.checks=flagChecks(st,out);
   return out;
 }
@@ -418,7 +450,7 @@ function analyse(st,keepOff){
    OFF next to an ON entry) is never flagged, and a kept "Day off" row with a blank description is not a blank-description case.
    Returns Map(row index -> [reasons]). Nothing is changed, hidden or removed. */
 function flagChecks(st,a){
-  const m=new Map(),today=todayIso(),p=st.period,on=new Map();
+  const m=new Map(),today=todayIso(),p=periodOf(st),on=new Map();
   for(const r of a.kept)if(r.att==='ON')on.set(r.date,(on.get(r.date)||0)+r.hours);
   const add=(i,t)=>{if(!m.has(i))m.set(i,[]);m.get(i).push(t)};
   for(const r of a.kept){
@@ -453,10 +485,13 @@ function parsePortalHtml(text,fname){
   const dm=/(\d+)/.exec(meta['durasi']||'');
   return [{name,lokasi:m?m[1].trim():site,site,source:fname,period:pm?{start:pm[1],end:pm[2],days:dm?+dm[1]:diffDays(pm[1],pm[2])+1}:null,rows}];
 }
+const MONTH_IDX={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
 function normDate(v){
   if(typeof v==='number')return serialToIso(v);
   const s=String(v||'').trim();let m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s);if(m)return m[1]+'-'+m[2]+'-'+m[3];
   m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(s);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=/^(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})/.exec(s);   // "12 Desember 2026", "14 Feb 2027"
+  if(m){const k=MONTH_IDX[m[2].slice(0,3).toLowerCase()];if(k)return m[3]+'-'+String(k).padStart(2,'0')+'-'+m[1].padStart(2,'0')}
   return '';
 }
 function tableToStudents(aoa,fname){
@@ -497,12 +532,14 @@ async function openZip(buf){
   };
 }
 const colIdx=ref=>{const m=/^([A-Z]+)/.exec(ref)[1];let n=0;for(const ch of m)n=n*26+ch.charCodeAt(0)-64;return n-1};
-async function parseXlsx(buf,fname){
+/* All sheets of an .xlsx as arrays of rows: [{name, aoa}]. */
+async function readXlsxSheets(buf){
   const get=await openZip(buf),X=t=>new DOMParser().parseFromString(t,'application/xml');
   const wbx=X(await get('xl/workbook.xml')),rels=X(await get('xl/_rels/workbook.xml.rels'));
   const target={};for(const r of rels.getElementsByTagName('Relationship'))target[r.getAttribute('Id')]=r.getAttribute('Target');
   const sst=[];const ss=await get('xl/sharedStrings.xml');
   if(ss){for(const si of X(ss).getElementsByTagName('si')){let t='';for(const x of si.getElementsByTagName('t')){if(x.parentNode.nodeName!=='rPh')t+=x.textContent}sst.push(t)}}
+  const out=[];
   for(const sh of wbx.getElementsByTagName('sheet')){
     const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
     let path=target[rid];if(!path)continue;path=path.startsWith('/')?path.slice(1):'xl/'+path;
@@ -518,17 +555,22 @@ async function parseXlsx(buf,fname){
       }
       aoa[+row.getAttribute('r')-1]=r;
     }
-    const res=tableToStudents(Array.from(aoa,x=>x||[]),fname);
-    if(res&&res.length)return res;
+    out.push({name:sh.getAttribute('name')||'',aoa:Array.from(aoa,x=>x||[])});
   }
-  return [];
+  return out;
 }
+/* Returns {kind:'journal',students} for Vocatic / master files, {kind:'template',tpl} for the company template, or {error}. */
 async function readFile(f){
   const buf=await f.arrayBuffer(),head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(400,buf.byteLength))).trimStart().toLowerCase();
-  if(head.startsWith('<')||head.includes('<table'))return parsePortalHtml(new TextDecoder().decode(buf),f.name);
-  if(head.startsWith('pk'))return parseXlsx(buf,f.name);
+  if(head.startsWith('<')||head.includes('<table'))return{kind:'journal',students:parsePortalHtml(new TextDecoder().decode(buf),f.name)};
+  if(head.startsWith('pk')){
+    const sheets=await readXlsxSheets(buf),tpl=parseTemplate(sheets,f.name);
+    if(tpl){if(tpl.errors.length)return{error:'template problem: '+tpl.errors.join(' ')};return{kind:'template',tpl}}
+    for(const sh of sheets){const r=tableToStudents(sh.aoa,f.name);if(r&&r.length)return{kind:'journal',students:r}}
+    return{kind:'journal',students:[]};
+  }
   const text=new TextDecoder().decode(buf),sep=text.indexOf('\t')>-1&&text.indexOf(',')<0?'\t':',';
-  return tableToStudents(parseCsv(text,sep),f.name)||[];
+  return{kind:'journal',students:tableToStudents(parseCsv(text,sep),f.name)||[]};
 }
 function parseCsv(t,sep){const out=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
   if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
@@ -579,8 +621,8 @@ function buildXlsx(sheets){
   f.push({name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'});
   f.push({name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map((n,i)=>'<sheet name="'+xe(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'});
   f.push({name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'});
-  f.push({name:'xl/styles.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'});
-  sheets.forEach((s,i)=>f.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',text:sheetXml(s.header,s.rows,s.widths,s.wrapCol)}));
+  f.push({name:'xl/styles.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yyyy"/></numFmts><fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FF1F3864"/><name val="Arial"/></font><font><i/><sz val="9"/><color rgb="FF64748B"/><name val="Arial"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF9"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFC8D6"/></left><right style="thin"><color rgb="FFBFC8D6"/></right><top style="thin"><color rgb="FFBFC8D6"/></top><bottom style="thin"><color rgb="FFBFC8D6"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="49" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'});
+  sheets.forEach((s,i)=>f.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',text:s.xml||sheetXml(s.header,s.rows,s.widths,s.wrapCol)}));
   return zipStore(f);
 }
 
@@ -592,7 +634,7 @@ function finalRows(st,a){
 }
 function summaryPairs(st,a){
   const by={};a.dropped.forEach(r=>by[r.reason]=(by[r.reason]||0)+1);
-  const p=[['Name',st.name],['Lokasi',st.lokasi],['Site',st.site||''],['Period',st.period?st.period.start+' to '+st.period.end+' ('+st.period.days+' days)':''],['Source file',st.source||''],['Rows in file',st.rows.length],['Rows kept',a.kept.length],['Rows dropped',a.dropped.length]];
+  const pn=pathNames(st),p=[['Name',st.name],['NIS',st.nis||''],['Unit',st.unit||''],['Area',pn[0]],['Company',pn[1]],['Classroom',pn[2]],['Lokasi',st.lokasi],['Site',st.site||''],['Period',periodOf(st)?periodOf(st).start+' to '+periodOf(st).end+' ('+periodOf(st).days+' days)':''],['Source file',st.source||''],['Rows in file',st.rows.length],['Rows kept',a.kept.length],['Rows dropped',a.dropped.length]];
   Object.keys(by).forEach(k=>p.push(['  Dropped: '+k,by[k]]));
   p.push(['Days logged',a.dates.length],['Gap days (no entry)',a.gaps.length],['Days off',a.off],['Rows beyond one per day',a.extra],['Total hours',a.hours],['First entry',a.first||''],['Last entry',a.last||'']);
   return p;
@@ -631,10 +673,10 @@ async function exportCsv(id){
   await saveFile('Final report - '+safeName(st.name)+'.csv',csv);
 }
 async function exportAll(){
-  if(!S.students.length)return;
-  const all=S.students.map(st=>({st,a:analyse(st,S.keepOff)}));
-  const sheets=[{name:'Summary',header:['Student','Lokasi','Rows in','Kept','Dropped','Days logged','Gap days','Days off','Hours','First entry','Last entry'],
-    rows:all.map(({st,a})=>[st.name,st.lokasi,st.rows.length,a.kept.length,a.dropped.length,a.dates.length,a.gaps.length,a.off,a.hours,a.first?{d:a.first}:'',a.last?{d:a.last}:'']),widths:[28,14,9,8,9,11,9,10,9,13,13]}];
+  if(!VS().length)return;
+  const all=VS().map(st=>({st,a:analyse(st,S.keepOff)}));
+  const sheets=[{name:'Summary',header:['Student','NIS','Area','Company','Classroom','Lokasi','Rows in','Kept','Dropped','Days logged','Gap days','Days off','Hours','First entry','Last entry'],
+    rows:all.map(({st,a})=>[st.name,st.nis||'',...pathNames(st),st.lokasi,st.rows.length,a.kept.length,a.dropped.length,a.dates.length,a.gaps.length,a.off,a.hours,a.first?{d:a.first}:'',a.last?{d:a.last}:'']),widths:[28,12,14,24,14,14,9,8,9,11,9,10,9,13,13]}];
   all.forEach(({st,a})=>sheets.push({name:st.name,header:FINAL_HEAD,rows:finalRows(st,a),widths:FINAL_W,wrapCol:5}));
   await saveFile('OJT final reports - all students.xlsx',buildXlsx(sheets));
 }
@@ -664,7 +706,7 @@ function breakdownHtml(kept,key,blank,title,head){
 function reportSection(st,a,full,first){
   const pct=a.elapsed?Math.round(a.dates.length/a.elapsed*100):0,nChk=a.checks.size;
   let h='<section class="sec'+(first?' first':'')+'"><div class="head"><div><div class="kick">JURNAL OJT / ATTENDANCE REPORT</div><h1>'+esc(st.name)+'</h1></div><div class="meta">Generated '+esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'<br>Keep days off: '+(S.keepOff?'yes':'no')+'</div></div>';
-  h+='<h2>Student information</h2><table class="info"><tbody>'+kv('Name',st.name)+kv('Lokasi',st.lokasi||'-')+kv('Site',st.site||'-')+kv('Program period',st.period?st.period.start+' to '+st.period.end+' ('+st.period.days+' days)':'-')+kv('First / last entry',a.first?fmtD(a.first)+'  /  '+fmtD(a.last):'-')+kv('Source file',st.source||'-')+'</tbody></table>';
+  h+='<h2>Student information</h2><table class="info"><tbody>'+kv('Name',st.name)+kv('NIS / unit',(st.nis||'-')+' / '+(st.unit||'-'))+kv('Area / company / classroom',clsPathOf(st)||'-')+kv('Lokasi',st.lokasi||'-')+kv('Site',st.site||'-')+kv('Program period',periodOf(st)?periodOf(st).start+' to '+periodOf(st).end+' ('+periodOf(st).days+' days)':'-')+kv('First / last entry',a.first?fmtD(a.first)+'  /  '+fmtD(a.last):'-')+kv('Source file',st.source||'-')+'</tbody></table>';
   h+='<h2>Attendance summary</h2><div class="kpis">'+rk('big','Total accumulated hours',fmtH(a.hours)+' h')+rk('','Days with an entry',a.dates.length)+rk('','Days elapsed',a.elapsed)+rk('','Completion',pct+'%')+
     rk('warn','Gap days',a.gaps.length)+rk('','Days off',a.off)+rk('','Rows kept / in',a.kept.length+' / '+st.rows.length)+rk(nChk?'bad':'','Rows to CHECK',nChk)+'</div>';
   h+='<h2>Gap dates ('+a.gaps.length+')</h2>';
@@ -703,20 +745,20 @@ function pdfOne(id){
   printReport('Attendance report - '+safeName(st.name),reportSection(st,an(st),true,true));
 }
 function pdfAll(){
-  if(!S.students.length)return;
-  const L=S.students.map(st=>({st,a:an(st)})),t=totals();
+  if(!VS().length)return;
+  const L=VS().map(st=>({st,a:an(st)})),t=totals();
   let h='<section class="sec first"><div class="head"><div><div class="kick">JURNAL OJT / ATTENDANCE REPORT</div><h1>All students</h1></div><div class="meta">Generated '+esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'<br>'+t.n+' student'+(t.n>1?'s':'')+'</div></div>'+
-    '<h2>Overview</h2><table><thead><tr><th>Student</th><th>Lokasi</th><th>Program period</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Rows to CHECK</th><th class="num">Hours</th></tr></thead><tbody>'+
-    L.map(({st,a})=>'<tr><td>'+esc(st.name)+'</td><td>'+esc(st.lokasi||st.site||'-')+'</td><td>'+(st.period?esc(st.period.start+' to '+st.period.end):'-')+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+a.checks.size+'</td><td class="num">'+fmtH(a.hours)+'</td></tr>').join('')+
+    '<h2>Overview</h2><table><thead><tr><th>Student</th><th>Company / classroom</th><th>Program period</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Rows to CHECK</th><th class="num">Hours</th></tr></thead><tbody>'+
+    L.map(({st,a})=>'<tr><td>'+esc(st.name)+'</td><td>'+esc(whereOf(st))+'</td><td>'+(periodOf(st)?esc(periodOf(st).start+' to '+periodOf(st).end):'-')+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+a.checks.size+'</td><td class="num">'+fmtH(a.hours)+'</td></tr>').join('')+
     '<tr><td colspan="3"><b>Total</b></td><td class="num"><b>'+t.days+'</b></td><td class="num"><b>'+t.gaps+'</b></td><td class="num"><b>'+L.reduce((n,x)=>n+x.a.checks.size,0)+'</b></td><td class="num"><b>'+fmtH(t.hours)+'</b></td></tr></tbody></table></section>';
   h+=L.map(({st,a})=>reportSection(st,a,false,false)).join('');
   printReport('OJT attendance report - all students',h);
 }
 function openPdfDialog(btn){
-  const opts=S.students.map(st=>'<option value="'+esc(st.id)+'"'+(st.id===S.sel?' selected':'')+'>'+esc(st.name)+'</option>').join('');
+  const opts=VS().map(st=>'<option value="'+esc(st.id)+'"'+(st.id===S.sel?' selected':'')+'>'+esc(st.name)+'</option>').join('');
   const html='<p class="muted">The report opens your browser\'s print dialog. Choose "Save as PDF" as the destination.</p>'+
     '<label class="pdfopt"><input type="radio" name="pdfScope" value="one" checked>One student, with signature section</label><select id="pdfStu" class="input" aria-label="Student">'+opts+'</select>'+
-    '<label class="pdfopt"><input type="radio" name="pdfScope" value="all">All students, one combined PDF</label>'+
+    '<label class="pdfopt"><input type="radio" name="pdfScope" value="all">All students in the current filter, one combined PDF</label>'+
     '<div class="msec"><h3>Activity and unit breakdown</h3><div style="display:flex;flex-wrap:wrap;gap:8px 22px">'+[['hours','Hours'],['pct','Percentage'],['both','Hours and percentage']].map(x=>'<label class="pdfopt"><input type="radio" name="pdfMode" value="'+x[0]+'"'+(S.pdfMode===x[0]?' checked':'')+'>'+x[1]+'</label>').join('')+'</div></div>'+
     '<div class="actions"><button type="button" class="btn primary" data-a="pdfGo"><i class="ph ph-file-pdf"></i>Create PDF</button></div>';
   showModal({ico:'ph-file-pdf',cls:'blue',title:'PDF report',sub:'Choose what to export',html},'pdf','pdf',btn);
@@ -741,14 +783,15 @@ async function load(){
   setStatus('Loading from the spreadsheet...');
   try{
     const d=await run('loadAll');
-    S.students=d.students.map(s=>({id:s.id,name:s.name,lokasi:s.lokasi,site:s.site,source:s.source,period:s.period,rows:s.rows.map(r=>({date:r[0],att:r[1],act:r[2],unit:r[3],hours:r[4],desc:r[5]}))}));
+    S.areas=d.areas||[];S.companies=d.companies||[];S.classrooms=d.classrooms||[];reindex();
+    S.students=d.students.map(s=>({id:s.id,name:s.name,lokasi:s.lokasi,site:s.site,source:s.source,period:s.period,nis:s.nis||'',unit:s.unit||'',classroomId:s.classroomId||'',rows:s.rows.map(r=>({date:r[0],att:r[1],act:r[2],unit:r[3],hours:r[4],desc:r[5]}))}));
     S.keepOff=d.settings.keepOff!==false;S.url=d.url||'';S.conn='ok';S.sel=S.students.some(s=>s.id===S.sel)?S.sel:(S.students[0]?S.students[0].id:null);
     showMsg('');
   }catch(e){S.conn='error';showMsg('Could not load the spreadsheet: '+errText(e))}
   S.loading=false;setStatus('');render();
 }
 async function pushStudent(st,label){
-  await run('saveStudent',{id:st.id,name:st.name,lokasi:st.lokasi,site:st.site||'',source:st.source||'',period:st.period,rowCount:st.rows.length});
+  await run('saveStudent',metaOf(st));
   for(let i=0;i<st.rows.length;i+=400){
     setStatus(label+': '+Math.min(i+400,st.rows.length)+' of '+st.rows.length+' rows');
     await run('appendRows',st.id,st.rows.slice(i,i+400).map(r=>[r.date,r.att,r.act,r.unit,r.hours,r.desc]));
@@ -760,25 +803,20 @@ async function guard(label,fn){
   catch(e){setStatus('');showMsg(label+' failed: '+errText(e));return false}
 }
 async function addFiles(files){
-  const list=[...files];if(!list.length)return;showMsg('');let added=0,problems=[];
+  const list=[...files];if(!list.length)return;showMsg('');
+  const problems=[],journals=[],tpls=[];S.queue=[];S.addCount=0;S.afterView=null;
   for(const f of list){
     let res;
     try{res=await readFile(f)}catch(e){problems.push(f.name+': could not be read ('+errText(e)+').');continue}
-    if(!res||!res.length){problems.push(f.name+': no journal rows found (expected the columns Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi, Deskripsi).');continue}
-    for(const st of res){
-      const old=S.students.find(x=>slug(x.name)===slug(st.name));
-      let id=old?old.id:slug(st.name);
-      if(!old){let n=2;const base=id;while(S.students.some(x=>x.id===id))id=base+'-'+n++}
-      st.id=id;
-      const ok=await guard('Saving '+st.name,()=>pushStudent(st,'Saving '+st.name));
-      if(!ok)continue;
-      const k=S.students.findIndex(x=>x.id===id);if(k>=0)S.students[k]=st;else S.students.push(st);
-      S.sel=id;added++;render();
-    }
+    if(res.error){problems.push(f.name+': '+res.error);continue}
+    if(res.kind==='template')tpls.push({type:'tpl',tpl:res.tpl});
+    else if(res.students&&res.students.length)journals.push(...res.students);
+    else problems.push(f.name+': no journal rows found (expected a Vocatic export, the company template, or the columns Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi, Deskripsi).');
   }
+  if(journals.length)S.queue.push({type:'journal',students:journals});
+  S.queue.push(...tpls);
   if(problems.length)showMsg(problems.join(' '));
-  if(added){S.view='students';S.tab='kept';toast(added+' student'+(added>1?'s':'')+' saved')}
-  render();
+  if(S.queue.length)nextQueue();
 }
 
 /* ---------- render ---------- */
@@ -799,10 +837,10 @@ function group(kept,key,blankLabel){
 }
 const chkBadge=l=>'<span class="chk"><i class="ph ph-flag"></i>CHECK</span><span class="chk-why">'+l.map(esc).join('<br>')+'</span>';
 const checkPill=a=>a.checks&&a.checks.size?' <span class="pill bad" title="Rows flagged for review">CHECK '+a.checks.size+'</span>':'';
-function tableHtml(rows,withReason,checks){
+function tableHtml(rows,withReason,checks,canDel){
   if(!rows.length)return '<div class="empty">Nothing here.</div>';
-  return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th>'+(withReason?'<th>Reason</th>':'')+'</tr></thead><tbody>'+
-    rows.map(r=>{const fl=checks&&checks.get(r.i);return '<tr'+(fl?' class="flagged"':'')+'><td style="min-width:150px"><span style="white-space:nowrap">'+esc(fmtD(r.date))+'</span>'+(fl?'<br>'+chkBadge(fl):'')+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td>'+(withReason?'<td>'+esc(r.reason)+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>';
+  return '<div class="tablebox scroll"><table><thead><tr><th>Tanggal</th><th>Att.</th><th>Kegiatan</th><th>Unit / Alat Berat</th><th class="num">Hrs</th><th>Deskripsi</th>'+(withReason?'<th>Reason</th>':'')+(canDel?'<th></th>':'')+'</tr></thead><tbody>'+
+    rows.map(r=>{const fl=checks&&checks.get(r.i);return '<tr'+(fl?' class="flagged"':'')+'><td style="min-width:150px"><span style="white-space:nowrap">'+esc(fmtD(r.date))+'</span>'+(fl?'<br>'+chkBadge(fl):'')+'</td><td>'+esc(r.att)+'</td><td>'+esc(r.act)+'</td><td>'+esc(r.unit)+'</td><td class="num">'+fmtH(r.hours)+'</td><td><div class="desc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</div></td>'+(withReason?'<td>'+esc(r.reason)+'</td>':'')+(canDel?'<td class="num"><button class="btn danger icon" type="button" data-a="delRow" data-i="'+r.i+'" title="Delete this row" aria-label="Delete this row"><i class="ph ph-trash"></i></button></td>':'')+'</tr>'}).join('')+'</tbody></table></div>';
 }
 function drawTimeline(){const el=$('#tl');if(el&&S.cur)drawTimelineIn(el,S.cur.a.days)}
 function drawTimelineIn(el,days){
@@ -844,8 +882,8 @@ const an=st=>S.an.get(st.id)||analyse(st,S.keepOff);
 const ini=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 const avatar=(n,cls)=>'<span class="avatar '+(cls||'')+'" style="--h:'+hue(n)+'">'+esc(ini(n))+'</span>';
-const NAV=[['overview','Overview','ph-squares-four'],['students','Students','ph-users-three'],['upload','Add journals','ph-upload-simple'],['rules','Rules & settings','ph-sliders-horizontal']];
-const TITLES={overview:'Overview',students:'Students',upload:'Add journals',rules:'Rules & settings'};
+const NAV=[['overview','Overview','ph-squares-four'],['companies','Companies','ph-buildings'],['students','Students','ph-users-three'],['upload','Add journals','ph-upload-simple'],['rules','Rules & settings','ph-sliders-horizontal']];
+const TITLES={overview:'Overview',companies:'Companies',students:'Students',upload:'Add journals',rules:'Rules & settings'};
 const CONN={loading:['Connecting…','warn'],ok:['Connected','ok'],error:['Offline','bad']};
 const RULES=[
   ['Exact duplicates','An exact duplicate row (same date, attendance, activity, unit, hours and description) is dropped. The first copy stays.'],
@@ -856,71 +894,80 @@ const RULES=[
 ];
 
 function totals(){
-  const t={n:S.students.length,rows:0,kept:0,dropped:0,hours:0,days:0,gaps:0,withGaps:0};
-  for(const st of S.students){const a=an(st);t.rows+=st.rows.length;t.kept+=a.kept.length;t.dropped+=a.dropped.length;t.hours+=a.hours;t.days+=a.dates.length;t.gaps+=a.gaps.length;if(a.gaps.length)t.withGaps++}
+  const L=VS(),t={n:L.length,rows:0,kept:0,dropped:0,hours:0,days:0,gaps:0,withGaps:0};
+  for(const st of L){const a=an(st);t.rows+=st.rows.length;t.kept+=a.kept.length;t.dropped+=a.dropped.length;t.hours+=a.hours;t.days+=a.dates.length;t.gaps+=a.gaps.length;if(a.gaps.length)t.withGaps++}
   return t;
 }
 const kpi=(key,ico,cls,label,val,sub)=>'<button type="button" class="card kpi" data-a="card" data-s="all" data-k="'+key+'"><span class="kpi-top"><span class="kpi-label">'+label+'</span><span class="kpi-ico ico-'+cls+'"><i class="ph '+ico+'"></i></span></span><span class="kpi-value">'+val+'</span><span class="kpi-sub">'+sub+'</span><span class="kpi-more">View details <i class="ph ph-arrow-right"></i></span></button>';
 const stat=(key,cls,l,v)=>'<button type="button" class="stat stat-'+cls+'" data-a="card" data-s="one" data-k="'+key+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">Details <i class="ph ph-arrow-right"></i></span></button>';
-const dropHtml=big=>'<label class="drop'+(big?' big':'')+'" for="fileIn"><i class="ph ph-cloud-arrow-up drop-ico"></i><span class="drop-t"><b>Add student journals</b><span class="muted">Drop files here, or choose them. Portal journals (.xls) and the combined master workbook (.xlsx) both work. A student with the same name is replaced.</span></span><span class="btn primary" role="button">Choose files</span></label>';
+const dropHtml=big=>'<label class="drop'+(big?' big':'')+'" for="fileIn"><i class="ph ph-cloud-arrow-up drop-ico"></i><span class="drop-t"><b>Add journals</b><span class="muted">Drop files here, or choose them. Vocatic journals (.xls), the company template (.xlsx) and the combined master workbook (.xlsx) all work. A student with the same name is replaced.</span></span><span class="btn primary" role="button">Choose files</span></label>';
 
 /* ---------- views ---------- */
+function heroWelcome(){
+  return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Welcome</h2><p>Add a company with its classrooms and participants, or upload journals straight away. Rows are cleaned, missing days are found, and the final report is ready to export.</p></div><div class="hero-actions"><button class="btn light" type="button" data-a="coNewGo"><i class="ph ph-buildings"></i>Add a company</button><label class="btn heroghost" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label></div></section>';
+}
 function viewOverview(){
-  const t=totals();
-  if(!t.n){
+  if(!S.students.length&&!S.companies.length){
     if(S.loading)return '<div class="card pad empty">Loading from the spreadsheet...</div>';
-    return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Welcome</h2><p>Add the first student journal. Rows are cleaned, missing days are found, and the final report is ready to export.</p></div></section>'+dropHtml(true);
+    return heroWelcome()+dropHtml(true);
   }
-  const ranked=S.students.map(st=>({st,a:an(st)})).sort((x,y)=>y.a.gaps.length-x.a.gaps.length||x.st.name.localeCompare(y.st.name));
-  const hours=S.students.map(st=>[st.name,an(st).hours]).sort((x,y)=>y[1]-x[1]).slice(0,8);
+  const bar=S.areas.length?scopeBar():'',t=totals(),tree=treeCard();
+  if(!t.n)return bar+tree+'<div class="card pad empty-card"><i class="ph ph-users-three"></i><h2>'+(S.students.length?'No students in this selection':'No participants yet')+'</h2><p class="muted">'+(S.students.length?'Change the filter above, or add journals.':'Add participants under Companies, or upload journals.')+'</p></div>'+(S.students.length?'':dropHtml(false));
+  const L=VS(),ranked=L.map(st=>({st,a:an(st)})).sort((x,y)=>y.a.gaps.length-x.a.gaps.length||x.st.name.localeCompare(y.st.name));
+  const hours=L.map(st=>[st.name,an(st).hours]).sort((x,y)=>y[1]-x[1]).slice(0,8);
   const keptPct=t.rows?t.kept/t.rows*100:0;
   const lead=t.withGaps?t.withGaps+' of '+t.n+' student'+(t.n>1?'s':'')+' have missing days. Open a student to see which dates.':(t.n>1?'All '+t.n+' students have':'The student has')+' a complete journal.';
-  return '<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING</div><h2>Journal screening overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button></div></section>'+
+  return bar+'<section class="hero"><div><div class="kicker">JURNAL OJT / SCREENING'+(scoped()?' · '+esc(scopeLabel()).toUpperCase():'')+'</div><h2>Journal screening overview</h2><p>'+esc(lead)+'</p></div><div class="hero-actions"><label class="btn light" for="fileIn"><i class="ph ph-upload-simple"></i>Add journals</label><button class="btn heroghost" type="button" data-a="nav" data-v="students"><i class="ph ph-users-three"></i>View students</button></div></section>'+
   '<div class="kpi-grid">'+
     kpi('students','ph-users-three','blue','Students',t.n,t.withGaps+' with gap days')+
     kpi('rows','ph-funnel','violet','Rows kept',t.kept,'of '+t.rows+' rows in · '+t.dropped+' dropped')+
-    kpi('hours','ph-clock','green','Hours logged',fmtH(t.hours),'across all students')+
+    kpi('hours','ph-clock','green','Hours logged',fmtH(t.hours),scoped()?'in this selection':'across all students')+
     kpi('days','ph-calendar-check','blue','Days logged',t.days,'days with an entry')+
     kpi('gaps','ph-warning','amber','Gap days',t.gaps,'days without an entry')+
-  '</div>'+
-  '<section class="card pad"><div class="card-h"><h2>Hours per day</h2><span class="muted small">All students combined</span></div><div class="legend"><span><i style="background:var(--bar)"></i>Hours logged that day</span></div><div id="otl"></div></section>'+
+  '</div>'+tree+
+  '<section class="card pad"><div class="card-h"><h2>Hours per day</h2><span class="muted small">'+(scoped()?esc(scopeLabel()):'All students combined')+'</span></div><div class="legend"><span><i style="background:var(--bar)"></i>Hours logged that day</span></div><div id="otl"></div></section>'+
   '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Most gap days first</span></div><div class="alist">'+
     ranked.slice(0,6).map(({st,a})=>'<button type="button" class="arow" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="ainfo"><b class="truncate">'+esc(st.name)+'</b><span class="track"><i style="width:'+(a.elapsed?Math.min(100,a.dates.length/a.elapsed*100):0).toFixed(1)+'%"></i></span><small class="muted">'+a.dates.length+' of '+a.elapsed+' days logged</small></span>'+statusPill(a)+'</button>').join('')+
   '</div></section><div class="col"><section class="card pad"><div class="card-h"><h2>Hours by student</h2></div>'+hbars(hours,'h')+'</section>'+
   '<section class="card pad"><div class="card-h"><h2>Screening result</h2><span class="muted small">'+keptPct.toFixed(0)+'% of rows kept</span></div><div class="stack" role="img" aria-label="Kept versus dropped rows"><i class="s-kept" style="width:'+keptPct.toFixed(1)+'%"></i><i class="s-drop" style="width:'+(t.rows?100-keptPct:0).toFixed(1)+'%"></i></div><div class="legend"><span><i style="background:var(--blue)"></i>Kept '+t.kept+'</span><span><i style="background:var(--gap)"></i>Dropped '+t.dropped+'</span></div></section></div></div>'+
-  '<section class="card pad"><div class="card-h"><h2>All students</h2><span class="muted small">Click a row to open</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Rows in</th><th class="num">Kept</th><th class="num">Dropped</th><th class="num">Days logged</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
-    S.students.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+st.rows.length+'</td><td class="num">'+a.kept.length+'</td><td class="num">'+a.dropped.length+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+checkPill(a)+'</td></tr>'}).join('')+
+  '<section class="card pad"><div class="card-h"><h2>All students</h2><span class="muted small">Click a row to open</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Company · Classroom</th><th class="num">Rows in</th><th class="num">Kept</th><th class="num">Dropped</th><th class="num">Days logged</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
+    L.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(whereOf(st))+'</td><td class="num">'+st.rows.length+'</td><td class="num">'+a.kept.length+'</td><td class="num">'+a.dropped.length+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+checkPill(a)+'</td></tr>'}).join('')+
   '</tbody></table></div></section>';
 }
 
 function filtered(){
   const q=S.q.trim().toLowerCase();
-  return S.students.filter(st=>{
+  return VS().filter(st=>{
     const a=an(st);
     if(S.filter==='gaps'&&!a.gaps.length)return false;
     if(S.filter==='clean'&&(a.gaps.length||!a.dates.length))return false;
-    return !q||(st.name+' '+st.lokasi+' '+st.site).toLowerCase().includes(q);
+    return !q||(st.name+' '+st.lokasi+' '+st.site+' '+(st.nis||'')+' '+clsPathOf(st)).toLowerCase().includes(q);
   });
 }
 function listItems(){
   const L=filtered();
   if(!L.length)return '<div class="empty">No student matches.</div>';
-  return L.map(st=>{const a=an(st);return '<button type="button" class="sitem'+(st.id===S.sel?' on':'')+'" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="sinfo"><b class="truncate">'+esc(st.name)+'</b><small class="muted truncate">'+esc(st.lokasi||st.site||'-')+' · '+fmtH(a.hours)+' h</small>'+statusPill(a)+checkPill(a)+'</span></button>'}).join('');
+  return L.map(st=>{const a=an(st);return '<button type="button" class="sitem'+(st.id===S.sel?' on':'')+'" data-a="open" data-id="'+esc(st.id)+'">'+avatar(st.name)+'<span class="sinfo"><b class="truncate">'+esc(st.name)+'</b><small class="muted truncate">'+esc(whereOf(st))+' · '+fmtH(a.hours)+' h</small>'+statusPill(a)+checkPill(a)+'</span></button>'}).join('');
 }
 function renderList(){const e=$('#slist');if(e)e.innerHTML=listItems()}
 
+function crumb(st){
+  const{ar,co,cl}=pathOf(st);
+  if(!cl)return '<div class="crumb warn"><i class="ph ph-warning"></i>Not assigned to a classroom. Choose one below.</div>';
+  return '<div class="crumb"><i class="ph ph-map-pin-area"></i>'+esc(ar?ar.name:'-')+' <i class="ph ph-caret-right"></i> <a href="#" data-a="coOpen" data-id="'+esc(co.id)+'">'+esc(co.name)+'</a> <i class="ph ph-caret-right"></i> '+esc(cl.name)+'</div>';
+}
 function detailHtml(st){
   const a=an(st);S.cur={st,a};
   const pct=a.total?Math.min(100,a.elapsed/a.total*100):0;
   const tabs=[['kept','Kept rows ('+a.kept.length+')'],['dropped','Dropped rows ('+a.dropped.length+')'],['gaps','Gap days ('+a.gaps.length+')'],['check','Check ('+a.checks.size+')']];
   let body='';
-  if(S.tab==='kept')body=tableHtml(a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks);
-  else if(S.tab==='check')body=a.checks.size?'<p class="muted" style="margin-bottom:10px">Kept rows that look unusual. They are flagged for review only: nothing was changed, hidden or removed.</p>'+tableHtml(a.kept.filter(r=>a.checks.has(r.i)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks):'<div class="empty">No kept row needs a check.</div>';
-  else if(S.tab==='dropped')body=tableHtml(a.dropped,true);
+  if(S.tab==='kept')body=tableHtml(a.kept.slice().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks,true);
+  else if(S.tab==='check')body=a.checks.size?'<p class="muted" style="margin-bottom:10px">Kept rows that look unusual. They are flagged for review only: nothing was changed, hidden or removed.</p>'+tableHtml(a.kept.filter(r=>a.checks.has(r.i)).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:p.i-q.i),false,a.checks,true):'<div class="empty">No kept row needs a check.</div>';
+  else if(S.tab==='dropped')body=tableHtml(a.dropped,true,null,true);
   else body=a.gaps.length?'<p class="muted" style="margin-bottom:10px">Days between '+esc(fmtD(a.start))+' and '+esc(fmtD(a.last))+' that have no kept row. Click a date for details.</p><div class="chips">'+a.gaps.map(d=>'<button type="button" data-a="gap" data-id="'+esc(st.id)+'" data-s="'+d+'" data-e="'+d+'">'+esc(fmtD(d))+'</button>').join('')+'</div>':'<div class="empty">No gap days between the start and the last entry.</div>';
-  return '<div class="card pad"><div class="dtop">'+avatar(st.name,'lg')+'<div class="dtitle"><h2 class="truncate">'+esc(st.name)+'</h2><div class="muted">'+esc(st.site||st.lokasi||'')+(st.period?' · Period '+esc(st.period.start)+' to '+esc(st.period.end):'')+'</div></div>'+
-    '<div class="actions"><button class="btn ghost" type="button" data-a="wrSheet"><i class="ph ph-table"></i>Write to spreadsheet</button><button class="btn ghost" type="button" data-a="pdfOne"><i class="ph ph-file-pdf"></i>PDF</button><button class="btn ghost" type="button" data-a="expCsv"><i class="ph ph-file-csv"></i>CSV</button><button class="btn primary" type="button" data-a="expOne"><i class="ph ph-microsoft-excel-logo"></i>Final report (.xlsx)</button><button class="btn danger" type="button" data-a="rmStudent"><i class="ph ph-trash"></i>Remove</button></div></div>'+
-    '<div class="fields"><label>Name<input id="fName" class="input" value="'+esc(st.name)+'"></label><label>Lokasi (goes into the report)<input id="fLok" class="input" value="'+esc(st.lokasi)+'"></label></div>'+
+  return '<div class="card pad"><div class="dtop">'+avatar(st.name,'lg')+'<div class="dtitle"><h2 class="truncate">'+esc(st.name)+'</h2>'+crumb(st)+'<div class="muted">'+esc(st.site||st.lokasi||'')+(periodOf(st)?' · Period '+esc(periodOf(st).start)+' to '+esc(periodOf(st).end):'')+'</div></div>'+
+    '<div class="actions"><button class="btn ghost" type="button" data-a="entryNew"><i class="ph ph-plus-circle"></i>Add entry</button><button class="btn ghost" type="button" data-a="wrSheet"><i class="ph ph-table"></i>Write to spreadsheet</button><button class="btn ghost" type="button" data-a="pdfOne"><i class="ph ph-file-pdf"></i>PDF</button><button class="btn ghost" type="button" data-a="expCsv"><i class="ph ph-file-csv"></i>CSV</button><button class="btn primary" type="button" data-a="expOne"><i class="ph ph-microsoft-excel-logo"></i>Final report (.xlsx)</button><button class="btn danger" type="button" data-a="rmStudent"><i class="ph ph-trash"></i>Remove</button></div></div>'+
+    '<div class="fields"><label>Name<input id="fName" class="input" value="'+esc(st.name)+'"></label><label>NIS<input id="fNis" class="input" value="'+esc(st.nis||'')+'"></label><label>Unit<input id="fUnit" class="input" value="'+esc(st.unit||'')+'"></label><label>Classroom<select id="fCls" class="input">'+clsOptions(st.classroomId,'Not assigned')+'</select></label><label>Lokasi (goes into the report)<input id="fLok" class="input" value="'+esc(st.lokasi)+'"></label></div>'+
     (a.total?'<div class="prog"><div class="track"><i style="width:'+pct.toFixed(1)+'%"></i></div><span class="muted small">Day '+a.elapsed+' of '+a.total+' of the program, up to the last entry on '+esc(a.last?fmtD(a.last):'-')+'</span></div>':'')+
   '</div>'+
   '<div class="stats">'+stat('rows','blue','Rows kept, of '+st.rows.length,a.kept.length)+stat('hours','green','Hours logged',fmtH(a.hours))+stat('days','purple','Days with an entry',a.dates.length)+stat('gaps','amber','Gap days',a.gaps.length)+stat('off','slate','Days off',a.off)+'<button type="button" class="stat stat-red" data-a="tab" data-t="check"><span class="l">Rows to check</span><span class="v">'+a.checks.size+'</span><span class="more">Review <i class="ph ph-arrow-right"></i></span></button></div>'+
@@ -929,24 +976,28 @@ function detailHtml(st){
   '<div class="card pad"><div class="tabs" role="tablist">'+tabs.map(t=>'<button class="tab" role="tab" data-a="tab" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'" type="button">'+esc(t[1])+'</button>').join('')+'</div>'+body+'</div>';
 }
 function viewStudents(){
-  if(!S.students.length)return '<div class="card pad empty-card"><i class="ph ph-users-three"></i><h2>No students yet</h2><p class="muted">Add a journal file to get started.</p></div>'+dropHtml(true);
-  const F=[['all','All'],['gaps','With gaps'],['clean','No gaps']],st=S.students.find(s=>s.id===S.sel);
-  return '<div class="split"><aside class="card list-panel"><div class="list-tools"><div class="search"><i class="ph ph-magnifying-glass"></i><input id="q" class="input" type="search" placeholder="Search students" aria-label="Search students" value="'+esc(S.q)+'" autocomplete="off"></div><div class="fchips">'+
+  if(!S.students.length)return '<div class="card pad empty-card"><i class="ph ph-users-three"></i><h2>No students yet</h2><p class="muted">Add participants under Companies, or upload a journal file.</p><div class="actions" style="justify-content:center"><button class="btn primary" type="button" data-a="nav" data-v="companies"><i class="ph ph-buildings"></i>Go to Companies</button></div></div>'+dropHtml(true);
+  const F=[['all','All'],['gaps','With gaps'],['clean','No gaps']],st=S.students.find(s=>s.id===S.sel)||VS()[0]||null;
+  if(st)S.sel=st.id;
+  return (S.areas.length?scopeBar():'')+'<div class="split"><aside class="card list-panel"><div class="list-tools"><div class="search"><i class="ph ph-magnifying-glass"></i><input id="q" class="input" type="search" placeholder="Search name, NIS, company" aria-label="Search students" value="'+esc(S.q)+'" autocomplete="off"></div><div class="fchips">'+
     F.map(x=>'<button type="button" class="fchip'+(S.filter===x[0]?' on':'')+'" data-a="filter" data-f="'+x[0]+'">'+x[1]+'</button>').join('')+
-    '</div></div><div id="slist" class="slist">'+listItems()+'</div></aside><section id="detail" class="detail">'+(st?detailHtml(st):'<div class="card pad empty">Select a student.</div>')+'</section></div>';
+    '</div></div><div id="slist" class="slist">'+listItems()+'</div></aside><section id="detail" class="detail">'+(st?detailHtml(st):'<div class="card pad empty">No student in this selection.</div>')+'</section></div>';
 }
 function viewUpload(){
-  return '<section class="card pad"><div class="card-h"><h2>Add student journals</h2></div>'+dropHtml(true)+'</section>'+
-  '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Accepted files</h2></div><ul class="flist">'+
-    '<li><span class="kpi-ico ico-blue"><i class="ph ph-file-xls"></i></span><span><b>Portal journal (.xls)</b><span class="muted">The file downloaded from the OJT portal. Name, site and period are read from the header.</span></span></li>'+
-    '<li><span class="kpi-ico ico-green"><i class="ph ph-microsoft-excel-logo"></i></span><span><b>Master workbook (.xlsx)</b><span class="muted">One sheet with the columns Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi and Deskripsi. Several students can share one file.</span></span></li>'+
-    '<li><span class="kpi-ico ico-violet"><i class="ph ph-file-csv"></i></span><span><b>CSV</b><span class="muted">Same columns as the master workbook.</span></span></li></ul></section>'+
+  const li=(ico,cls,t,d,extra)=>'<li><span class="kpi-ico ico-'+cls+'"><i class="ph '+ico+'"></i></span><span><b>'+t+'</b><span class="muted">'+d+'</span>'+(extra||'')+'</span></li>';
+  return '<section class="card pad"><div class="card-h"><h2>Add journals</h2></div>'+dropHtml(true)+'</section>'+
+  '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Which file do I use?</h2></div><ul class="flist">'+
+    li('ph-file-xls','blue','The company uses Vocatic','Upload the journal exported from Vocatic (.xls), as before. Name, site and period are read from the file, and you choose the classroom of each student while uploading.')+
+    li('ph-microsoft-excel-logo','green','The company is not in Vocatic','Download the template, fill in the company, classroom, participants and daily entries, then upload it here. The company, classroom and participants are created for you, and the days go through the same screening.','<span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" type="button" data-a="tplDl"><i class="ph ph-file-arrow-down"></i>Download blank template</button></span>')+
+    li('ph-keyboard','violet','Enter it by hand','Add the company, its classrooms and participants under Companies, then add daily entries from a student page.','<span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ghost" type="button" data-a="coNewGo"><i class="ph ph-buildings"></i>Add a company</button></span>')+
+    li('ph-file-csv','slate','Master workbook or CSV','One sheet with the columns Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi and Deskripsi. Several students can share one file.')+'</ul></section>'+
   '<section class="card pad"><div class="card-h"><h2>What happens next</h2></div><ul class="flist">'+
-    '<li><span class="n">1</span><span><b>Screened in the page</b><span class="muted">Duplicates and blank rows are flagged with a reason.</span></span></li>'+
-    '<li><span class="n">2</span><span><b>Saved to your spreadsheet</b><span class="muted">The raw rows are stored, so nothing is lost.</span></span></li>'+
-    '<li><span class="n">3</span><span><b>Ready to export</b><span class="muted">Open the student for the final report, gap days and charts.</span></span></li></ul></section></div>'+
-  (S.students.length?'<section class="card pad"><div class="card-h"><h2>Added so far</h2><span class="muted small">'+S.students.length+' student'+(S.students.length>1?'s':'')+'</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Source file</th><th class="num">Rows in</th></tr></thead><tbody>'+
-    S.students.map(st=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.source||'-')+'</td><td class="num">'+st.rows.length+'</td></tr>').join('')+'</tbody></table></div></section>':'');
+    '<li><span class="n">1</span><span><b>You confirm where it goes</b><span class="muted">Vocatic students are assigned to a classroom. A template shows a preview of the company, classroom and participants first.</span></span></li>'+
+    '<li><span class="n">2</span><span><b>Screened in the page</b><span class="muted">Duplicates and blank rows are flagged with a reason.</span></span></li>'+
+    '<li><span class="n">3</span><span><b>Saved to your spreadsheet</b><span class="muted">The raw rows are stored, so nothing is lost.</span></span></li>'+
+    '<li><span class="n">4</span><span><b>Ready to export</b><span class="muted">Open the student, classroom or company for the final report, gap days and charts.</span></span></li></ul></section></div>'+
+  (S.students.length?'<section class="card pad"><div class="card-h"><h2>Added so far</h2><span class="muted small">'+S.students.length+' student'+(S.students.length>1?'s':'')+'</span></div><div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Company · Classroom</th><th>Source file</th><th class="num">Rows in</th></tr></thead><tbody>'+
+    S.students.map(st=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(whereOf(st))+'</td><td>'+esc(st.source||'-')+'</td><td class="num">'+st.rows.length+'</td></tr>').join('')+'</tbody></table></div></section>':'');
 }
 function viewRules(){
   return '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Screening rules</h2></div><ul class="flist">'+
@@ -956,21 +1007,22 @@ function viewRules(){
     (S.url?'<a class="btn ghost" href="'+esc(S.url)+'" target="_blank" rel="noopener"><i class="ph ph-table"></i>Open spreadsheet</a>':'')+
     '<button class="btn ghost" type="button" data-a="reload"><i class="ph ph-arrows-clockwise"></i>Reload data</button>'+
     '<button class="btn ghost" type="button" data-a="exportAll"'+(S.students.length?'':' disabled')+'><i class="ph ph-download-simple"></i>Export all (.xlsx)</button><button class="btn ghost" type="button" data-a="pdfDlg"'+(S.students.length?'':' disabled')+'><i class="ph ph-file-pdf"></i>PDF report</button></div>'+
-    '<div class="zone" style="margin-top:16px"><span><b>Delete all data</b><br><span class="muted small">Removes every student and journal row from the spreadsheet.</span></span><button class="btn danger" type="button" data-a="clearAll"><i class="ph ph-trash"></i>Delete all data</button></div></section></div></div>';
+    '<div class="zone" style="margin-top:16px"><span><b>Delete all data</b><br><span class="muted small">Removes every student and journal row from the spreadsheet. Areas, companies and classrooms are kept.</span></span><button class="btn danger" type="button" data-a="clearAll"><i class="ph ph-trash"></i>Delete all data</button></div></section></div></div>';
 }
-const VIEWS={overview:viewOverview,students:viewStudents,upload:viewUpload,rules:viewRules};
+const VIEWS={overview:viewOverview,companies:viewCompanies,students:viewStudents,upload:viewUpload,rules:viewRules};
 
 /* ---------- shell ---------- */
 function renderSide(){
-  const n=S.students.length;
+  const VL=VS(),n=VL.length;
   $('#nav').innerHTML=NAV.map(([v,l,ic])=>{
     let h='<button type="button" class="nav-btn'+(S.view===v?' on':'')+'" data-a="nav" data-v="'+v+'" title="'+esc(l)+'"><i class="ph '+ic+'"></i><span class="side-label">'+esc(l)+'</span>'+(v==='students'&&n?'<span class="count">'+n+'</span>':'')+'</button>';
-    if(v==='students'&&n)h+='<div class="nav-sub">'+S.students.map(st=>{const a=an(st);return '<button type="button" class="sub-btn'+(S.view==='students'&&st.id===S.sel?' on':'')+'" data-a="open" data-id="'+esc(st.id)+'" title="'+esc(st.name)+'"><span class="dot '+(!a.dates.length?'bad':a.gaps.length?'':'ok')+'"></span><span class="truncate">'+esc(st.name)+'</span></button>'}).join('')+'</div>';
+    if(v==='students'&&n)h+='<div class="nav-sub">'+VL.map(st=>{const a=an(st);return '<button type="button" class="sub-btn'+(S.view==='students'&&st.id===S.sel?' on':'')+'" data-a="open" data-id="'+esc(st.id)+'" title="'+esc(st.name)+'"><span class="dot '+(!a.dates.length?'bad':a.gaps.length?'':'ok')+'"></span><span class="truncate">'+esc(st.name)+'</span></button>'}).join('')+'</div>';
     return h;
   }).join('');
   $('#mnav').querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
 }
 function render(){
+  reindex();
   S.an=new Map(S.students.map(st=>[st.id,analyse(st,S.keepOff)]));S.cur=null;
   const R=document.documentElement;R.classList.toggle('dark',S.dark);R.classList.toggle('side-collapsed',S.collapsed);
   $('#side').classList.toggle('open',S.drawer);$('#ovl').hidden=!S.drawer;
@@ -979,7 +1031,7 @@ function render(){
   $('#themeBtn').innerHTML='<i class="ph '+(S.dark?'ph-sun':'ph-moon')+'"></i>';
   const c=CONN[S.conn]||CONN.loading;$('#connDot').className='dot '+(c[1]==='warn'?'':c[1]);$('#connTxt').textContent=c[0];
   const dl=$('#dbLink');dl.hidden=!S.url;if(S.url)dl.href=S.url;
-  $('#exportAll').disabled=!S.students.length;$('#exportPdf').disabled=!S.students.length;
+  $('#exportAll').disabled=!VS().length;$('#exportPdf').disabled=!VS().length;
   renderSide();
   $('#view').innerHTML=(VIEWS[S.view]||viewOverview)();
   drawTimeline();drawOverviewTl();
@@ -1019,6 +1071,43 @@ document.addEventListener('click',e=>{
     case 'expOne':exportOne(S.sel);break;
     case 'expCsv':exportCsv(S.sel);break;
     case 'wrSheet':writeSheet(S.sel);break;
+    case 'scope':S.sc={area:b.dataset.ar||'',company:b.dataset.co||'',cls:b.dataset.cl||''};fixSel();render();window.scrollTo({top:0});break;
+    case 'scClear':S.sc={area:'',company:'',cls:''};fixSel();render();break;
+    case 'coNewGo':S.cNew=true;S.cSel=null;go('companies');setTimeout(()=>{const e=$('#coName');if(e)e.focus()},50);break;
+    case 'coNew':S.cNew=true;S.cSel=null;render();{const e=$('#coName');if(e)e.focus()}break;
+    case 'coOpen':S.cNew=false;S.cSel=b.dataset.id;S.view='companies';S.drawer=false;closeModal(true);render();window.scrollTo({top:0});break;
+    case 'coCancel':S.cNew=false;render();break;
+    case 'coSave':saveCompanyForm();break;
+    case 'coDel':{
+      const co=S.ix.co.get(S.cSel);if(!co)break;
+      if(S.classrooms.some(c=>c.companyId===co.id)){toast('Delete its classrooms first.');break}
+      twoClick(b,'Click again to delete',()=>guard('Deleting '+co.name,()=>run('deleteCompany',co.id)).then(ok=>{if(ok){S.companies=S.companies.filter(c=>c.id!==co.id);S.cSel=null;reindex();render()}}));break;
+    }
+    case 'areasDlg':areasModal();break;
+    case 'areaSave':areaSave(b);break;
+    case 'areaDel':twoClick(b,'Sure?',()=>areaDel(b));break;
+    case 'clNew':clModal(null,b.dataset.co);break;
+    case 'clEdit':clModal(b.dataset.cl,null);break;
+    case 'clSave':clSave(b);break;
+    case 'clDel':{
+      const c=S.ix.cl.get(b.dataset.cl);if(!c)break;
+      twoClick(b,'Sure?',()=>guard('Deleting '+c.name,()=>run('deleteClassroom',c.id)).then(ok=>{if(ok){S.classrooms=S.classrooms.filter(x=>x.id!==c.id);S.students.forEach(s=>{if(s.classroomId===c.id)s.classroomId=''});if(S.sc.cls===c.id)S.sc.cls='';reindex();render();toast('Classroom deleted. Its participants are kept, not assigned.')}}));break;
+    }
+    case 'ptNew':ptModal(b.dataset.cl);break;
+    case 'ptAdd':{
+      const nm=$('#ptName').value.trim();if(!nm){toast('Enter the name.');break}
+      addPeople(S.ptFor,[{name:nm,nis:$('#ptNis').value.trim(),unit:$('#ptUnit').value.trim()}]).then(ok=>{if(ok){['ptName','ptNis','ptUnit'].forEach(i=>{$('#'+i).value=''});$('#ptName').focus()}});break;
+    }
+    case 'ptAddMany':{const L=parsePeople($('#ptMany').value);if(!L.length){toast('Paste at least one line.');break}addPeople(S.ptFor,L).then(ok=>{if(ok)$('#ptMany').value=''});break}
+    case 'rmStu':twoClick(b,'Sure?',()=>removeStudent(b.dataset.id));break;
+    case 'tplDl':downloadTemplate(b.dataset.cl||'');break;
+    case 'entryNew':entryModal(S.sel);break;
+    case 'entrySave':entrySave(!!b.dataset.next);break;
+    case 'delRow':twoClick(b,'Sure?',()=>deleteRow(S.sel,+b.dataset.i));break;
+    case 'asgSave':asgSave();break;
+    case 'asgSkip':nextQueue();break;
+    case 'tplGo':runTemplate();break;
+    case 'tplSkip':nextQueue();break;
     case 'rmStudent':{
       const id=S.sel,st=S.students.find(s=>s.id===id);if(!st)break;
       twoClick(b,'Click again to delete',()=>guard('Deleting '+st.name,()=>run('deleteStudent',id)).then(ok=>{
@@ -1032,21 +1121,33 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.tagName==='INPUT'){
+    const f=e.target.closest('[data-enter]');
+    if(f){const g=f.querySelector('[data-go]')||(e.target.closest('.modal')||document).querySelector('[data-a="coSave"],[data-a="clSave"],[data-a="entrySave"]:not([data-next])');if(g){e.preventDefault();g.click();return}}
+  }
   if(S.modal){if(e.key==='Escape'){closeModal();return}if(e.key==='Tab'){trapTab(e);return}}
   if(e.key==='Escape'&&S.drawer){S.drawer=false;render();return}
-  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-a="open"]')){e.preventDefault();e.target.click()}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-a="open"],tr[data-a="scope"]')){e.preventDefault();e.target.click()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;renderList()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;renderList()}if(e.target.id==='cq'){S.cq=e.target.value;renderCoList()}});
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(e.target.name==='pdfScope'){const sel=$('#pdfStu');if(sel)sel.disabled=e.target.value==='all';return}
   if(id==='fileIn'){addFiles(e.target.files);e.target.value='';return}
   if(id==='keepOff'){S.keepOff=e.target.checked;render();guard('Saving the setting',()=>run('saveSettings',{keepOff:S.keepOff}));return}
-  if(id==='fName'||id==='fLok'){
+  if(id==='scArea'){S.sc={area:e.target.value,company:'',cls:''};fixSel();render();return}
+  if(id==='scCo'){S.sc.company=e.target.value;S.sc.cls='';fixSel();render();return}
+  if(id==='scCl'){const c=S.ix.cl.get(e.target.value);S.sc.cls=e.target.value;if(c){S.sc.company=c.companyId;const co=S.ix.co.get(c.companyId);if(co)S.sc.area=co.areaId}fixSel();render();return}
+  if(id==='coArea'){const nb=$('#newAreaBox');if(nb)nb.hidden=e.target.value!=='__new';return}
+  if(id==='asgAll'){if(e.target.value!=='__keep')document.querySelectorAll('select.asg').forEach(s=>{s.value=e.target.value});return}
+  if(id==='fName'||id==='fLok'||id==='fNis'||id==='fUnit'||id==='fCls'){
     const st=S.students.find(s=>s.id===S.sel);if(!st)return;
     if(id==='fName'&&e.target.value.trim())st.name=e.target.value.trim();
     if(id==='fLok')st.lokasi=e.target.value.trim();
-    render();guard('Saving',()=>run('updateStudent',st.id,st.name,st.lokasi));
+    if(id==='fNis')st.nis=e.target.value.trim();
+    if(id==='fUnit')st.unit=e.target.value.trim();
+    if(id==='fCls')st.classroomId=e.target.value;
+    render();guard('Saving',()=>run('updateStudent',st.id,st.name,st.lokasi,st.nis||'',st.unit||'',st.classroomId||''));
   }
 });
 /* Drag and drop: files can be dropped anywhere on the page; the drop zone highlights. */
@@ -1099,7 +1200,7 @@ function heatHtml(a){
 /* Hours per day summed over all students, for the overview graph. */
 function combinedDays(){
   const m=new Map();
-  for(const st of S.students)for(const r of an(st).kept){
+  for(const st of VS())for(const r of an(st).kept){
     if(r.att!=='ON'||!r.hours)continue;
     let d=m.get(r.date);if(!d){d={rows:[],hours:0};m.set(r.date,d)}
     d.hours+=r.hours;d.rows.push(r);
@@ -1117,13 +1218,13 @@ function progTable(L,head,cells){
   return '<div class="tablebox"><table class="rost"><thead><tr><th>Student</th>'+head.map(h=>'<th class="num">'+h+'</th>').join('')+'<th style="min-width:120px"></th></tr></thead><tbody>'+
     L.map(({st,a})=>{const c=cells(st,a);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td>'+c[0].map(v=>'<td class="num">'+v+'</td>').join('')+'<td><div class="track"><i style="width:'+Math.max(0,Math.min(100,c[1])).toFixed(1)+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div>';
 }
-const studentTable=L=>'<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Site</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
-  L.map(({st,a})=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.lokasi||st.site)+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+'</td></tr>').join('')+'</tbody></table></div>';
+const studentTable=L=>'<div class="tablebox"><table class="rost"><thead><tr><th>Student</th><th>Company · Classroom</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">Hours</th><th>Status</th></tr></thead><tbody>'+
+  L.map(({st,a})=>'<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(whereOf(st))+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+a.gaps.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+statusPill(a)+'</td></tr>').join('')+'</tbody></table></div>';
 const legendHours='<div class="legend"><span><i style="background:var(--bar)"></i>Hours logged</span></div>';
 
 /* ----- cards of the Overview page (all students) ----- */
 function allCard(key){
-  const L=S.students.map(st=>({st,a:an(st)})),t=totals(),allKept=L.flatMap(x=>x.a.kept),elapsed=L.reduce((s,x)=>s+x.a.elapsed,0);
+  const L=VS().map(st=>({st,a:an(st)})),t=totals(),allKept=L.flatMap(x=>x.a.kept),elapsed=L.reduce((s,x)=>s+x.a.elapsed,0);
   if(key==='students')return{ico:'ph-users-three',cls:'blue',title:'Students',sub:t.n+' student'+(t.n>1?'s':'')+' · '+t.withGaps+' with gap days',
     html:mstats([['blue','Students',t.n],['green','Complete journals',t.n-t.withGaps],['amber','With gap days',t.withGaps]])+
     msec('Hours per student',colChart(L.map(x=>[x.st.name,x.a.hours]),'h'))+msec('All students',studentTable(L))};
@@ -1226,6 +1327,631 @@ function trapTab(e){
   else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
+/* ============ HIERARCHY: Area > Company > Classroom > Participant ============ */
+Object.assign(S,{areas:[],companies:[],classrooms:[],sc:{area:'',company:'',cls:''},cSel:null,cNew:false,cq:'',queue:[],qcur:null,entryFor:null,ix:null,addCount:0,afterView:null});
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name));
+/* Name key for matching: lower case, no punctuation, no leading "PT" / "CV" / "UD". */
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/^(pt|cv|ud)\s+/,'');
+const upsertLocal=(list,o)=>{const i=list.findIndex(x=>x.id===o.id);if(i>=0)list[i]=o;else list.push(o)};
+const nextId=(p,list,pad)=>{let m=0;const re=new RegExp('^'+p+'(\\d+)$');for(const x of list){const r=re.exec(x.id);if(r)m=Math.max(m,+r[1])}return p+String(m+1).padStart(pad,'0')};
+function reindex(){S.ix={area:new Map(S.areas.map(a=>[a.id,a])),co:new Map(S.companies.map(c=>[c.id,c])),cl:new Map(S.classrooms.map(c=>[c.id,c]))}}
+reindex();
+const classOf=st=>(st&&st.classroomId&&S.ix.cl.get(st.classroomId))||null;
+const compOf=c=>(c&&S.ix.co.get(c.companyId))||null;
+const areaOf=co=>(co&&S.ix.area.get(co.areaId))||null;
+const pathOf=st=>{const cl=classOf(st),co=compOf(cl);return{cl,co,ar:areaOf(co)}};
+const pathNames=st=>{const p=pathOf(st);return[p.ar?p.ar.name:'',p.co?p.co.name:'',p.cl?p.cl.name:'']};
+const clsPathOf=st=>pathNames(st).filter(Boolean).join(' › ');
+const whereOf=st=>{const p=pathOf(st);return p.cl?(p.co?p.co.name+' · ':'')+p.cl.name:(st.lokasi||st.site||'-')};
+/* The period of a student: the one in the file (Vocatic) or, if there is none, the period of the classroom. */
+function periodOf(st){
+  if(st.period)return st.period;
+  const c=classOf(st);
+  return c&&c.period?{start:c.period.start,end:c.period.end,days:diffDays(c.period.start,c.period.end)+1}:null;
+}
+const metaOf=st=>({id:st.id,name:st.name,lokasi:st.lokasi||'',site:st.site||'',source:st.source||'',period:st.period||null,rowCount:st.rows.length,nis:st.nis||'',unit:st.unit||'',classroomId:st.classroomId||''});
+const rowArr=r=>[r.date,r.att,r.act,r.unit,r.hours,r.desc];
+function uniqueStuId(name,pool){let id=slug(name),n=2;const base=id;while(pool.some(x=>x.id===id))id=base+'-'+n++;return id}
+
+/* ---------- scope: filter the dashboard by area / company / classroom ---------- */
+function inScope(st){
+  const sc=S.sc,{cl,co}=pathOf(st);
+  if(sc.area==='__none')return !cl;
+  if(!sc.area&&!sc.company&&!sc.cls)return true;
+  if(!cl)return false;
+  if(sc.cls&&cl.id!==sc.cls)return false;
+  if(sc.company&&cl.companyId!==sc.company)return false;
+  if(sc.area&&(!co||co.areaId!==sc.area))return false;
+  return true;
+}
+const VS=()=>S.students.filter(inScope);
+const scoped=()=>!!(S.sc.area||S.sc.company||S.sc.cls);
+function fixSel(){const L=VS();if(!L.some(s=>s.id===S.sel))S.sel=L[0]?L[0].id:null}
+function scopeLabel(){
+  const sc=S.sc;if(sc.area==='__none')return 'Not assigned';
+  const p=[];
+  const ar=S.ix.area.get(sc.area),co=S.ix.co.get(sc.company),cl=S.ix.cl.get(sc.cls);
+  if(ar)p.push(ar.name);if(co)p.push(co.name);if(cl)p.push(cl.name);
+  return p.join(' › ');
+}
+const clsName=(c,full)=>{const co=S.ix.co.get(c.companyId);return full&&co?co.name+' · '+c.name:c.name};
+const optH=(v,l,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>';
+function scopeBar(){
+  const sc=S.sc,none=sc.area==='__none';
+  const cos=S.companies.filter(c=>!sc.area||c.areaId===sc.area).sort(byName);
+  const cls=S.classrooms.filter(c=>sc.company?c.companyId===sc.company:(!sc.area||(S.ix.co.get(c.companyId)||{}).areaId===sc.area)).sort((a,b)=>clsName(a,1).localeCompare(clsName(b,1)));
+  return '<div class="scope" role="group" aria-label="Filter by area, company and classroom"><i class="ph ph-funnel scope-ico"></i>'+
+    '<label>Area<select id="scArea" class="input">'+optH('','All areas',sc.area)+S.areas.slice().sort(byName).map(a=>optH(a.id,a.name,sc.area)).join('')+optH('__none','Not assigned to a classroom',sc.area)+'</select></label>'+
+    (none?'':'<label>Company<select id="scCo" class="input">'+optH('','All companies',sc.company)+cos.map(c=>optH(c.id,c.name,sc.company)).join('')+'</select></label>'+
+    '<label>Classroom<select id="scCl" class="input">'+optH('','All classrooms',sc.cls)+cls.map(c=>optH(c.id,clsName(c,!sc.company),sc.cls)).join('')+'</select></label>')+
+    (scoped()?'<button type="button" class="btn ghost" data-a="scClear"><i class="ph ph-x"></i>Clear filter</button>':'')+'</div>';
+}
+/* A classroom <select> body, grouped by "Area › Company". */
+function clsOptions(val,noneLabel){
+  let h='<option value="">'+esc(noneLabel||'Not assigned')+'</option>';
+  for(const ar of S.areas.slice().sort(byName))for(const co of S.companies.filter(c=>c.areaId===ar.id).sort(byName)){
+    const L=S.classrooms.filter(c=>c.companyId===co.id).sort(byName);if(!L.length)continue;
+    h+='<optgroup label="'+esc(ar.name+' › '+co.name)+'">'+L.map(c=>optH(c.id,c.name,val)).join('')+'</optgroup>';
+  }
+  return h;
+}
+
+/* ---------- roll-up numbers per node of the hierarchy ---------- */
+function aggOf(list){
+  const o={n:list.length,hours:0,days:0,gaps:0,checks:0,elapsed:0,withGaps:0};
+  for(const st of list){const a=an(st);o.hours+=a.hours;o.days+=a.dates.length;o.gaps+=a.gaps.length;o.checks+=a.checks.size;o.elapsed+=a.elapsed;if(a.gaps.length)o.withGaps++}
+  return o;
+}
+function treeRows(){
+  const sc=S.sc,out=[],inCl=id=>S.students.filter(s=>s.classroomId===id);
+  const LV=['Area','Company','Class','Other'];
+  const tr=(lvl,label,sub,list,attrs)=>{
+    const g=aggOf(list);
+    return '<tr tabindex="0" data-a="scope" '+attrs+'><td class="ind'+lvl+'"><span class="lvl l'+lvl+'">'+LV[lvl]+'</span><b>'+esc(label)+'</b>'+(sub?' <span class="muted small">'+esc(sub)+'</span>':'')+'</td><td class="num">'+g.n+'</td><td class="num">'+fmtH(g.hours)+'</td><td class="num">'+g.days+'</td><td class="num">'+(g.gaps?'<span class="pill warn">'+g.gaps+'</span>':'0')+'</td><td class="num">'+(g.checks?'<span class="pill bad">'+g.checks+'</span>':'0')+'</td></tr>';
+  };
+  if(sc.area!=='__none'){
+    for(const ar of S.areas.slice().sort(byName)){
+      if(sc.area&&ar.id!==sc.area)continue;
+      const cos=S.companies.filter(c=>c.areaId===ar.id&&(!sc.company||c.id===sc.company)).sort(byName);
+      const clsOf=co=>S.classrooms.filter(c=>c.companyId===co.id&&(!sc.cls||c.id===sc.cls)).sort(byName);
+      out.push(tr(0,ar.name,ar.pic?'PIC '+ar.pic:'',cos.flatMap(co=>clsOf(co).flatMap(c=>inCl(c.id))),'data-ar="'+esc(ar.id)+'"'));
+      for(const co of cos){
+        const cls=clsOf(co);
+        out.push(tr(1,co.name,cls.length+' classroom'+(cls.length===1?'':'s'),cls.flatMap(c=>inCl(c.id)),'data-ar="'+esc(ar.id)+'" data-co="'+esc(co.id)+'"'));
+        for(const c of cls)out.push(tr(2,c.name,[c.period?c.period.start+' to '+c.period.end:'',c.hoursPerDay?c.hoursPerDay+' h/day':''].filter(Boolean).join(' · '),inCl(c.id),'data-ar="'+esc(ar.id)+'" data-co="'+esc(co.id)+'" data-cl="'+esc(c.id)+'"'));
+      }
+    }
+  }
+  const un=S.students.filter(s=>!classOf(s));
+  if(un.length&&(!scoped()||sc.area==='__none'))out.push(tr(3,'Not assigned','Participants without a classroom',un,'data-ar="__none"'));
+  return out;
+}
+function treeCard(){
+  if(!S.areas.length)return '';
+  const rows=treeRows();if(!rows.length)return '';
+  return '<section class="card pad"><div class="card-h"><h2>By area, company and classroom</h2><span class="muted small">Click a row to filter the dashboard</span></div><div class="tablebox"><table class="rost tree"><thead><tr><th>Name</th><th class="num">Participants</th><th class="num">Hours</th><th class="num">Days logged</th><th class="num">Gap days</th><th class="num">To check</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></section>';
+}
+
+/* ============ COMPANIES PAGE: the company database ============ */
+const coHay=c=>{const ar=S.ix.area.get(c.areaId);return [c.id,c.name,c.contact,c.phone,c.email,c.address,ar?ar.name:'',ar?ar.pic:''].join(' ').toLowerCase()};
+const coStudents=co=>S.students.filter(s=>{const c=classOf(s);return c&&c.companyId===co.id});
+function coItem(c){
+  const cls=S.classrooms.filter(x=>x.companyId===c.id).length,n=coStudents(c).length;
+  return '<button type="button" class="sitem'+(!S.cNew&&c.id===S.cSel?' on':'')+'" data-a="coOpen" data-id="'+esc(c.id)+'">'+avatar(c.name)+'<span class="sinfo"><b class="truncate">'+esc(c.name)+'</b><small class="muted truncate">'+esc(c.id)+' · '+cls+' classroom'+(cls===1?'':'s')+' · '+n+' participant'+(n===1?'':'s')+'</small></span></button>';
+}
+function coItems(){
+  const q=S.cq.trim().toLowerCase(),list=S.companies.filter(c=>!q||coHay(c).includes(q));
+  if(!list.length)return '<div class="empty">'+(S.companies.length?'No company matches.':'No companies yet.<br>Click New company.')+'</div>';
+  let h='';
+  for(const ar of S.areas.slice().sort(byName)){
+    const L=list.filter(c=>c.areaId===ar.id).sort(byName);if(!L.length)continue;
+    h+='<div class="grp">'+esc(ar.name)+(ar.pic?' · PIC '+esc(ar.pic):'')+'</div>'+L.map(coItem).join('');
+  }
+  return h;
+}
+function renderCoList(){const e=$('#colist');if(e)e.innerHTML=coItems()}
+
+function viewCompanies(){
+  const co=S.cNew?null:S.ix.co.get(S.cSel);
+  let right;
+  if(S.cNew)right=companyForm(null);
+  else if(co)right=companyForm(co)+classesCard(co);
+  else{
+    const np=S.students.filter(s=>classOf(s)).length;
+    right='<div class="card pad empty-card"><i class="ph ph-buildings"></i><h2>Company database</h2><p class="muted">Search a company on the left, or add a new one. A company belongs to an area and has one or more classrooms; each classroom has its participants.</p>'+
+      mstats([['blue','Areas',S.areas.length],['green','Companies',S.companies.length],['purple','Classrooms',S.classrooms.length],['amber','Participants',np]])+
+      '<div class="actions" style="justify-content:center"><button class="btn primary" type="button" data-a="coNew"><i class="ph ph-plus"></i>New company</button><button class="btn ghost" type="button" data-a="tplDl"><i class="ph ph-file-arrow-down"></i>Download template</button></div></div>';
+  }
+  return '<div class="split"><aside class="card list-panel"><div class="list-tools"><div class="search"><i class="ph ph-magnifying-glass"></i><input id="cq" class="input" type="search" placeholder="ID, name, phone, area..." aria-label="Search companies" value="'+esc(S.cq)+'" autocomplete="off"></div>'+
+    '<div class="actions"><button class="btn primary" type="button" data-a="coNew"><i class="ph ph-plus"></i>New company</button><button class="btn ghost" type="button" data-a="areasDlg"><i class="ph ph-map-pin-area"></i>Areas ('+S.areas.length+')</button></div></div>'+
+    '<div id="colist" class="slist">'+coItems()+'</div></aside><section id="codetail" class="detail">'+right+'</section></div>';
+}
+function companyForm(co){
+  const v=k=>co?esc(co[k]||''):'',noArea=!S.areas.length;
+  const sel=co?co.areaId:(S.sc.area&&S.sc.area!=='__none'?S.sc.area:'');
+  return '<div class="card pad"><div class="card-h"><div><div class="kicker" style="color:var(--blue)">'+(co?'COMPANY':'NEW COMPANY')+'</div><h2 style="font-size:1.45rem;font-weight:900">'+(co?esc(co.name):'Add a company')+'</h2></div>'+(co?'<span class="pill good">'+esc(co.id)+'</span>':'<span class="pill warn">ID is automatic</span>')+'</div>'+
+    '<div class="form" data-enter>'+
+      '<label>Company ID<input class="input" value="'+(co?esc(co.id):'Automatic')+'" disabled></label>'+
+      '<label>Company name *<input id="coName" class="input" value="'+v('name')+'" autocomplete="off"></label>'+
+      '<label>Area *<select id="coArea" class="input">'+(noArea?'':'<option value="">Choose an area</option>'+S.areas.slice().sort(byName).map(a=>optH(a.id,a.name+(a.pic?' · PIC '+a.pic:''),sel)).join(''))+'<option value="__new"'+(noArea?' selected':'')+'>+ New area...</option></select></label>'+
+      '<label>Contact person<input id="coContact" class="input" value="'+v('contact')+'"></label>'+
+      '<div class="form full" id="newAreaBox"'+(noArea?'':' hidden')+'><label>New area name *<input id="coNewArea" class="input" placeholder="e.g. Area 1"></label><label>PIC of the area<input id="coNewPic" class="input" placeholder="Person in charge"></label></div>'+
+      '<label>Phone / WA<input id="coPhone" class="input" inputmode="tel" value="'+v('phone')+'"></label>'+
+      '<label>Email<input id="coEmail" class="input" type="email" value="'+v('email')+'"></label>'+
+      '<label class="full">Address<textarea id="coAddr" class="input">'+v('address')+'</textarea></label>'+
+    '</div><div class="actions" style="margin-top:16px"><button class="btn primary" type="button" data-a="coSave"><i class="ph ph-floppy-disk"></i>'+(co?'Save changes':'Save company')+'</button>'+
+    (co?'<button class="btn danger" type="button" data-a="coDel"><i class="ph ph-trash"></i>Delete company</button>':'<button class="btn ghost" type="button" data-a="coCancel">Cancel</button>')+'</div>'+
+    (co?'':'<p class="muted small" style="margin-top:12px">After saving you can add its classrooms and participants.</p>')+'</div>';
+}
+async function saveCompanyForm(){
+  const v=id=>(($('#'+id)||{}).value||'').trim();
+  const name=v('coName');if(!name){toast('Enter the company name.');$('#coName').focus();return}
+  const cur=S.cNew?null:S.ix.co.get(S.cSel);
+  const dup=S.companies.find(c=>norm(c.name)===norm(name)&&(!cur||c.id!==cur.id));
+  if(dup){toast('"'+dup.name+'" already exists ('+dup.id+'). Search for it on the left.');return}
+  let areaId=$('#coArea').value,newArea=null;
+  if(areaId==='__new'||!areaId){
+    if(areaId!=='__new'){toast('Choose an area.');return}
+    const an_=v('coNewArea');if(!an_){toast('Enter the name of the new area.');$('#coNewArea').focus();return}
+    const ex=S.areas.find(a=>norm(a.name)===norm(an_));
+    if(ex)areaId=ex.id;else{newArea={id:nextId('A',S.areas,2),name:an_,pic:v('coNewPic')};areaId=newArea.id}
+  }
+  const co={id:cur?cur.id:nextId('C',S.companies,3),name,areaId,contact:v('coContact'),phone:v('coPhone'),email:v('coEmail'),address:v('coAddr')};
+  const ok=await guard('Saving '+name,async()=>{
+    if(newArea){await run('saveArea',newArea);S.areas.push(newArea)}
+    await run('saveCompany',co);upsertLocal(S.companies,co);
+  });
+  if(!ok)return;
+  S.cNew=false;S.cSel=co.id;reindex();render();toast('Company saved');
+}
+
+/* ---------- classrooms of one company ---------- */
+function classesCard(co){
+  const L=S.classrooms.filter(c=>c.companyId===co.id).sort(byName);
+  return '<div class="card pad"><div class="card-h"><h2>Classrooms</h2><button class="btn primary" type="button" data-a="clNew" data-co="'+esc(co.id)+'"><i class="ph ph-plus"></i>Add classroom</button></div>'+
+    (L.length?'<div class="col">'+L.map(classCard).join('')+'</div>':'<div class="empty">No classroom yet. A classroom has its own period, learning hours per day, modules and participants.</div>')+'</div>';
+}
+function classCard(c){
+  const L=S.students.filter(s=>s.classroomId===c.id).sort(byName);
+  const meta=[c.period?'Period '+c.period.start+' to '+c.period.end:'No period set',c.hoursPerDay?c.hoursPerDay+' learning hours per day':'',L.length+' participant'+(L.length===1?'':'s')].filter(Boolean).join(' · ');
+  return '<div class="cls"><div class="cls-h"><div><b style="font-size:1.05rem">'+esc(c.name)+'</b><div class="muted small">'+esc(meta)+'</div></div>'+
+    '<div class="actions"><button class="btn primary" type="button" data-a="ptNew" data-cl="'+esc(c.id)+'"><i class="ph ph-user-plus"></i>Add participants</button><button class="btn ghost" type="button" data-a="clEdit" data-cl="'+esc(c.id)+'"><i class="ph ph-pencil-simple"></i>Edit</button><button class="btn ghost" type="button" data-a="tplDl" data-cl="'+esc(c.id)+'" title="Template pre-filled with this classroom and its participants"><i class="ph ph-file-arrow-down"></i>Template</button><button class="btn danger" type="button" data-a="clDel" data-cl="'+esc(c.id)+'"><i class="ph ph-trash"></i></button></div></div>'+
+    (c.modules.length?'<div class="chips blue">'+c.modules.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>':'')+
+    (L.length?'<div class="tablebox"><table class="rost"><thead><tr><th>Participant</th><th>NIS</th><th>Unit</th><th class="num">Days logged</th><th class="num">Hours</th><th>Status</th><th></th></tr></thead><tbody>'+
+      L.map(st=>{const a=an(st);return '<tr tabindex="0" data-a="open" data-id="'+esc(st.id)+'"><td><div class="tname">'+avatar(st.name,'sm')+'<b>'+esc(st.name)+'</b></div></td><td>'+esc(st.nis||'-')+'</td><td>'+esc(st.unit||'-')+'</td><td class="num">'+a.dates.length+'</td><td class="num">'+fmtH(a.hours)+'</td><td>'+(a.dates.length?statusPill(a)+checkPill(a):'<span class="pill warn">No journal yet</span>')+'</td><td class="num"><button class="btn danger icon" type="button" data-a="rmStu" data-id="'+esc(st.id)+'" title="Remove this participant" aria-label="Remove participant"><i class="ph ph-trash"></i></button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty" style="padding:12px">No participants yet.</div>')+'</div>';
+}
+
+/* ---------- areas ---------- */
+function areasModal(){
+  const row=a=>'<tr data-enter><td><input class="input ar-name" value="'+esc(a?a.name:'')+'" placeholder="Area name"></td><td><input class="input ar-pic" value="'+esc(a?a.pic:'')+'" placeholder="PIC (person in charge)"></td><td class="num">'+(a?S.companies.filter(c=>c.areaId===a.id).length:'')+'</td><td><div class="actions"><button class="btn primary" type="button" data-go data-a="areaSave" data-id="'+(a?esc(a.id):'')+'">'+(a?'Save':'Add')+'</button>'+(a?'<button class="btn danger icon" type="button" data-a="areaDel" data-id="'+esc(a.id)+'" aria-label="Delete area"><i class="ph ph-trash"></i></button>':'')+'</div></td></tr>';
+  const html='<p class="muted">An area groups companies under one PIC. Each company belongs to one area.</p><div class="tablebox"><table><thead><tr><th>Area</th><th>PIC</th><th class="num">Companies</th><th></th></tr></thead><tbody>'+S.areas.slice().sort(byName).map(row).join('')+row(null)+'</tbody></table></div>';
+  showModal({ico:'ph-map-pin-area',cls:'blue',title:'Areas',sub:S.areas.length+' area'+(S.areas.length===1?'':'s'),html},'areas','areas');
+}
+async function areaSave(b){
+  const tr=b.closest('tr'),name=tr.querySelector('.ar-name').value.trim(),pic=tr.querySelector('.ar-pic').value.trim(),id=b.dataset.id;
+  if(!name){toast('Enter the area name.');return}
+  if(S.areas.some(a=>norm(a.name)===norm(name)&&a.id!==id)){toast('That area already exists.');return}
+  const a={id:id||nextId('A',S.areas,2),name,pic};
+  const ok=await guard('Saving '+name,async()=>{await run('saveArea',a);upsertLocal(S.areas,a)});
+  if(ok){reindex();render();areasModal()}
+}
+async function areaDel(b){
+  const id=b.dataset.id,a=S.ix.area.get(id);if(!a)return;
+  if(S.companies.some(c=>c.areaId===id)){toast('This area still has companies. Move or delete them first.');return}
+  const ok=await guard('Deleting '+a.name,async()=>{await run('deleteArea',id);S.areas=S.areas.filter(x=>x.id!==id)});
+  if(ok){if(S.sc.area===id)S.sc={area:'',company:'',cls:''};reindex();render();areasModal()}
+}
+
+/* ---------- classroom editor ---------- */
+function clModal(clId,coId){
+  const c=clId?S.ix.cl.get(clId):null,co=S.ix.co.get(c?c.companyId:coId);if(!co)return;
+  const html='<div class="form" data-enter>'+
+    '<label class="full">Classroom name *<input id="clName" class="input" value="'+esc(c?c.name:'')+'" placeholder="e.g. Kelas 1" autocomplete="off"></label>'+
+    '<label>Period start<input id="clStart" class="input" type="date" value="'+esc(c&&c.period?c.period.start:'')+'"></label>'+
+    '<label>Period end<input id="clEnd" class="input" type="date" value="'+esc(c&&c.period?c.period.end:'')+'"></label>'+
+    '<label>Learning hours per day<input id="clHpd" class="input" type="number" min="0" max="24" step="0.5" value="'+(c&&c.hoursPerDay?c.hoursPerDay:'')+'" placeholder="e.g. 9"></label>'+
+    '<span class="muted small" style="align-self:end">The period is used when a journal file has no period of its own. The hours are the default for entries and template rows without a duration.</span>'+
+    '<label class="full">Modules (one per line)<textarea id="clMods" class="input" placeholder="Remove and install&#10;Monitor Panel">'+esc(c?c.modules.join('\n'):'')+'</textarea></label></div>'+
+    '<div class="actions" style="margin-top:16px"><button class="btn primary" type="button" data-a="clSave" data-cl="'+esc(c?c.id:'')+'" data-co="'+esc(co.id)+'"><i class="ph ph-floppy-disk"></i>Save classroom</button><button class="btn ghost" type="button" data-a="mclose">Cancel</button></div>';
+  showModal({ico:'ph-chalkboard-teacher',cls:'violet',title:c?'Edit classroom':'Add classroom',sub:co.name,html},'cl','cl');
+  $('#clName').focus();
+}
+async function clSave(b){
+  const v=id=>(($('#'+id)||{}).value||'').trim(),id=b.dataset.cl,coId=b.dataset.co,name=v('clName');
+  if(!name){toast('Enter the classroom name.');return}
+  if(S.classrooms.some(c=>c.companyId===coId&&norm(c.name)===norm(name)&&c.id!==id)){toast('This company already has a classroom with that name.');return}
+  const s=v('clStart'),e=v('clEnd');
+  if(!!s!==!!e){toast('Fill in both the start and the end of the period, or leave both empty.');return}
+  if(s&&e<s){toast('The period ends before it starts.');return}
+  const hpd=parseFloat(v('clHpd'));
+  const c={id:id||nextId('K',S.classrooms,3),companyId:coId,name,period:s?{start:s,end:e}:null,hoursPerDay:isFinite(hpd)?hpd:0,modules:v('clMods').split(/\r?\n/).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean)};
+  const ok=await guard('Saving '+name,async()=>{await run('saveClassroom',c);upsertLocal(S.classrooms,c)});
+  if(!ok)return;
+  reindex();render();closeModal(true);toast('Classroom saved');
+  if(!id)ptModal(c.id);   // a new classroom: the next step is its participants
+}
+
+/* ---------- participants ---------- */
+function ptListHtml(clId){
+  const L=S.students.filter(s=>s.classroomId===clId).sort(byName);
+  return L.length?'<div class="tablebox"><table><thead><tr><th>Name</th><th>NIS</th><th>Unit</th></tr></thead><tbody>'+L.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.nis||'-')+'</td><td>'+esc(s.unit||'-')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No participants yet.</p>';
+}
+function ptModal(clId){
+  const c=S.ix.cl.get(clId);if(!c)return;S.ptFor=clId;
+  const html='<p class="muted">Add one participant at a time, or paste a list. NIS is used to match the participant when you upload the company template.</p>'+
+    '<div class="form" data-enter style="grid-template-columns:2fr 1fr 1fr auto;align-items:end"><label>Name *<input id="ptName" class="input" autocomplete="off"></label><label>NIS<input id="ptNis" class="input" autocomplete="off"></label><label>Unit<input id="ptUnit" class="input" placeholder="e.g. Excavator" autocomplete="off"></label><button class="btn primary" type="button" data-go data-a="ptAdd"><i class="ph ph-plus"></i>Add</button></div>'+
+    '<div class="msec"><h3>Or paste many</h3><textarea id="ptMany" class="input" placeholder="One per line: Name, NIS, Unit&#10;(copying the NAMA / NIS / UNIT columns from Excel works too)"></textarea><div class="actions" style="margin-top:8px"><button class="btn ghost" type="button" data-a="ptAddMany"><i class="ph ph-clipboard-text"></i>Add pasted list</button></div></div>'+
+    '<div class="msec"><h3>In this classroom</h3><div id="ptList">'+ptListHtml(clId)+'</div></div><div class="actions"><button class="btn primary" type="button" data-a="mclose">Done</button></div>';
+  showModal({ico:'ph-user-plus',cls:'green',title:'Add participants',sub:clsName(c,true),html},'pt','pt');
+  $('#ptName').focus();
+}
+function parsePeople(text){
+  return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.indexOf('\t')>-1?l.split('\t'):l.indexOf(';')>-1?l.split(';'):l.indexOf('|')>-1?l.split('|'):l.split(',');
+    return{name:(p[0]||'').trim(),nis:(p[1]||'').trim(),unit:(p[2]||'').trim()};
+  }).filter(p=>p.name&&!/^(nama|name)$/i.test(p.name));
+}
+async function addPeople(clId,list){
+  const c=S.ix.cl.get(clId),co=compOf(c);if(!c||!co)return false;
+  const made=[],skipped=[];
+  for(const p of list){
+    const dup=S.students.concat(made).find(s=>s.classroomId===clId&&(p.nis&&s.nis?s.nis===p.nis:slug(s.name)===slug(p.name)));
+    if(dup){skipped.push(p.name);continue}
+    made.push({id:uniqueStuId(p.name,S.students.concat(made)),name:p.name,lokasi:co.name,site:'',source:'Manual',period:null,rows:[],nis:p.nis,unit:p.unit,classroomId:clId});
+  }
+  if(made.length){
+    const ok=await guard('Saving participants',()=>run('saveStudentsBatch',made.map(st=>({meta:metaOf(st),rows:[]}))));
+    if(!ok)return false;
+    S.students.push(...made);render();
+  }
+  const L=$('#ptList');if(L)L.innerHTML=ptListHtml(clId);
+  toast(made.length+' added'+(skipped.length?', '+skipped.length+' already in this classroom ('+skipped.slice(0,3).join(', ')+(skipped.length>3?'...':'')+')':''));
+  return made.length>0;
+}
+async function removeStudent(id){
+  const st=S.students.find(s=>s.id===id);if(!st)return;
+  const ok=await guard('Removing '+st.name,()=>run('deleteStudent',id));
+  if(ok){S.students=S.students.filter(s=>s.id!==id);fixSel();render()}
+}
+
+/* ---------- manual daily entry ---------- */
+function entryModal(id,date){
+  const st=S.students.find(s=>s.id===id);if(!st)return;S.entryFor=id;
+  const a=an(st),cl=classOf(st),dflt=date||(a.last?addDays(a.last,1):todayIso());
+  const uniq=k=>[...new Set(st.rows.map(r=>r[k]).filter(x=>!isBlank(x)))].slice(0,60);
+  const dl=(i,L)=>'<datalist id="'+i+'">'+L.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>';
+  const html='<div class="form" data-enter>'+
+    '<label>Date *<input id="enDate" class="input" type="date" value="'+dflt+'"></label>'+
+    '<label>Attendance<select id="enAtt" class="input"><option>ON</option><option>OFF</option></select></label>'+
+    '<label>Activity (Kegiatan)<input id="enAct" class="input" list="enActs" autocomplete="off"></label>'+
+    '<label>Unit / equipment<input id="enUnit" class="input" list="enUnits" value="'+esc(st.unit||'')+'" autocomplete="off"></label>'+
+    '<label>Hours (Durasi)<input id="enHours" class="input" type="number" min="0" max="24" step="0.5" value="'+((cl&&cl.hoursPerDay)||8)+'"></label><span></span>'+
+    '<label class="full">Description (Deskripsi) *<textarea id="enDesc" class="input"></textarea></label></div>'+dl('enActs',uniq('act'))+dl('enUnits',uniq('unit'))+
+    '<div class="actions" style="margin-top:16px"><button class="btn primary" type="button" data-a="entrySave"><i class="ph ph-floppy-disk"></i>Save entry</button><button class="btn ghost" type="button" data-a="entrySave" data-next="1">Save and add the next day</button><button class="btn ghost" type="button" data-a="mclose">Cancel</button></div>';
+  showModal({ico:'ph-plus-circle',cls:'blue',title:'Add a daily entry',sub:st.name+(cl?' · '+clsName(cl,true):''),html},'entry','entry');
+  $('#enDesc').focus();
+}
+async function entrySave(next){
+  const st=S.students.find(s=>s.id===S.entryFor);if(!st)return;
+  const v=id=>(($('#'+id)||{}).value||'').trim(),date=v('enDate'),att=v('enAtt')||'ON',hours=parseFloat(v('enHours'));
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)){toast('Choose the date.');return}
+  if(!isFinite(hours)||hours<0||hours>24){toast('Hours must be between 0 and 24.');return}
+  if(att==='ON'&&!v('enDesc')){toast('Write what was done that day.');$('#enDesc').focus();return}
+  const row={date,att,act:v('enAct'),unit:v('enUnit'),hours,desc:v('enDesc')};
+  const ok=await guard('Saving the entry',()=>run('appendRows',st.id,[rowArr(row)]));
+  if(!ok)return;
+  st.rows.push(row);render();toast('Entry added');
+  if(next){const nd=addDays(date,1);S.modal=null;entryModal(st.id,nd)}else closeModal(true);
+}
+async function deleteRow(id,i){
+  const st=S.students.find(s=>s.id===id);if(!st||!st.rows[i])return;
+  const rows=st.rows.slice();rows.splice(i,1);
+  const ok=await guard('Deleting the row',()=>pushStudent(Object.assign({},st,{rows}),'Saving '+st.name));
+  if(ok){st.rows=rows;render();toast('Row deleted')}
+}
+
+/* ============ COMPANY TEMPLATE (for companies that are not in Vocatic) ============ */
+/* Sheet "Template": company info + participants (NAMA / NIS / UNIT). Sheet "Daily": one row per activity per day. */
+const cellStr=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+const cleanMod=v=>cellStr(v).replace(/^\d+[.)]\s*/,'');
+const isExample=n=>/\((contoh|example)\)\s*$/i.test(cellStr(n));
+function normAtt(v,hours,desc){
+  const s=cellStr(v).toUpperCase();
+  if(s==='ON'||s==='HADIR'||s==='H')return 'ON';
+  if(s==='OFF'||s==='LIBUR'||s==='TIDAK HADIR'||s==='ABSEN')return 'OFF';
+  return(hours>0||!isBlank(desc))?'ON':'OFF';
+}
+/* Reads the template from the sheets of an .xlsx. Returns null when the file is not a template. */
+function parseTemplate(sheets,fname){
+  let info=null,daily=null;
+  for(const sh of sheets){
+    const a=sh.aoa;
+    if(!info){
+      for(let i=0;i<Math.min(a.length,40);i++)if(/^(perusahaan|perushaan|company)\b/i.test(cellStr((a[i]||[])[0]))){info={a,first:i};break}
+    }
+    if(!daily){
+      for(let i=0;i<Math.min(a.length,20);i++){
+        const low=(a[i]||[]).map(x=>cellStr(x).toLowerCase());
+        if(low.includes('nis')&&low.includes('tanggal')){daily={a,h:i,low};break}
+      }
+    }
+  }
+  if(!info)return null;
+  const t={source:fname,company:'',pic:'',area:'',classroom:'',start:'',end:'',hoursPerDay:0,modules:[],people:[],days:[],warnings:[],errors:[],ignoredNis:new Set()};
+  const a=info.a;let hdr=-1;
+  for(let i=info.first;i<a.length;i++){
+    const row=a[i]||[],L=cellStr(row[0]).toLowerCase(),v=row[1],low=row.map(x=>cellStr(x).toLowerCase());
+    if(low.includes('nis')&&(low.includes('nama')||low.includes('name'))){hdr=i;break}
+    if(/^(perusahaan|perushaan|company)\b/.test(L))t.company=cellStr(v);
+    else if(/^pic\b/.test(L))t.pic=cellStr(v);
+    else if(/^area\b/.test(L))t.area=cellStr(v);
+    else if(/^(kelas|class)/.test(L))t.classroom=cellStr(v);
+    else if(/^(period[e]?\s*start|start)/.test(L))t.start=normDate(v);
+    else if(/^(period[e]?\s*end|end)/.test(L))t.end=normDate(v);
+    else if(/^(modul|module)/.test(L)){
+      if(cellStr(v))t.modules.push(cleanMod(v));
+      let j=i+1;
+      while(j<a.length&&!cellStr((a[j]||[])[0])&&!((a[j]||[]).some(x=>/^nis$/i.test(cellStr(x))))){if(cellStr((a[j]||[])[1]))t.modules.push(cleanMod(a[j][1]));j++}
+      i=j-1;
+    }
+    else if(/^(learning|jam)/.test(L))t.hoursPerDay=num(v);
+  }
+  if(!t.company)t.errors.push('PERUSAHAAN (company) is empty.');
+  if(!t.area)t.errors.push('AREA is empty.');
+  if(hdr<0)t.errors.push('The participant table (NAMA, NIS, UNIT) was not found.');
+  else{
+    const low=(a[hdr]||[]).map(x=>cellStr(x).toLowerCase());
+    const cN=low.findIndex(x=>x==='nama'||x==='name'),cI=low.indexOf('nis'),cU=low.findIndex(x=>x.startsWith('unit'));
+    for(let i=hdr+1;i<a.length;i++){
+      const r=a[i]||[],name=cellStr(r[cN]);if(!name)continue;
+      const p={name,nis:cellStr(r[cI]),unit:cU>=0?cellStr(r[cU]):''};
+      if(isExample(name)){t.ignoredNis.add(p.nis);continue}
+      t.people.push(p);
+    }
+    if(!t.people.length)t.errors.push('No participants were found under NAMA / NIS / UNIT.');
+  }
+  if(daily){
+    const idx={};daily.low.forEach((x,j)=>{if(x&&!(x in idx))idx[x]=j});
+    const uc=Object.keys(idx).find(k=>k.startsWith('unit')),g=(r,k)=>idx[k]==null?'':r[idx[k]];
+    for(let i=daily.h+1;i<daily.a.length;i++){
+      const r=daily.a[i]||[];if(r.every(x=>cellStr(x)===''))continue;
+      const d=g(r,'deskripsi');
+      t.days.push({line:i+1,date:g(r,'tanggal'),nis:cellStr(g(r,'nis')),nama:cellStr(g(r,'nama')),att:g(r,'kehadiran'),act:cellStr(g(r,'kegiatan')),unit:uc?cellStr(r[idx[uc]]):'',hours:g(r,'durasi'),desc:String(d==null?'':d).replace(/\r/g,'').trim()});
+    }
+  }else t.warnings.push('There is no "Daily" sheet (columns Tanggal, NIS, ...). Only the company, classroom and participants will be imported.');
+  return t;
+}
+
+/* ---------- build the template (.xlsx) ---------- */
+function gridXml(rows,o){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  if(o.freeze)x+='<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+o.freeze+'" topLeftCell="A'+(o.freeze+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+  x+='<sheetFormatPr defaultRowHeight="15"/><cols>'+o.widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"'+(o.colStyle&&o.colStyle[i]!=null?' style="'+o.colStyle[i]+'"':'')+'/>').join('')+'</cols><sheetData>';
+  rows.forEach((r,ri)=>{
+    if(!r||!r.length)return;
+    x+='<row r="'+(ri+1)+'">';
+    r.forEach((c,ci)=>{
+      if(c==null)return;
+      const ref=colName(ci)+(ri+1),cell=typeof c==='object'?c:{v:c},s=cell.s!=null?' s="'+cell.s+'"':'';
+      if(cell.d)x+='<c r="'+ref+'"'+s+'><v>'+isoToSerial(cell.d)+'</v></c>';
+      else if(cell.v===''||cell.v==null)x+='<c r="'+ref+'"'+s+'/>';
+      else if(typeof cell.v==='number')x+='<c r="'+ref+'"'+s+'><v>'+cell.v+'</v></c>';
+      else x+='<c r="'+ref+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+xe(cell.v)+'</t></is></c>';
+    });
+    x+='</row>';
+  });
+  x+='</sheetData>';
+  if(o.validations&&o.validations.length)x+='<dataValidations count="'+o.validations.length+'">'+o.validations.map(v=>'<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Kehadiran" error="Isi ON atau OFF." sqref="'+v.sqref+'"><formula1>"'+v.list+'"</formula1></dataValidation>').join('')+'</dataValidations>';
+  return x+'</worksheet>';
+}
+const TPL_HELP=[
+  'PETUNJUK PENGISIAN / HOW TO FILL IN',
+  '',
+  '1. Sheet "Template": isi hanya sel berwarna kuning. Jangan mengubah tulisan di kolom A (PERUSAHAAN, PIC, AREA, KELAS, ...).',
+  '2. PERIODE START / END: tanggal mulai dan selesai program kelas ini. MODUL: satu modul per baris. LEARNING HOURS PER DAY: jam belajar per hari (angka, mis. 9).',
+  '3. Daftar peserta: NAMA, NIS, UNIT. NIS harus unik untuk setiap peserta, karena NIS dipakai untuk mencocokkan sheet "Daily".',
+  '4. Sheet "Daily": satu baris untuk setiap kegiatan setiap hari. Kolom: Tanggal, NIS, Nama (boleh kosong), Kehadiran (ON atau OFF), Kegiatan, Unit / Alat Berat, Durasi (jam), Deskripsi.',
+  '5. Durasi kosong pada baris ON: dipakai LEARNING HOURS PER DAY. Unit kosong: dipakai UNIT peserta.',
+  '6. Baris yang namanya berakhiran "(contoh)" hanya contoh dan akan diabaikan. Hapus atau timpa dengan data sebenarnya.',
+  '7. Simpan sebagai .xlsx lalu unggah lewat tombol "Add journals" di aplikasi. Aplikasi akan menampilkan pratinjau sebelum data disimpan.',
+  '',
+  'Tips: format kolom NIS adalah teks, jadi angka nol di depan (mis. 00123) tidak hilang. Tanggal boleh ditulis seperti 12 Desember 2026 atau 2026-12-12.'
+];
+function buildTemplate(cl){
+  const co=cl?compOf(cl):null,ar=co?areaOf(co):null,L=(t,s)=>({v:t,s:s==null?4:s}),I=(v,s)=>({v:v==null?'':v,s:s==null?5:s});
+  const ppl=cl?S.students.filter(s=>s.classroomId===cl.id).sort(byName):[];
+  const mods=cl?cl.modules:[];
+  const T=[
+    [{v:'OJT COMPANY TEMPLATE',s:7}],
+    [{v:'Isi hanya sel kuning, jangan ubah tulisan di kolom A. Lihat sheet "Petunjuk". / Fill in the yellow cells only.',s:8}],
+    [],
+    [L('PERUSAHAAN'),I(co?co.name:'')],
+    [L('PIC'),I(ar?ar.pic:'')],
+    [L('AREA'),I(ar?ar.name:'')],
+    [L('KELAS'),I(cl?cl.name:'')],
+    [L('PERIODE START'),cl&&cl.period?{d:cl.period.start,s:6}:I('',6)],
+    [L('PERIODE END'),cl&&cl.period?{d:cl.period.end,s:6}:I('',6)]
+  ];
+  for(let i=0;i<5;i++)T.push([i===0?L('MODUL'):L(''),I(mods[i]||'')]);
+  T.push([L('LEARNING HOURS PER DAY'),cl&&cl.hoursPerDay?I(cl.hoursPerDay,9):I('',9)]);
+  T.push([]);
+  T.push([{v:'NAMA',s:10},{v:'NIS',s:10},{v:'UNIT',s:10}]);
+  const n=Math.max(30,ppl.length+5);
+  for(let i=0;i<n;i++){
+    const p=ppl[i];
+    if(p)T.push([I(p.name),I(p.nis||''),I(p.unit||'')]);
+    else if(!cl&&i===0)T.push([I('Contoh Siswa (contoh)'),I('12345'),I('Excavator PC200')]);
+    else T.push([I(''),I(''),I('')]);
+  }
+  const D=[[{v:'Tanggal',s:1},{v:'NIS',s:1},{v:'Nama',s:1},{v:'Kehadiran',s:1},{v:'Kegiatan',s:1},{v:'Unit / Alat Berat',s:1},{v:'Durasi',s:1},{v:'Deskripsi',s:1}]];
+  if(!cl){
+    D.push([{d:'2026-12-14'},'12345','Contoh Siswa (contoh)','ON','Periodic service','PC Big',9,'PS 250 HM (contoh)']);
+    D.push([{d:'2026-12-15'},'12345','Contoh Siswa (contoh)','OFF','Belajar Mandiri','',0,'Libur (contoh)']);
+  }
+  const H=TPL_HELP.map((t,i)=>[{v:t,s:i===0?7:3}]);
+  return buildXlsx([
+    {name:'Template',xml:gridXml(T,{widths:[28,34,24]})},
+    {name:'Daily',xml:gridXml(D,{widths:[13,12,24,12,34,28,9,60],colStyle:[2,11,null,null,null,null,null,3],freeze:1,validations:[{sqref:'D2:D5000',list:'ON,OFF'}]})},
+    {name:'Petunjuk',xml:gridXml(H,{widths:[130]})}
+  ]);
+}
+function downloadTemplate(clId){
+  const cl=clId?S.ix.cl.get(clId):null;
+  const nm=cl?'OJT template - '+safeName((compOf(cl)||{name:''}).name+' '+cl.name)+'.xlsx':'OJT company template.xlsx';
+  saveFile(nm,buildTemplate(cl));
+}
+
+/* ============ ADDING FILES: Vocatic journals and templates ============ */
+function nextQueue(){
+  const it=S.queue.shift();
+  if(!it){
+    if(S.modal&&['asg','tpl'].includes(S.modal.scope))closeModal(true);
+    if(S.addCount){S.view=S.afterView||'students';S.tab='kept';toast(S.addCount+' item'+(S.addCount>1?'s':'')+' saved')}
+    S.addCount=0;S.afterView=null;render();return;
+  }
+  S.qcur=it;
+  if(it.type==='journal')asgModal(it);else tplModal(it);
+}
+/* Vocatic files carry no area or classroom: preselect one from what is known, but always let the person choose. */
+function defaultClass(st,old){
+  if(old&&old.classroomId)return old.classroomId;
+  if(S.sc.cls)return S.sc.cls;
+  const site=norm(st.site||st.lokasi);
+  if(site){
+    const co=S.companies.find(c=>{const n=norm(c.name);return n&&(site.includes(n)||n.includes(site))});
+    if(co){const cls=S.classrooms.filter(c=>c.companyId===co.id);if(cls.length===1)return cls[0].id}
+  }
+  return '';
+}
+function asgModal(it){
+  const rows=it.students.map((st,i)=>{
+    const old=S.students.find(x=>slug(x.name)===slug(st.name));
+    return '<tr><td><b>'+esc(st.name)+'</b><div class="muted small">'+esc(st.site||st.lokasi||'-')+' · '+st.rows.length+' rows'+(old?' · <span style="color:var(--warn)">replaces the existing student'+(classOf(old)?' in '+esc(classOf(old).name):'')+'</span>':'')+'</div></td><td style="min-width:230px"><select class="input asg" data-i="'+i+'" aria-label="Classroom of '+esc(st.name)+'">'+clsOptions(defaultClass(st,old),'Not assigned')+'</select></td></tr>';
+  }).join('');
+  const html='<p class="muted">Vocatic exports have no area or classroom. Choose where each student belongs. You can also leave it empty and assign later in the student page.</p>'+
+    (S.classrooms.length?'':'<div class="notice">No classroom exists yet. Add the company and its classroom under Companies first, or save now and assign later.</div>')+
+    (it.students.length>1?'<label class="pdfopt">Set all to <select id="asgAll" class="input" style="max-width:320px"><option value="__keep">Choose...</option>'+clsOptions('','Not assigned')+'</select></label>':'')+
+    '<div class="tablebox"><table><thead><tr><th>Student</th><th>Classroom</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="actions"><button class="btn primary" type="button" data-a="asgSave"><i class="ph ph-floppy-disk"></i>Save '+it.students.length+' student'+(it.students.length>1?'s':'')+'</button><button class="btn ghost" type="button" data-a="asgSkip">Skip these files</button></div>';
+  showModal({ico:'ph-users-three',cls:'blue',title:'Assign students',sub:it.students.length+' student'+(it.students.length>1?'s':'')+' read from the journal files',html},'asg','asg');
+}
+async function asgSave(){
+  const it=S.qcur;if(!it)return;
+  const sels=[...document.querySelectorAll('select.asg')];
+  closeModal(true);
+  for(let i=0;i<it.students.length;i++){
+    const st=it.students[i];st.classroomId=sels[i]?sels[i].value:'';
+    const old=S.students.find(x=>slug(x.name)===slug(st.name));
+    let id=old?old.id:slug(st.name);
+    if(!old)id=uniqueStuId(st.name,S.students);
+    st.id=id;st.nis=old?old.nis||'':'';st.unit=old?old.unit||'':'';
+    const ok=await guard('Saving '+st.name,()=>pushStudent(st,'Saving '+st.name));
+    if(!ok)continue;
+    const k=S.students.findIndex(x=>x.id===id);if(k>=0)S.students[k]=st;else S.students.push(st);
+    S.sel=id;S.addCount++;S.afterView=S.afterView||'students';render();
+  }
+  nextQueue();
+}
+
+/* ---------- template import: preview, then save ---------- */
+function planTemplate(tpl){
+  const w=tpl.warnings.slice();
+  const coHit=S.companies.find(c=>norm(c.name)===norm(tpl.company))||null;
+  let area=coHit?S.ix.area.get(coHit.areaId)||null:null;
+  if(area&&norm(area.name)!==norm(tpl.area))w.push('"'+coHit.name+'" already belongs to "'+area.name+'", but the template says "'+tpl.area+'". It stays in "'+area.name+'".');
+  if(!area)area=S.areas.find(a=>norm(a.name)===norm(tpl.area))||null;
+  const areaNew=!area;
+  if(areaNew)area={id:nextId('A',S.areas,2),name:tpl.area,pic:tpl.pic};
+  const company=coHit||{id:nextId('C',S.companies,3),name:tpl.company,areaId:area.id,contact:'',phone:'',email:'',address:''};
+  const cname=tpl.classroom||'Kelas 1';if(!tpl.classroom)w.push('KELAS is empty, "Kelas 1" is used.');
+  const clHit=coHit?S.classrooms.find(c=>c.companyId===coHit.id&&norm(c.name)===norm(cname))||null:null;
+  if((tpl.start&&!tpl.end)||(!tpl.start&&tpl.end))w.push('Only one of PERIODE START / END is filled in. The period is ignored.');
+  const period=tpl.start&&tpl.end?{start:tpl.start,end:tpl.end}:null;
+  if(period&&period.end<period.start)w.push('PERIODE END is before PERIODE START.');
+  if(!period&&!(clHit&&clHit.period))w.push('The classroom has no period. Gap days will be counted from the first entry.');
+  const cls={id:clHit?clHit.id:nextId('K',S.classrooms,3),companyId:company.id,name:clHit?clHit.name:cname,period:period||(clHit?clHit.period:null),
+    hoursPerDay:tpl.hoursPerDay||(clHit?clHit.hoursPerDay:0),modules:tpl.modules.length?tpl.modules:(clHit?clHit.modules:[])};
+  if(!cls.hoursPerDay)w.push('LEARNING HOURS PER DAY is empty. ON rows without a duration will get 0 hours.');
+  // participants: match an existing student of this classroom by NIS, else by name
+  const existing=clHit?S.students.filter(s=>s.classroomId===clHit.id):[],made=[],nisSeen=new Set();let noNis=0,dupNis=0;
+  const people=tpl.people.map(p=>{
+    if(!p.nis)noNis++;else if(nisSeen.has(p.nis))dupNis++;else nisSeen.add(p.nis);
+    const old=(p.nis&&existing.find(s=>String(s.nis||'')===p.nis))||existing.find(s=>slug(s.name)===slug(p.name)&&(!s.nis||!p.nis||s.nis===p.nis))||null;
+    const q=Object.assign({},p,{old,rows:[],rowsGiven:false,id:old?old.id:uniqueStuId(p.name,S.students.concat(made))});
+    if(!old)made.push({id:q.id});
+    return q;
+  });
+  if(noNis)w.push(noNis+' participant'+(noNis>1?'s have':' has')+' no NIS and will be matched by name.');
+  if(dupNis)w.push(dupNis+' NIS value'+(dupNis>1?'s are':' is')+' used more than once. Rows are matched to the first participant with that NIS.');
+  // daily rows -> participants
+  const nisMap=new Map(),nameMap=new Map();
+  people.forEach(p=>{if(p.nis&&!nisMap.has(p.nis))nisMap.set(p.nis,p);if(!nameMap.has(slug(p.name)))nameMap.set(slug(p.name),p)});
+  let defaults=0,badDate=0,orphan=0;const ex=[];
+  for(const d of tpl.days){
+    if(d.nis&&tpl.ignoredNis.has(d.nis))continue;
+    const p=(d.nis&&nisMap.get(d.nis))||(d.nama&&nameMap.get(slug(d.nama)))||null;
+    if(!p){orphan++;if(ex.length<3)ex.push('row '+d.line+' ('+(d.nis||d.nama||'no NIS')+')');continue}
+    const date=normDate(d.date);if(!date){badDate++;continue}
+    const blank=cellStr(d.hours)==='';let hours=num(d.hours);const att=normAtt(d.att,hours,d.desc);
+    if(att==='ON'&&blank){hours=cls.hoursPerDay||0;defaults++}
+    p.rows.push({date,att,act:d.act,unit:d.unit||p.unit||'',hours,desc:d.desc});
+  }
+  people.forEach(p=>{p.rowsGiven=p.rows.length>0});
+  if(orphan)w.push(orphan+' daily row'+(orphan>1?'s':'')+' did not match any participant (by NIS or name) and will be skipped: '+ex.join(', ')+(orphan>3?'...':'')+'.');
+  if(badDate)w.push(badDate+' daily row'+(badDate>1?'s have':' has')+' a date that could not be read and will be skipped.');
+  if(defaults)w.push(defaults+' ON row'+(defaults>1?'s have':' has')+' no Durasi and will use '+(cls.hoursPerDay||0)+' h (learning hours per day).');
+  return{tpl,area,areaNew,company,companyNew:!coHit,cls,clsNew:!clHit,people,warnings:w,rowCount:people.reduce((n,p)=>n+p.rows.length,0)};
+}
+function tplModal(it){
+  const plan=planTemplate(it.tpl);it.plan=plan;
+  const tag=n=>'<span class="pill '+(n?'good':'warn')+'">'+(n?'New':'Existing')+'</span>';
+  const kvr=(k,v)=>'<tr><td style="width:34%;font-weight:700">'+k+'</td><td>'+v+'</td></tr>';
+  const upd=plan.people.filter(p=>p.old).length;
+  const html=mstats([['blue','Participants',plan.people.length],['green','Daily rows',plan.rowCount],['amber','Warnings',plan.warnings.length]])+
+    msec('What will be saved','<div class="tablebox"><table><tbody>'+
+      kvr('Area',esc(plan.area.name)+' '+tag(plan.areaNew)+(plan.area.pic||plan.tpl.pic?' <span class="muted small">PIC '+esc(plan.area.pic||plan.tpl.pic)+'</span>':''))+
+      kvr('Company',esc(plan.company.name)+' '+tag(plan.companyNew))+
+      kvr('Classroom',esc(plan.cls.name)+' '+tag(plan.clsNew)+(plan.clsNew?'':' <span class="muted small">period, hours and modules are updated from the template</span>'))+
+      kvr('Period',plan.cls.period?esc(plan.cls.period.start+' to '+plan.cls.period.end):'-')+
+      kvr('Learning hours per day',plan.cls.hoursPerDay?esc(plan.cls.hoursPerDay)+' h':'-')+
+      kvr('Modules',plan.cls.modules.length?esc(plan.cls.modules.join(' · ')):'-')+'</tbody></table></div>')+
+    (plan.warnings.length?msec('Please check','<ul class="flist">'+plan.warnings.map(x=>'<li><span class="kpi-ico ico-amber" style="width:30px;height:30px;font-size:1rem"><i class="ph ph-warning"></i></span><span>'+esc(x)+'</span></li>').join('')+'</ul>'):'')+
+    msec('Participants'+(upd?' ('+upd+' already exist and are updated)':''),'<div class="tablebox scroll" style="max-height:260px"><table><thead><tr><th>Name</th><th>NIS</th><th>Unit</th><th class="num">Daily rows</th><th></th></tr></thead><tbody>'+
+      plan.people.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.nis||'-')+'</td><td>'+esc(p.unit||'-')+'</td><td class="num">'+p.rows.length+'</td><td>'+(p.old?'<span class="pill warn">'+(p.rowsGiven?'rows replaced':'rows kept')+'</span>':'<span class="pill good">New</span>')+'</td></tr>').join('')+'</tbody></table></div>')+
+    '<div class="actions"><button class="btn primary" type="button" data-a="tplGo"><i class="ph ph-check"></i>Import</button><button class="btn ghost" type="button" data-a="tplSkip">Skip this file</button></div>';
+  showModal({ico:'ph-file-xls',cls:'green',title:'Import company template',sub:it.tpl.source,html},'tpl','tpl');
+}
+async function runTemplate(){
+  const it=S.qcur;if(!it||!it.plan)return;const plan=it.plan,{area,company,cls,tpl}=plan;
+  closeModal(true);
+  const students=[];
+  const ok=await guard('Importing '+cls.name,async()=>{
+    if(plan.areaNew){await run('saveArea',area);S.areas.push(area)}
+    else if(!area.pic&&tpl.pic){area.pic=tpl.pic;await run('saveArea',area)}
+    if(plan.companyNew){await run('saveCompany',company);S.companies.push(company)}
+    await run('saveClassroom',cls);upsertLocal(S.classrooms,cls);reindex();
+    let chunk=[],built=[],weight=0;
+    const flush=async()=>{
+      if(!chunk.length)return;
+      await run('saveStudentsBatch',chunk);
+      for(const st of built){const k=S.students.findIndex(x=>x.id===st.id);if(k>=0)S.students[k]=st;else S.students.push(st);students.push(st)}
+      chunk=[];built=[];weight=0;
+    };
+    for(const p of plan.people){
+      const old=p.old;
+      const st={id:p.id,name:p.name,lokasi:company.name,site:'',source:tpl.source,period:null,nis:p.nis,unit:p.unit,classroomId:cls.id,rows:p.rowsGiven?p.rows:(old?old.rows:[])};
+      if(old&&!p.rowsGiven){st.source=old.source;st.period=old.period;st.site=old.site;st.lokasi=old.lokasi}
+      built.push(st);chunk.push({meta:metaOf(st),rows:p.rowsGiven?p.rows.map(rowArr):(old?null:[])});weight+=(p.rowsGiven?p.rows.length:0)+6;
+      setStatus('Importing '+cls.name+': '+(students.length+built.length)+' of '+plan.people.length+' participants');
+      if(weight>700||chunk.length>=6)await flush();
+    }
+    await flush();
+  });
+  if(students.length)S.sel=students[0].id;
+  if(ok){S.cSel=company.id;S.cNew=false;S.addCount++;S.afterView='companies'}
+  reindex();render();nextQueue();
+}
+
 render();load();
 </script>
 </body>
