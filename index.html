@@ -2000,6 +2000,18 @@ heatHtml=function(a){
 const present=a=>a.days.filter(d=>!d.gap&&!(d.off&&!d.hours)).length;
 const rate=(p,al)=>p+al?Math.round(p/(p+al)*100)+'%':'-';
 const box=(cls,l,v,sub)=>'<div class="stat stat-'+cls+'"><span class="l">'+l+'</span><span class="v">'+v+'</span><span class="more">'+sub+'</span></div>';
+function graphs(L,p,alpha){
+  const kept=L.flatMap(s=>an(s).kept),off=L.reduce((n,s)=>n+an(s).off,0),mo=new Map();
+  for(const r of kept){if(r.att!=='ON'||!r.hours)continue;const k=r.date.slice(0,7);mo.set(k,(mo.get(k)||0)+r.hours)}
+  const months=[...mo].sort().map(e=>[MON[+e[0].slice(5)-1]+' '+e[0].slice(2,4),e[1]]);
+  const card=(title,body)=>'<section class="card pad"><div class="card-h"><h2>'+title+'</h2></div>'+body+'</section>';
+  return card('Hours per day','<div id="otl"></div>')+'<div class="charts">'+
+    card('Attendance',colChart([['Present',p],['Day off',off,'var(--off)'],['Alpha',alpha,'var(--gap)']],'days'))+
+    card('Hours per month',colChart(months,'h'))+
+    card('Hours by student',hbars(L.map(s=>[s.name,an(s).hours]).sort((x,y)=>y[1]-x[1]).slice(0,10),'h'))+
+    card('Hours by activity',hbars(group(kept,'act','No activity label'),'h'))+
+    card('Hours by unit',hbars(group(kept,'unit','No unit'),'h'))+'</div>';
+}
 const dataView=viewOverview;
 VIEWS.data=dataView;
 VIEWS.overview=function(){
@@ -2011,6 +2023,7 @@ VIEWS.overview=function(){
     box('green','Attendance',rate(p,t.gaps),'Present ÷ (present + alpha)')+
     box('purple','Total hours',fmtH(t.hours),'Hours of practice')+
     box('amber','Alpha',t.gaps,'Days with no journal')+'</div>'+
+  graphs(L,p,t.gaps)+
   L.map(st=>{const a=an(st),pr=present(a);return '<section class="card pad stu"><div class="dtop">'+avatar(st.name,'lg')+'<div class="dtitle"><h2>'+esc(st.name)+'</h2><div class="muted">'+esc(whereOf(st))+'</div></div><button type="button" class="btn ghost" data-a="open" data-id="'+esc(st.id)+'">Details</button></div>'+
     '<div class="stats">'+box('green','Attendance',rate(pr,a.gaps.length),'of counted days')+box('blue','Present',pr,'days')+box('slate','Day off',a.off,'days')+box('amber','Alpha',a.gaps.length,'days')+box('purple','Hours',fmtH(a.hours),'total')+'</div>'+
     '<details'+(L.length<=3?' open':'')+'><summary><b>Calendar</b></summary><div style="margin-top:12px">'+heatHtml(a)+'</div></details></section>'}).join('');
