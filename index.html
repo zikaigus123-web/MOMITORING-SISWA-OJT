@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <style>
 :root{
@@ -379,7 +380,7 @@ select.input{padding-right:.5rem}
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbzaVxmhUshPkbu04ujPL76AY3phcg_-obQs2j8pdQ6y1qq_WXjafG6BILva6VPlApAN/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbyOQop3VOeRxjyey5qmg6zhh2UR1Ka4Xgdhv0-fHBPqwVq_wR3yGjIJG1rVbnW9vWMt/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -2132,6 +2133,106 @@ VIEWS.companies=function(){
   return bar+stats+todo+main;
 };
 document.addEventListener('click',e=>{if(e.target.closest('[data-a="coBack"]')){S.cSel=null;S.cNew=false;render()}});
+render();
+})();
+</script>
+<script>
+/* In Class Training: theory phase. Load after the other scripts. */
+(function(){
+"use strict";
+const SUBJ=['K3LH','PK','BME','TOOLS','ENGINE','HIDROLIK','ELEKTRIK','PWT C','PWT W','STR W','BRAKE W','U/C','AWS','B/M','T/S','PART','K2TK'];
+const PH=['In class training','OJT','Final evaluation','Certification'];
+const css=document.createElement('style');
+css.textContent='.ic{display:grid;gap:14px}.ic .card{padding:16px;overflow-x:auto}.ic table{border-collapse:collapse;width:100%}.ic th,.ic td{padding:6px 8px;border-bottom:1px solid var(--soft);text-align:left;white-space:nowrap}.ic input[type=number]{width:72px}.ic input,.ic select{padding:6px;font:inherit;border:1px solid var(--muted);border-radius:8px;background:var(--soft);color:inherit}.ic input.low{border-color:var(--bad);color:var(--bad)}.ic .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}';
+document.head.appendChild(css);
+let DB=null,busy=false,err='',cur='';
+const load=async()=>{if(busy)return;busy=true;err='';try{DB=await run('icLoad');setStatus('')}catch(e){err=errText(e);setStatus('')}busy=false;render()};
+const rec=id=>DB[id]||(DB[id]={phases:PH.slice(),mods:(S.ix.cl.get(id).modules||[]).map(n=>({n,k:70})),sc:{},att:{}});
+const studs=id=>S.students.filter(s=>s.classroomId===id);
+const num=v=>{const s=String(v==null?'':v).trim().replace(',','.'),n=Number(s);return s!==''&&n>=0&&n<=100?n:''};
+function result(r,sid){
+  const v=r.mods.map(m=>[num((r.sc[sid]||{})[m.n]),m.k]);
+  const done=v.length>0&&v.every(x=>x[0]!=='');
+  return {done,rem:v.some(x=>x[0]!==''&&x[0]<x[1]),avg:done?v.reduce((a,x)=>a+x[0],0)/v.length:null};
+}
+const tag=x=>(x.rem?'<span class="pill warn">Remedial</span> ':'')+(!x.done?'<span class="pill">Incomplete</span>':x.rem?'':'<span class="pill">Passed</span>');
+const picker=()=>'<select data-ic="cls">'+S.classrooms.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc((S.ix.co.get(c.companyId)||{}).name||'')+' / '+esc(c.name)+'</option>').join('')+'</select>';
+function guardView(body){
+  return()=>{
+    if(err)return '<div class="ic"><div class="card">Theory data did not load: '+esc(err)+' <button class="btn soft" data-ic="retry">Try again</button></div></div>';
+    if(!DB){if(!S.loading)load();return '<div class="ic"><div class="card">Loading theory data…</div></div>'}
+    if(!S.classrooms.length)return '<div class="ic"><div class="card">No classes yet. Add a company and a classroom under Companies.</div></div>';
+    if(!S.ix.cl.has(cur))cur=S.classrooms[0].id;
+    return '<div class="ic">'+body()+'</div>';
+  };
+}
+VIEWS.icdash=guardView(()=>{
+  const rows=S.classrooms.filter(c=>rec(c.id).phases.includes(PH[0])).map(c=>{
+    const r=rec(c.id),st=studs(c.id),x=st.map(s=>result(r,s.id)),a=st.map(s=>num(r.att[s.id])).filter(v=>v!=='');
+    return '<tr><td>'+esc((S.ix.co.get(c.companyId)||{}).name||'')+'</td><td><button class="btn soft" data-ic="open" data-id="'+esc(c.id)+'">'+esc(c.name)+'</button></td><td>'+st.length+'</td><td>'+x.filter(y=>y.done&&!y.rem).length+'</td><td>'+x.filter(y=>y.rem).length+'</td><td>'+x.filter(y=>!y.done).length+'</td><td>'+(a.length?(a.reduce((p,v)=>p+v,0)/a.length).toFixed(1)+'%':'-')+'</td></tr>';
+  });
+  return '<div class="card"><table><tr><th>Company</th><th>Class</th><th>Participants</th><th>Passed</th><th>Remedial</th><th>Incomplete</th><th>Attendance</th></tr>'+rows.join('')+'</table></div>';
+});
+VIEWS.icsetup=guardView(()=>{
+  const r=rec(cur),names=SUBJ.concat(r.mods.map(m=>m.n).filter(n=>!SUBJ.includes(n)));
+  return '<div class="row">'+picker()+'<button class="btn primary" data-ic="save">Save setup</button></div>'+
+  '<div class="card"><h3>Phases this class takes</h3><div class="row">'+PH.map(p=>'<label><input type="checkbox" data-ic="phase" value="'+p+'"'+(r.phases.includes(p)?' checked':'')+'> '+p+'</label>').join('')+'</div></div>'+
+  '<div class="card"><h3>Modules and minimum score (KKM)</h3><table>'+names.map(n=>{const m=r.mods.find(x=>x.n===n);return '<tr><td><label><input type="checkbox" data-ic="mod" value="'+esc(n)+'"'+(m?' checked':'')+'> '+esc(n)+'</label></td><td>'+(m?'<input type="number" min="0" max="100" data-ic="kkm" data-m="'+esc(n)+'" value="'+m.k+'">':'')+'</td></tr>'}).join('')+'</table><div class="row"><input id="icNew" placeholder="Other module name"><button class="btn soft" data-ic="add">Add module</button></div></div>';
+});
+VIEWS.icscore=guardView(()=>{
+  const r=rec(cur),st=studs(cur),res=new Map(st.map(s=>[s.id,result(r,s.id)]));
+  const ranked=[...res.values()].filter(x=>x.done).map(x=>x.avg);
+  const head='<div class="row">'+picker()+'<button class="btn primary" data-ic="save">Save scores</button><button class="btn soft" data-ic="tpl">Download template / scores</button><label class="btn soft">Upload scores<input type="file" accept=".xlsx,.xls" data-ic="file" hidden></label></div>';
+  if(!r.mods.length)return head+'<div class="card">Tick this class’s modules under Class setup first.</div>';
+  if(!st.length)return head+'<div class="card">No participants in this class. Add them under Companies.</div>';
+  return head+'<div class="card"><table><tr><th>NIS</th><th>Name</th>'+r.mods.map(m=>'<th>'+esc(m.n)+'<br><small>KKM '+m.k+'</small></th>').join('')+'<th>Attendance %</th><th>Average</th><th>Rank</th><th>Status</th></tr>'+st.map(s=>{
+    const x=res.get(s.id);
+    const cell=(m,v,k)=>'<td><input type="number" min="0" max="100" data-ic="score" data-s="'+esc(s.id)+'" data-m="'+esc(m)+'" value="'+v+'"'+(v!==''&&v<k?' class="low"':'')+'></td>';
+    return '<tr><td>'+esc(s.nis)+'</td><td>'+esc(s.name)+'</td>'+r.mods.map(m=>cell(m.n,num((r.sc[s.id]||{})[m.n]),m.k)).join('')+'<td><input type="number" min="0" max="100" data-ic="att" data-s="'+esc(s.id)+'" value="'+num(r.att[s.id])+'"></td><td>'+(x.done?x.avg.toFixed(2):'-')+'</td><td>'+(x.done?1+ranked.filter(a=>a>x.avg).length:'-')+'</td><td>'+tag(x)+'</td></tr>';
+  }).join('')+'</table></div>';
+});
+function template(){
+  const r=rec(cur),rows=[['NIS','Name',...r.mods.map(m=>m.n),'Attendance']].concat(studs(cur).map(s=>[s.nis,s.name,...r.mods.map(m=>num((r.sc[s.id]||{})[m.n])),num(r.att[s.id])]));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Theory');
+  XLSX.writeFile(wb,'Theory - '+S.ix.cl.get(cur).name.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');
+}
+async function upload(f){
+  const wb=XLSX.read(await f.arrayBuffer()),data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  const r=rec(cur),st=studs(cur);let ok=0;const miss=[];
+  data.forEach(d=>{
+    const s=st.find(x=>String(x.nis).trim()===String(d.NIS).trim());
+    if(!s){miss.push(d.NIS||d.Name);return}
+    ok++;const o=r.sc[s.id]||(r.sc[s.id]={});
+    r.mods.forEach(m=>{const v=num(d[m.n]);if(v!=='')o[m.n]=v});
+    const a=num(d.Attendance);if(a!=='')r.att[s.id]=a;
+  });
+  render();toast(ok+' rows read'+(miss.length?', not found in this class: '+miss.join(', '):'')+'. Check them, then Save scores.');
+}
+document.addEventListener('change',e=>{
+  const t=e.target,a=t.dataset.ic;if(!a||!DB)return;
+  if(a==='cls'){cur=t.value;render();return}
+  if(a==='file'){if(t.files[0])upload(t.files[0]).catch(x=>showMsg('Upload failed: '+errText(x)));return}
+  const r=rec(cur);
+  if(a==='phase')r.phases=PH.filter(p=>p===t.value?t.checked:r.phases.includes(p));
+  if(a==='mod'){r.mods=t.checked?r.mods.concat({n:t.value,k:70}):r.mods.filter(m=>m.n!==t.value);render()}
+  if(a==='kkm'){const m=r.mods.find(x=>x.n===t.dataset.m),v=num(t.value);if(v!=='')m.k=v;render()}
+  if(a==='score'){(r.sc[t.dataset.s]||(r.sc[t.dataset.s]={}))[t.dataset.m]=num(t.value);render()}
+  if(a==='att'){r.att[t.dataset.s]=num(t.value);render()}
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-ic]');if(!t||t.tagName!=='BUTTON')return;const a=t.dataset.ic;
+  if(a==='retry'){DB=null;err='';render()}
+  if(a==='open'){cur=t.dataset.id;go('icscore')}
+  if(a==='save')guard('Saving theory data',()=>run('icSave',cur,rec(cur)));
+  if(a==='tpl')template();
+  if(a==='add'){const n=$('#icNew').value.trim().toUpperCase(),r=rec(cur);if(n&&!['NIS','NAME','ATTENDANCE'].includes(n)&&!r.mods.some(m=>m.n===n)){r.mods.push({n,k:70});render()}}
+});
+NAV.unshift(['icdash','Theory dashboard','ph-chart-bar'],['icscore','Theory scores','ph-exam'],['icsetup','Class setup','ph-list-checks']);
+Object.assign(TITLES,{icdash:'Theory dashboard',icscore:'Theory scores',icsetup:'Class setup'});
+const side=renderSide;
+renderSide=function(){side();const q=v=>$('#nav [data-v="'+v+'"]');
+  const h=(v,l)=>{const b=q(v);if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">'+l+'</div>')};
+  h('icdash','In class training');h('overview','On the job training')};
 render();
 })();
 </script>
