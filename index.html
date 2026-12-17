@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 <style>
 :root{
@@ -2254,6 +2255,94 @@ const side=renderSide;
 renderSide=function(){side();document.body.classList.toggle('icmode',S.view.startsWith('ic'));
   const h=(v,l)=>{const b=$('#nav [data-v="'+v+'"]');if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">'+l+'</div>')};
   h('icdash','In class training');h('overview','On the job training')};
+/* Report page, slideshow, PowerPoint, photos and class page styling */
+const css2=document.createElement('style');
+css2.textContent=`.ic .hero{background:linear-gradient(120deg,#4f46e5,#db2777 60%,#f59e0b);color:#fff;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}.ic .hero h2{margin:0;font-size:1.7rem}.ic .kpi{border:0;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}.ic .kpi .muted{color:#fff}.ic .kpi:nth-child(2){background:linear-gradient(135deg,#0d9488,#2563eb)}.ic .kpi:nth-child(3){background:linear-gradient(135deg,#d97706,#db2777)}.ic .kpi:nth-child(4){background:linear-gradient(135deg,#15803d,#0d9488)}.ic .kpi:nth-child(5){background:linear-gradient(135deg,#dc2626,#9333ea)}.ic .card{border-radius:18px}.ic .mod.on{background:rgba(124,58,237,.12);border-color:#7c3aed}.ic .pod{background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 14px;text-align:center;font-weight:800}.ic .pod i{font-style:normal;font-size:1.8rem;display:block}.ic .ph img{height:110px;border-radius:10px;display:block}
+.show{position:fixed;inset:0;z-index:999;background:#0f0a2e;display:grid;place-content:center;gap:12px;padding:16px}.slide{width:min(94vw,150vh);aspect-ratio:16/9;background:#fff;color:#111827;border-radius:14px;padding:3%;overflow:auto;border-top:12px solid #4f46e5;font-size:min(1.7vw,16px)}.slide h2{margin:0 0 3%;font-size:2em}.slide table{width:100%;border-collapse:collapse}.slide td{padding:.4em;border-bottom:1px solid #e5e7eb}.slide .k{display:flex;gap:2%}.slide .k div{flex:1;background:#eef2ff;border-radius:10px;padding:3%}.slide .k b{display:block;font-size:2em}.slide .p{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slide .p img{width:100%;height:28vh;object-fit:contain}.show .row{display:flex;gap:8px;justify-content:center}`;
+document.head.appendChild(css2);
+let sel='',deck=[],page=0;
+const coName=c=>(S.ix.co.get(c.companyId)||{}).name||'';
+function scope(){
+  const [t,id]=[sel.slice(0,2),sel.slice(3)];
+  if(t==='co'&&S.ix.co.has(id)){const cl=S.classrooms.filter(c=>c.companyId===id);return {t,name:S.ix.co.get(id).name,st:cl.flatMap(c=>studs(c.id))}}
+  if(t==='cl'&&S.ix.cl.has(id)){const c=S.ix.cl.get(id);return {t,name:coName(c)+' - '+c.name,st:studs(id)}}
+  const s=t==='st'&&S.students.find(x=>x.id===id);
+  if(s)return {t,name:s.name,st:[s]};
+  sel='cl:'+cur;return scope();
+}
+const photos=()=>[0,1,2,3].map(i=>(DB['photo_'+sel+'_'+i]||{}).p).filter(Boolean);
+function line(s){
+  const has=S.ix.cl.has(s.classroomId),r=has?rec(s.classroomId):null,a=has?att(r,s.id):null;
+  return {t:has?result(r,'sc',s.id):{},p:has?result(r,'pr',s.id):{},a,days:new Set(s.rows.map(x=>x.date)).size,hours:s.rows.reduce((n,x)=>n+(x.hours||0),0)};
+}
+function slides(){
+  const sc=scope(),l=sc.st.map(line),f=v=>v==null?'-':v.toFixed(1);
+  const out=[{title:'Training report',sub:sc.name+', '+new Date().toLocaleDateString('en-GB')},
+    {title:'Summary',kpis:[['Participants',sc.st.length],['Theory',f(mean(l.map(x=>x.t.avg)))],['Practical',f(mean(l.map(x=>x.p.avg)))],['Attendance',f(mean(l.map(x=>x.a)))+'%'],['OJT hours',f(l.reduce((n,x)=>n+x.hours,0))]]}];
+  const table=(title,head,rows)=>{for(let i=0;i<rows.length;i+=10)out.push({title,rows:[head,...rows.slice(i,i+10)]})};
+  if(sc.t==='st'){const s=sc.st[0],r=S.ix.cl.has(s.classroomId)&&rec(s.classroomId);
+    if(r)table('Module scores',['Module','KKM','Theory','Practical'],r.mods.map(m=>[m.n,m.k,score(r,'sc',s.id,m.n),score(r,'pr',s.id,m.n)]));
+    table('On the job training',['Journal days','Hours'],[[l[0].days,f(l[0].hours)]]);
+  }else table('Participant results',['Name','Theory','Practical','Attendance','OJT hours','Remedial'],sc.st.map((s,i)=>[s.name,f(l[i].t.avg),f(l[i].p.avg),l[i].a==null?'-':l[i].a.toFixed(0)+'%',f(l[i].hours),l[i].t.rem||l[i].p.rem?'Yes':'No']));
+  out.push({title:'Activity photos',photos:photos()});
+  return out;
+}
+const html=s=>'<div class="slide"><h2>'+esc(s.title)+'</h2>'+(s.sub?'<h3>'+esc(s.sub)+'</h3>':'')+(s.kpis?'<div class="k">'+s.kpis.map(k=>'<div>'+k[0]+'<b>'+k[1]+'</b></div>').join('')+'</div>':'')+(s.rows?'<table>'+s.rows.map((r,i)=>'<tr'+(i?'':' style="font-weight:800"')+'>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>':'')+(s.photos?(s.photos.length?'<div class="p">'+s.photos.map(p=>'<img alt="Activity photo" src="'+p+'">').join('')+'</div>':'<p>No photos attached.</p>'):'')+'</div>';
+function show(){
+  let o=$('#show');if(!o){o=document.createElement('div');o.id='show';o.className='show';document.body.appendChild(o)}
+  o.innerHTML=html(deck[page])+'<div class="row"><button class="btn soft" data-r="prev">Previous</button><button class="btn soft" data-r="next">Next ('+(page+1)+'/'+deck.length+')</button><button class="btn primary" data-r="close">Close</button></div>';
+}
+function move(n){page=Math.min(deck.length-1,Math.max(0,page+n));show()}
+function pptx(){
+  if(!window.PptxGenJS){showMsg('The PowerPoint library did not load. Check your connection and reload.');return}
+  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';
+  slides().forEach(s=>{const d=p.addSlide();d.addShape('rect',{x:0,y:0,w:13.33,h:.2,fill:{color:'4F46E5'}});
+    d.addText(s.title,{x:.6,y:.45,w:12,h:.8,fontSize:30,bold:true});
+    if(s.sub)d.addText(s.sub,{x:.6,y:1.5,w:12,h:.6,fontSize:18});
+    if(s.kpis)s.kpis.forEach((k,i)=>d.addText(k[0]+'\n'+k[1],{x:.6+i*2.45,y:2.2,w:2.25,h:1.8,fontSize:22,align:'center',fill:{color:'EEF2FF'}}));
+    if(s.rows)d.addTable(s.rows.map((r,i)=>r.map(c=>({text:String(c),options:{bold:!i}}))),{x:.6,y:1.5,w:12.1,fontSize:12,border:{pt:.5,color:'D1D5DB'}});
+    if(s.photos)s.photos.forEach((img,i)=>d.addImage({data:img,x:.6+(i%2)*6.15,y:1.45+Math.floor(i/2)*2.95,sizing:{type:'contain',w:5.9,h:2.8},w:5.9,h:2.8}));
+  });
+  p.writeFile({fileName:'Report - '+scope().name.replace(/[\\/:*?"<>|]/g,' ')+'.pptx'});
+}
+async function shrink(file){
+  const b=await createImageBitmap(file),c=document.createElement('canvas');
+  for(let w=800;w>200;w-=100){const k=Math.min(1,w/b.width);c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);if(u.length<48000)return u}
+  throw new Error('This photo could not be made small enough.');
+}
+const savePhoto=(i,p)=>guard('Saving photo',async()=>{const k='photo_'+sel+'_'+i;await run('icSave',k,{p});DB[k]={p};render()});
+VIEWS.report=view(()=>{
+  scope();
+  const o=(v,n)=>'<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(n)+'</option>',g=(l,a)=>'<optgroup label="'+l+'">'+a.join('')+'</optgroup>';
+  const ids=[...new Set(S.classrooms.map(c=>c.companyId))];
+  return '<div class="hero"><h2>Reports</h2><select data-r="sel" aria-label="Report for">'+g('Company',ids.map(i=>o('co:'+i,(S.ix.co.get(i)||{}).name||i)))+g('Classroom',S.classrooms.map(c=>o('cl:'+c.id,coName(c)+' / '+c.name)))+g('Student',S.students.map(s=>o('st:'+s.id,s.name)))+'</select></div>'+
+  '<div class="card"><div class="row"><button class="btn primary" data-r="play">Start slideshow</button><button class="btn soft" data-r="pptx">Download PowerPoint</button><label class="btn soft">Attach photo<input type="file" accept="image/*" data-r="file" hidden></label></div><div class="row ph" style="margin-top:12px">'+[0,1,2,3].map(i=>{const p=(DB['photo_'+sel+'_'+i]||{}).p;return p?'<div><img alt="Activity photo" src="'+p+'"><button class="btn soft" data-r="del" data-i="'+i+'">Remove</button></div>':''}).join('')+'</div></div>'+slides().map(html).join('');
+});
+['icdash','icscore','icsetup'].forEach(v=>{const base=VIEWS[v];VIEWS[v]=()=>{
+  const h=base();if(!DB||!S.ix.cl.has(cur))return h;
+  const c=S.ix.cl.get(cur),r=rec(cur);
+  const top=v!=='icdash'?[]:studs(cur).map(s=>({s,x:result(r,'sc',s.id)})).filter(a=>a.x.done).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3);
+  return h.replace('<div class="ic">','<div class="ic"><div class="hero"><div><h2>'+esc(c.name)+'</h2>'+esc(coName(c))+'</div><div class="row">'+top.map((a,i)=>'<div class="pod"><i>'+['🥇','🥈','🥉'][i]+'</i>'+esc(a.s.name)+'<br>'+a.x.avg.toFixed(1)+'</div>').join('')+'</div></div>');
+}});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.r;
+  if(a==='sel'){sel=t.value;render()}
+  if(a==='file'&&t.files[0]){const i=[0,1,2,3].find(n=>!(DB['photo_'+sel+'_'+n]||{}).p);
+    if(i==null){showMsg('A report holds 4 photos. Remove one first.');return}
+    shrink(t.files[0]).then(p=>savePhoto(i,p)).catch(x=>showMsg('Photo failed: '+errText(x)))}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button[data-r]');if(!t)return;const a=t.dataset.r;
+  if(a==='play'){deck=slides();page=0;show()}
+  if(a==='pptx')pptx();
+  if(a==='prev')move(-1);
+  if(a==='next')move(1);
+  if(a==='close')$('#show').remove();
+  if(a==='del')savePhoto(+t.dataset.i,'');
+});
+document.addEventListener('keydown',e=>{if(!$('#show'))return;if(e.key==='Escape')$('#show').remove();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
+NAV.push(['report','Reports','ph-presentation-chart']);TITLES.report='Reports';
+const side2=renderSide;
+renderSide=function(){side2();if(S.view!=='students'){const n=$('#nav .nav-sub');if(n)n.remove()}
+  const b=$('#nav [data-v="report"]');if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">Reporting</div>')};
 render();
 })();
 </script>
