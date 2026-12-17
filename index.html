@@ -326,6 +326,71 @@ td .btn.icon{min-height:32px;width:32px}
 select.input{padding-right:.5rem}
 @media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}.form[style*="2fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+:root{--blue:#4f46e5;--bar:#4f46e5;--bg:#f2f1fb;--line:#e4e1f4;--r:20px}
+html.dark{--bg:#0e0b20;--panel:#181433;--panel2:#141029;--line:#2e2957;--soft:#231e47}
+body,svg text{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.card{box-shadow:0 10px 30px rgba(67,56,202,.09)}
+h2{font-size:1.12rem}h3{text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--text)}
+.card h2:before,.card h3:before{content:"";display:inline-block;width:6px;height:1em;border-radius:3px;margin-right:9px;vertical-align:-2px;background:linear-gradient(#ec4899,#4f46e5)}
+.explain{flex-basis:100%;color:var(--muted);font-size:.82rem;font-weight:400;margin:4px 0 8px}
+.hero{background:radial-gradient(circle at 90% 0,rgba(251,191,36,.45),transparent 40%),linear-gradient(115deg,#3b0764,#4f46e5 55%,#0e7490);padding:34px 32px}
+.hero h2{font-size:2.1rem}.hero p{color:#fff;font-size:1.05rem}.kicker{display:none}
+.kpi{border:0;color:#fff;background:linear-gradient(135deg,#4338ca,#6d28d9)}
+.kpi:has(.ico-violet){background:linear-gradient(135deg,#a21caf,#be185d)}
+.kpi:has(.ico-green){background:linear-gradient(135deg,#047857,#0e7490)}
+.kpi:has(.ico-amber){background:linear-gradient(135deg,#b45309,#c2410c)}
+.kpi:has(.ico-slate){background:linear-gradient(135deg,#334155,#475569)}
+.kpi .kpi-label,.kpi .kpi-sub,.kpi .kpi-more{color:#fff}.kpi .kpi-ico{background:rgba(255,255,255,.2);color:#fff}.kpi-value{font-size:2.1rem}
+.hb .bar i{background:#4f46e5}.hb:nth-of-type(5n+2) .bar i{background:#0d9488}.hb:nth-of-type(5n+3) .bar i{background:#d97706}.hb:nth-of-type(5n+4) .bar i{background:#db2777}.hb:nth-of-type(5n) .bar i{background:#0284c7}
+.cc rect[fill="var(--bar)"]:nth-of-type(5n+2){fill:#0d9488}.cc rect[fill="var(--bar)"]:nth-of-type(5n+3){fill:#d97706}.cc rect[fill="var(--bar)"]:nth-of-type(5n+4){fill:#db2777}.cc rect[fill="var(--bar)"]:nth-of-type(5n){fill:#0284c7}
+.track i,.s-kept{background:linear-gradient(90deg,#4f46e5,#0d9488)}
+th{background:var(--soft)}
+@media(min-width:1000px){
+ .sidebar,.side-collapsed .sidebar{position:sticky;inset:0 0 auto;width:100%;flex-direction:row;align-items:center;background:linear-gradient(100deg,#2e1065,#4338ca 60%,#0e7490)}
+ .main,.side-collapsed .main{margin:0}
+ .side-head,.side-collapsed .side-head{border:0;padding:12px 24px}
+ .side-collapsed .brand,.side-collapsed .side-label,.side-collapsed .count{display:inline-block}
+ .nav{flex-direction:row;justify-content:center}.nav-btn{width:auto;border-radius:99px;white-space:nowrap}.nav-btn.on{background:#fff;color:#2e1065}
+ .nav-sub,[data-a="side-toggle"]{display:none!important}
+ .side-foot{border:0;flex-direction:row;align-items:center}
+ .topbar{position:static;background:transparent;border:0}.accent{display:none}.ttlbox b{font-size:1.5rem}
+ .topin,.content{max-width:1400px;margin:0 auto;width:100%;padding-left:24px;padding-right:24px}
+ .list-panel{top:84px;max-height:calc(100vh - 100px)}
+}
+</style>
+<script>
+/* One plain sentence under each chart heading */
+(()=>{const E={'Hours per day':'Each bar is the total training hours logged on that date.','Hours per day, all students':'All students added together, date by date.','Needs attention':'Students with the most missing days come first. The bar shows days logged so far.','Hours by student':'Who has logged the most training hours.','Hours per student':'Compares total training hours between students.','Screening result':'How many journal rows passed screening and how many were removed.','Hours by activity':'Where the training time went, by type of activity.','Hours by unit':'Time spent on each unit or heavy equipment.','Hours by weekday':'Which days of the week carry the most hours.','Hours per month':'Training hours added up month by month.','Gap days per student':'Days with no journal entry. Shorter is better.','Days logged per student':'Days that have at least one journal entry.','Completion per student':'How much of the programme each student has filled in.','Calendar':'One square per day. Darker means more hours.','Attendance matrix':'Each student’s attendance, day by day.','Why rows were dropped':'The rule that removed each row from the report.','Theory vs practical':'Classroom theory results compared with field practice.','By module':'Results split by learning module.'};
+const add=()=>document.querySelectorAll('h2,h3').forEach(h=>{const t=E[h.textContent.trim()];if(!t||h.dataset.x)return;h.dataset.x=1;const p=document.createElement('p');p.className='explain';p.textContent=t;const box=h.parentElement;box.classList.contains('card-h')?box.append(p):h.after(p)});
+new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true})})();
+</script>
+<style>
+.grpbox,.menu{display:contents}
+.grphead{border:0;background:none;text-align:left;font:800 .65rem/1.4 inherit;letter-spacing:.1em;text-transform:uppercase;color:#8fa6d6;padding:14px 14px 4px}
+@media(min-width:1000px){
+ .sidebar,.side-collapsed .sidebar{flex-wrap:wrap;overflow:visible}
+ .nav{overflow:visible;flex-wrap:wrap;min-width:0;gap:6px;padding:10px}
+ .grpbox{display:block;position:relative}
+ .grphead{font:700 .9rem/1.4 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff;padding:10px 16px;border-radius:99px;white-space:nowrap}
+ .grphead:after{content:" ▾"}
+ .grpbox:hover .grphead,.grpbox:focus-within .grphead{background:rgba(255,255,255,.16)}
+ .grpbox.on .grphead{background:#fff;color:#2e1065}
+ .menu{display:none;position:absolute;top:100%;left:0;min-width:240px;padding:8px;border-radius:16px;background:#2e1065;box-shadow:0 18px 40px rgba(15,10,50,.4)}
+ .grpbox:hover .menu,.grpbox:focus-within .menu{display:block}
+ .menu .nav-btn,.side-collapsed .menu .nav-btn{width:100%;justify-content:flex-start;padding:10px 14px;border-radius:10px}
+ .side-foot{margin-left:auto;padding-right:24px}
+}
+</style>
+<script>
+/* Gather each menu group into one dropdown */
+new MutationObserver(()=>{const n=document.getElementById('nav');if(!n||!n.querySelector(':scope>.navgrp'))return;let menu;
+for(const el of [...n.children]){
+ if(el.classList.contains('navgrp')){const box=document.createElement('div');box.className='grpbox';box.innerHTML='<button type="button" class="grphead" aria-haspopup="true"></button><div class="menu"></div>';box.firstChild.textContent=el.textContent;el.replaceWith(box);menu=box.lastChild}
+ else if(menu){menu.append(el);if(el.classList.contains('on'))menu.parentElement.classList.add('on')}
+}}).observe(document.documentElement,{childList:true,subtree:true});
+</script>
 </head>
 <body>
 <div class="shell">
@@ -381,7 +446,7 @@ select.input{padding-right:.5rem}
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbyOQop3VOeRxjyey5qmg6zhh2UR1Ka4Xgdhv0-fHBPqwVq_wR3yGjIJG1rVbnW9vWMt/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbz23BKbEfA5KHGKT8L0a8A1yhrt0Wdrh_q3NqF5xFbAi2eztPsaBtaTGqSx-NGoXjX9/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -770,13 +835,20 @@ function openPdfDialog(btn){
 const S={students:[],sel:null,tab:'kept',keepOff:true,loading:true,url:''};
 const slug=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
 /* Calls a function of Code.gs through the Apps Script web app (POST, text/plain avoids a CORS preflight). */
+const VER={};let KEY='';try{KEY=sessionStorage.getItem('ojtKey')||''}catch(e){}
 const run=async(fn,...args)=>{
+  const sent=KEY;
   if(!CONFIG.API_URL)throw new Error('Paste the Apps Script /exec URL into CONFIG.API_URL.');
   let res;
-  try{res=await fetch(CONFIG.API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args})})}
+  try{res=await fetch(CONFIG.API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:fn,args,key:sent,ver:VER})})}
   catch(e){throw new Error('Cannot reach the server. Check your connection and the deployment URL.')}
   let j;try{j=JSON.parse(await res.text())}catch(e){throw new Error('Apps Script did not return JSON. Check the deployment: Who has access must be Anyone.')}
+  if(j.code==='auth'){
+    if(KEY===sent){const k=prompt('Enter the app passcode');if(!k)throw new Error(j.message);KEY=k;try{sessionStorage.setItem('ojtKey',k)}catch(e){}}
+    return run(fn,...args);
+  }
   if(!j.ok)throw new Error(j.message||'Server error');
+  Object.assign(VER,j.ver);
   return j.data;
 };
 const errText=e=>String((e&&e.message)||e||'unknown error').replace(/^Error:\s*/,'');
@@ -2187,7 +2259,7 @@ VIEWS.icdash=view((r,st)=>{
 });
 VIEWS.icscore=view((r,st)=>{
   if(tab!=='pr'&&tab!=='ad'&&!(tab==='pre'&&r.pp))tab='sc';r.pre=r.pre||{};
-  const head='<div class="row">'+picker()+seg(r.pp?[['pre','Pre-test'],['sc','Post-test'],['pr','Practical'],['ad','Attendance']]:[['sc','Theory'],['pr','Practical'],['ad','Attendance']])+(tab==='ad'?'':'<label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ic="pp"'+(r.pp?' checked':'')+'>Pre-test and post-test</label>')+'<button class="btn primary" data-ic="save">Save</button>'+(tab==='ad'?'<input type="date" id="icDate"><button class="btn soft" data-ic="addday">Add day</button>':'<button class="btn soft" data-ic="tpl">Download template</button><label class="btn soft">Upload Excel<input type="file" accept=".xlsx,.xls" data-ic="file" hidden></label>')+'</div>';
+  const head='<div class="row">'+picker()+seg(r.pp?[['pre','Pre-test'],['sc','Post-test'],['pr','Practical'],['ad','Attendance']]:[['sc','Theory'],['pr','Practical'],['ad','Attendance']])+'<button class="btn primary" data-ic="save">Save</button>'+(tab==='ad'?'<input type="date" id="icDate"><button class="btn soft" data-ic="addday">Add day</button>':'<button class="btn soft" data-ic="tpl">Download template</button><label class="btn soft">Upload Excel<input type="file" accept=".xlsx,.xls" data-ic="file" hidden></label>')+'</div>';
   if(!st.length)return head+'<div class="card">No participants in this class. Add them under Companies.</div>';
   if(tab==='ad')return head+'<div class="card"><p class="muted">Click a box to change it: H present, S sick, I permitted, A absent.</p><div class="scroll"><table><tr><th class="nm">Name</th>'+r.dates.map(d=>'<th>'+d.slice(8)+'/'+d.slice(5,7)+'</th>').join('')+'<th>Attendance</th></tr>'+st.map(s=>{const a=att(r,s.id);return '<tr><td class="nm">'+esc(s.name)+'</td>'+r.dates.map((d,i)=>{const c=(r.ad[s.id]||'')[i]||'-';return '<td><button class="day '+c+'" data-ic="day" data-s="'+esc(s.id)+'" data-i="'+i+'">'+(c==='-'?'':c)+'</button></td>'}).join('')+'<td><b>'+(a==null?'-':a.toFixed(0)+'%')+'</b></td></tr>'}).join('')+'</table></div></div>';
   if(!r.mods.length)return head+'<div class="card">Choose this class’s modules under Class setup first.</div>';
@@ -2479,6 +2551,37 @@ VIEWS.icdash=()=>{const h=dash4();if(!DB||!S.ix.cl.has(cur))return h;return h.re
 const setup4=VIEWS.icsetup;
 VIEWS.icsetup=()=>{const h=setup4();if(!DB||!S.ix.cl.has(cur))return h;const on=rec(cur).pp;
   return h.replace('<div class="card"><h3>2.',()=>'<div class="card"><h3>Theory tests</h3><label class="mod'+(on?' on':'')+'">This class has a pre-test and post-test<input type="checkbox" data-ic="pp"'+(on?' checked':'')+'></label></div><div class="card"><h3>2.')};
+/* Home: what to do next, and each class's progress */
+NAV.unshift(['home','To do','ph-check-square']);TITLES.home='To do';
+VIEWS.home=()=>{
+  if(!DB&&!busy&&!err)load();
+  const todo=[],link=(v,c,label,cls)=>'<button type="button" class="btn '+cls+'" data-home="'+v+'" data-c="'+esc(c)+'">'+esc(label)+'</button>';
+  const cards=S.classrooms.map(c=>{
+    const st=studs(c.id),r=DB&&DB[c.id],n=st.length;
+    const noRows=st.filter(x=>!x.rows.length).length,chk=st.filter(x=>an(x).checks.size).length,gap=st.filter(x=>an(x).gaps.length).length;
+    const noScore=st.filter(x=>!['sc','pr','pre'].some(k=>r&&r[k]&&r[k][x.id])).length;
+    const mods=((r&&r.mods)||c.modules||[]).length;
+    const steps=[['Setup',mods>0,mods?'':'choose modules','icsetup'],
+      ['Journals',n>0&&!noRows,!n?'add students':noRows?noRows+' without a journal':gap?gap+' with missing days':'',n?'upload':'companies'],
+      ['Data check',n>0&&!noRows&&!chk,chk?chk+' with rows to check':'','data'],
+      ['Scores',n>0&&!!DB&&!noScore,!DB?(err?'could not load':'loading'):noScore?noScore+' without scores':'','icscore']];
+    steps.push(['Report',steps.every(x=>x[1]),'','report']);
+    const next=steps.find(x=>!x[1]),name=((S.ix.co.get(c.companyId)||{}).name||'')+' / '+c.name;
+    if(next&&next[2]&&next[2]!=='loading')todo.push('<p>'+link(next[3],c.id,next[0],'primary')+' <b>'+esc(name)+'</b>: '+esc(next[2])+'</p>');
+    return '<section class="card pad"><div class="card-h"><h2>'+esc(name)+'</h2><span class="muted small">'+n+' students</span></div><div class="actions">'+steps.map((x,i)=>link(x[3],c.id,(x[1]?'✓':i+1)+' '+x[0]+(x[2]?' ('+x[2]+')':''),x===next?'primary':x[1]?'soft':'ghost')).join('')+'</div></section>';
+  }).join('');
+  const free=S.students.filter(x=>!S.ix.cl.has(x.classroomId)).length;
+  if(free)todo.push('<p>'+link('companies','','Assign classroom','primary')+' '+free+' students have no classroom</p>');
+  return '<section class="hero"><div><h2>'+(S.loading?'Loading your classes…':todo.length?todo.length+' thing'+(todo.length>1?'s':'')+' to do':cards?'Nothing is waiting':'Start by adding a company and classroom')+'</h2></div></section>'+
+    (todo.length?'<section class="card pad"><div class="card-h"><h2>Do next</h2></div>'+todo.join('')+'</section>':'')+cards;
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-home]');if(!b)return;
+  if(b.dataset.c)cur=b.dataset.c;
+  if(b.dataset.home==='companies'){S.cNew=false;S.cSel=null}
+  go(b.dataset.home);
+});
+S.view='home';
 render();
 })();
 </script>
