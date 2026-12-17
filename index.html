@@ -464,6 +464,10 @@ body:not(.role-admin) :is([data-v=users]){display:none!important}
 body.role-pic :is([data-a=areasDlg],[data-a=clearAll],[data-v=rules],.zone){display:none!important}
 .urole{white-space:nowrap}
 </style>
+<style>
+.hb .bar{position:relative}
+.kkm{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--text);opacity:.75}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -525,7 +529,7 @@ body.role-pic :is([data-a=areasDlg],[data-a=clearAll],[data-v=rules],.zone){disp
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbzkU6g0jtso6MWKd_8AZivcAqmiUBbUkRxHK4yvgurCGqeT7dVK72EEANOZtJ5_0ob2/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbyGJuNcYfKTLuTgS6p3ddhuM9xnuxE0oPEPWWwCZ3MwlHVAOpaeQOVQzWYEAst8IO1w/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -2673,6 +2677,15 @@ document.addEventListener('click',e=>{
   if(b.dataset.home==='companies'){S.cNew=false;S.cSel=null}
   go(b.dataset.home);
 });
+/* Module mastery bars: average score per module, with the KKM (pass mark) line */
+function modBars(st,k,title,sub,cls,h){
+  const mods={};
+  st.filter(s=>S.ix.cl.has(s.classroomId)).forEach(s=>{const r=rec(s.classroomId);r.mods.forEach(m=>{
+    const o=mods[m.n]||(mods[m.n]={v:[],k:[]}),v=score(r,k,s.id,m.n);if(v!=='')o.v.push(v);o.k.push(m.k)})});
+  const L=Object.keys(mods).map(n=>({n,a:mean(mods[n].v),c:mods[n].v.length,k:mean(mods[n].k)})).filter(x=>x.a!=null).sort((p,q)=>q.a-p.a);
+  const rows=L.map(x=>{const low=x.a<x.k;return '<div class="hb" title="'+esc(x.n+': average '+fx(x.a)+', KKM '+fx(x.k)+', '+x.c+' scored')+'"><span class="lab">'+esc(x.n)+'</span><span class="bar"><i style="width:'+Math.min(100,x.a)+'%;background:'+(low?'#d97706':'#0d9488')+'"></i><em class="kkm" style="left:'+Math.min(100,x.k)+'%"></em></span><span class="val">'+fx(x.a)+(low?' ▼':'')+'</span></div>'}).join('');
+  return '<section class="card'+(cls?' '+cls:'')+'"><'+h+'>'+title+'</'+h+'><p class="explain">'+sub+'</p>'+(L.length?rows+'<p class="muted small" style="margin-top:10px"><span style="color:#0d9488">■</span> at or above KKM &nbsp; <span style="color:#d97706">■</span> below KKM ▼ &nbsp; <b>|</b> KKM line</p>':'<p class="muted">No scores entered yet.</p>')+'</section>';
+}
 /* Overall dashboard: in class training and on the job training together */
 NAV.splice(1,0,['dash','Overall dashboard','ph-gauge']);TITLES.dash='Overall dashboard';
 const grad=(a,b)=>'linear-gradient(135deg,'+a+','+b+')';
@@ -2692,18 +2705,23 @@ VIEWS.dash=()=>{
     return {c,n:st.length,g,r,th:mean(q.map(x=>x.t.avg)),pr:mean(q.map(x=>x.p.avg)),at:mean(q.map(x=>x.a)),cv:g.elapsed?100*g.days/g.elapsed:null,
       flag:g.gaps||g.checks?['warn','OJT issues']:r?['warn','Remedial']:ok&&q.length&&q.every(x=>x.t.done)?['good','On track']:['','In progress']}});
   const lab=cls.map(c=>c.name);
+  const mods2=ok&&ll.length?'<div class="grid2">'+modBars(has,'sc','Theory by module','Where the group is strong or weak in theory, strongest module first.','pad','h2')+modBars(has,'pr','Practical by module','Where the group is strong or weak in practical work, strongest module first.','pad','h2')+'</div>':'';
   const tiles=(h,a)=>'<h3 class="dh">'+h+'</h3><div class="dash-k">'+a.join('')+'</div>';
   const charts=ok&&ll.length?'<div class="gg">'+graph({type:'bar',title:'Theory and practical average per class',labels:lab,series:[['Theory',rows.map(r=>r.th)],['Practical',rows.map(r=>r.pr)]]})+graph({type:'bar',title:'Attendance per class (%)',labels:lab,series:[['Attendance',rows.map(r=>r.at)]]})+graph({type:'doughnut',title:'Theory result status',labels:['Passed','Remedial','Incomplete'],series:[['Participants',[okc,rem,ll.length-okc-rem]]]})+'</div>':'';
   const need=L.map(s=>{const a=an(s),l=ok&&S.ix.cl.has(s.classroomId)?line(s):null,r=l&&isRem(l);return {s,a,r,n:a.gaps.length+a.checks.size+(r?5:0)}}).filter(x=>x.n).sort((p,q)=>q.n-p.n).slice(0,8);
   return bar+'<section class="hero"><div><h2>Overall dashboard</h2><p>'+L.length+' participant'+(L.length>1?'s':'')+' in '+cls.length+' class'+(cls.length===1?'':'es')+(scoped()?' · '+esc(scopeLabel()):'')+(err?'. In class data did not load: '+esc(err):'')+'</p></div></section><div class="dsh">'+
     tiles('In class training',[dk('Theory average',ok?fx(th):na,'all participants',grad('#2563eb','#4f46e5')),dk('Practical average',ok?fx(pr):na,'all participants',grad('#7c3aed','#db2777')),dk('Attendance',ok?pc(at):na,'in class',grad('#0d9488','#0e7490')),dk('Remedial',ok?rem:na,'participants',grad('#d97706','#c2410c')),dk('Improvement',av.on&&av.rows.length?av.kpis[2][1]:'n/a','pre-test to post-test',grad('#16a34a','#047857'))])+
     tiles('On the job training',[dk('Journal days',ag.days,'of '+ag.elapsed+' expected',grad('#4338ca','#6d28d9')),dk('Hours logged',fmtH(ag.hours),t0(L)+' rows kept',grad('#2563eb','#0891b2')),dk('Journal coverage',pc(cov),'days with an entry',grad('#0d9488','#047857')),dk('Missing days',ag.gaps,ag.withGaps+' participants',grad('#d97706','#b45309')),dk('Rows to check',ag.checks,'flagged by the rules',grad('#dc2626','#9f1239'))])+
-    charts+'<section class="card pad"><div class="card-h"><h2>Every class at a glance</h2><span class="muted small">Click Open for the class dashboard</span></div><div class="tablebox"><table><thead><tr><th>Class</th><th class="num">People</th><th class="num">Theory</th><th class="num">Practical</th><th class="num">Attend.</th><th class="num">Remedial</th><th class="num">OJT days</th><th class="num">Hours</th><th class="num">Missing</th><th class="num">Check</th><th>Status</th><th></th></tr></thead><tbody>'+
+    charts+mods2+'<section class="card pad"><div class="card-h"><h2>Every class at a glance</h2><span class="muted small">Click Open for the class dashboard</span></div><div class="tablebox"><table><thead><tr><th>Class</th><th class="num">People</th><th class="num">Theory</th><th class="num">Practical</th><th class="num">Attend.</th><th class="num">Remedial</th><th class="num">OJT days</th><th class="num">Hours</th><th class="num">Missing</th><th class="num">Check</th><th>Status</th><th></th></tr></thead><tbody>'+
     rows.map(r=>'<tr><td><b>'+esc((S.ix.co.get(r.c.companyId)||{}).name||'')+'</b><br><span class="muted small">'+esc(r.c.name)+'</span></td><td class="num">'+r.n+'</td><td class="num">'+(ok?fx(r.th):'-')+'</td><td class="num">'+(ok?fx(r.pr):'-')+'</td><td class="num">'+(ok?pc(r.at):'-')+'</td><td class="num">'+(ok?r.r:'-')+'</td><td class="num">'+r.g.days+'</td><td class="num">'+fmtH(r.g.hours)+'</td><td class="num">'+r.g.gaps+'</td><td class="num">'+r.g.checks+'</td><td><span class="pill '+r.flag[0]+'">'+r.flag[1]+'</span></td><td><button type="button" class="btn soft" data-home="icdash" data-c="'+esc(r.c.id)+'">Open</button></td></tr>').join('')+'</tbody></table></div></section>'+
     '<div class="grid2"><section class="card pad"><div class="card-h"><h2>Journal coverage per class</h2></div>'+rows.map(r=>'<div class="hb"><span class="lab">'+esc(r.c.name)+'</span><span class="bar"><i style="width:'+Math.round(r.cv||0)+'%"></i></span><span class="val">'+pc(r.cv)+'</span></div>').join('')+'</section>'+
     '<section class="card pad"><div class="card-h"><h2>Needs attention</h2><span class="muted small">Missing days, rows to check, remedial</span></div>'+(need.length?'<div class="alist">'+need.map(x=>'<button type="button" class="arow" data-a="open" data-id="'+esc(x.s.id)+'">'+avatar(x.s.name)+'<span class="ainfo"><b class="truncate">'+esc(x.s.name)+'</b><span class="muted small">'+x.a.gaps.length+' missing · '+x.a.checks.size+' to check'+(x.r?' · remedial':'')+'</span></span></button>').join('')+'</div>':'<p class="muted">Nothing needs attention.</p>')+'</section></div></div>';
 };
 const t0=L=>L.reduce((n,s)=>n+an(s).kept.length,0);
+const dash5=VIEWS.icdash;
+VIEWS.icdash=()=>{const h=dash5();if(!DB||!S.ix.cl.has(cur))return h;
+  const all=studs(cur),one=all.filter(s=>s.id===who),st=one.length?one:all,who2=one.length?one[0].name:'the whole class';
+  return h.replace('<div class="gg">',()=>'<div class="grid two">'+modBars(st,'sc','Theory mastery by module','Average theory score per module for '+esc(who2)+', strongest first. Choose a participant in the chart above to see one person.','','h3')+modBars(st,'pr','Practical mastery by module','Average practical score per module for '+esc(who2)+', strongest first.','','h3')+'</div><div class="gg">')};
 S.view='home';
 render();
 })();
