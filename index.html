@@ -2142,7 +2142,7 @@ render();
 (function(){
 "use strict";
 const SUBJ=['K3LH','PK','BME','TOOLS','ENGINE','HIDROLIK','ELEKTRIK','PWT C','PWT W','STR W','BRAKE W','U/C','AWS','B/M','T/S','PART','K2TK'];
-const PH=['In class training','OJT','Final evaluation','Certification'],C1='#1e3a8a',C2='#0891b2';
+const PH=['In class training','OJT','Final evaluation','Certification'],C1='#2563eb',C2='#f59e0b';
 const css=document.createElement('style');
 css.textContent=`.ic{display:grid;gap:16px;min-width:0}.ic .card{padding:18px;min-width:0}.ic h3{margin:0 0 12px}.ic .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ic .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}.ic .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.ic .kpi b{display:block;font-size:1.9rem;font-weight:900}.ic .kpi{border-top:4px solid ${C1}}.ic .scroll{overflow:auto;max-height:65vh}.ic table{border-collapse:separate;border-spacing:0;width:100%}.ic th,.ic td{padding:7px 6px;border-bottom:1px solid var(--soft);text-align:center;white-space:nowrap}.ic th{position:sticky;top:0;background:var(--soft);font-size:.72rem}.ic .nm{position:sticky;left:0;text-align:left;background:var(--soft);font-weight:700}.ic input,.ic select{padding:8px;font:inherit;border:1px solid transparent;border-radius:8px;background:var(--soft);color:inherit}.ic input[type=number]{width:64px;text-align:center}.ic input:focus{border-color:${C1}}.ic .low{background:var(--bad-bg);color:var(--bad)}.ic .seg button{border:0;padding:9px 18px;background:var(--soft);color:inherit;font-weight:800;cursor:pointer}.ic .seg .on{background:${C1};color:#fff}.ic .day{width:30px;height:30px;border:0;border-radius:7px;font-weight:800;cursor:pointer;background:var(--soft);color:inherit}.ic .H{background:#16a34a;color:#fff}.ic .S{background:${C2};color:#fff}.ic .I{background:${C1};color:#fff}.ic .A{background:#dc2626;color:#fff}.ic .mod{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:2px solid var(--soft);border-radius:12px;font-weight:800}.ic .mod.on{border-color:${C1}}.ic svg{width:100%;height:auto;font-size:11px;fill:currentColor}.icmode .topin>label,.icmode #exportAll,.icmode #exportPdf,.icmode [data-a="tplDl"]{display:none}`;
 document.head.appendChild(css);
@@ -2186,13 +2186,13 @@ VIEWS.icdash=view((r,st)=>{
   '<div class="card"><h3>Attendance matrix</h3>'+(r.dates.length?'':'<p class="muted">Add training days under Scores &amp; attendance to fill the matrix.</p>')+'<div class="scroll"><table>'+heat+'</table></div></div>';
 });
 VIEWS.icscore=view((r,st)=>{
-  if(tab!=='pr'&&tab!=='ad')tab='sc';
-  const head='<div class="row">'+picker()+seg([['sc','Theory'],['pr','Practical'],['ad','Attendance']])+'<button class="btn primary" data-ic="save">Save</button>'+(tab==='ad'?'<input type="date" id="icDate"><button class="btn soft" data-ic="addday">Add day</button>':'<button class="btn soft" data-ic="tpl">Download template</button><label class="btn soft">Upload Excel<input type="file" accept=".xlsx,.xls" data-ic="file" hidden></label>')+'</div>';
+  if(tab!=='pr'&&tab!=='ad'&&!(tab==='pre'&&r.pp))tab='sc';r.pre=r.pre||{};
+  const head='<div class="row">'+picker()+seg(r.pp?[['pre','Pre-test'],['sc','Post-test'],['pr','Practical'],['ad','Attendance']]:[['sc','Theory'],['pr','Practical'],['ad','Attendance']])+(tab==='ad'?'':'<label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ic="pp"'+(r.pp?' checked':'')+'>Pre-test and post-test</label>')+'<button class="btn primary" data-ic="save">Save</button>'+(tab==='ad'?'<input type="date" id="icDate"><button class="btn soft" data-ic="addday">Add day</button>':'<button class="btn soft" data-ic="tpl">Download template</button><label class="btn soft">Upload Excel<input type="file" accept=".xlsx,.xls" data-ic="file" hidden></label>')+'</div>';
   if(!st.length)return head+'<div class="card">No participants in this class. Add them under Companies.</div>';
   if(tab==='ad')return head+'<div class="card"><p class="muted">Click a box to change it: H present, S sick, I permitted, A absent.</p><div class="scroll"><table><tr><th class="nm">Name</th>'+r.dates.map(d=>'<th>'+d.slice(8)+'/'+d.slice(5,7)+'</th>').join('')+'<th>Attendance</th></tr>'+st.map(s=>{const a=att(r,s.id);return '<tr><td class="nm">'+esc(s.name)+'</td>'+r.dates.map((d,i)=>{const c=(r.ad[s.id]||'')[i]||'-';return '<td><button class="day '+c+'" data-ic="day" data-s="'+esc(s.id)+'" data-i="'+i+'">'+(c==='-'?'':c)+'</button></td>'}).join('')+'<td><b>'+(a==null?'-':a.toFixed(0)+'%')+'</b></td></tr>'}).join('')+'</table></div></div>';
   if(!r.mods.length)return head+'<div class="card">Choose this class’s modules under Class setup first.</div>';
   const res=st.map(s=>result(r,tab,s.id)),av=res.filter(x=>x.done).map(x=>x.avg);
-  return head+'<div class="card scroll"><table><tr><th class="nm">Name</th>'+r.mods.map(m=>'<th>'+esc(m.n)+'<br>KKM '+m.k+'</th>').join('')+'<th>Average</th><th>Rank</th><th>Status</th></tr>'+st.map((s,i)=>{const x=res[i];return '<tr><td class="nm">'+esc(s.name)+'<br><small class="muted">'+esc(s.nis)+'</small></td>'+r.mods.map(m=>{const v=score(r,tab,s.id,m.n);return '<td><input type="number" min="0" max="100" data-ic="score" data-s="'+esc(s.id)+'" data-m="'+esc(m.n)+'" value="'+v+'"'+(v!==''&&v<m.k?' class="low"':'')+'></td>'}).join('')+'<td><b>'+fx(x.avg)+'</b></td><td>'+(x.done?1+av.filter(a=>a>x.avg).length:'-')+'</td><td>'+tag(x)+'</td></tr>'}).join('')+'</table></div>';
+  return head+'<div class="card scroll"><table><tr><th class="nm">Name</th>'+r.mods.map(m=>'<th>'+esc(m.n)+'<br>KKM '+m.k+'</th>').join('')+'<th>Average</th><th>Rank</th><th>Status</th></tr>'+st.map((s,i)=>{const x=res[i];return '<tr><td class="nm">'+esc(s.name)+'<br><small class="muted">'+esc(s.nis)+'</small></td>'+r.mods.map(m=>{const v=score(r,tab,s.id,m.n);return '<td><input type="number" min="0" max="100" data-ic="score" data-s="'+esc(s.id)+'" data-m="'+esc(m.n)+'" value="'+v+'"'+(tab!=='pre'&&v!==''&&v<m.k?' class="low"':'')+'></td>'}).join('')+'<td><b>'+fx(x.avg)+'</b></td><td>'+(x.done?1+av.filter(a=>a>x.avg).length:'-')+'</td><td>'+(tab==='pre'?'<span class="pill">'+(x.done?'Complete':'Incomplete')+'</span>':tag(x))+'</td></tr>'}).join('')+'</table></div>';
 });
 VIEWS.icsetup=view(r=>{
   const names=SUBJ.concat(r.mods.map(m=>m.n).filter(n=>!SUBJ.includes(n)));
@@ -2201,14 +2201,14 @@ VIEWS.icsetup=view(r=>{
   '<div class="card"><h3>2. Modules and KKM ('+r.mods.length+' selected)</h3><div class="row" style="margin-bottom:12px"><input type="number" min="0" max="100" id="icAll" placeholder="KKM"><button class="btn soft" data-ic="all">Apply to all selected</button><input id="icNew" placeholder="Other module name"><button class="btn soft" data-ic="add">Add module</button></div><div class="grid">'+names.map(n=>{const m=r.mods.find(x=>x.n===n);return '<div class="mod'+(m?' on':'')+'"><label><input type="checkbox" data-ic="mod" value="'+esc(n)+'"'+(m?' checked':'')+'> '+esc(n)+'</label>'+(m?'<input type="number" min="0" max="100" aria-label="KKM '+esc(n)+'" data-ic="kkm" data-m="'+esc(n)+'" value="'+m.k+'">':'')+'</div>'}).join('')+'</div></div>';
 });
 function template(){
-  const r=rec(cur),l=tab==='pr'?'Practical':'Theory';
+  const r=rec(cur),l=tab==='pr'?'Practical':tab==='pre'?'Pre-test':rec(cur).pp?'Post-test':'Theory';r.pre=r.pre||{};
   const rows=[['NIS','Name',...r.mods.map(m=>m.n)]].concat(studs(cur).map(s=>[s.nis,s.name,...r.mods.map(m=>score(r,tab,s.id,m.n))]));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),l);
   XLSX.writeFile(wb,l+' - '+S.ix.cl.get(cur).name.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');
 }
 async function upload(f){
   const wb=XLSX.read(await f.arrayBuffer()),data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
-  const r=rec(cur),st=studs(cur),up=v=>String(v).trim().toUpperCase().replace(/\s+/g,' '),col={};let start=0;
+  const r=rec(cur),st=studs(cur);r.pre=r.pre||{};const up=v=>String(v).trim().toUpperCase().replace(/\s+/g,' '),col={};let start=0;
   data.slice(0,6).forEach((row,i)=>row.forEach((c,j)=>{let h=up(c);if(h==='NRP')h='NIS';if(h==='NAMA')h='NAME';if(h==='NIS'||h==='NAME'||r.mods.some(m=>up(m.n)===h)){col[h]=j;start=i+1}}));
   if(col.NAME==null&&col.NIS==null)throw new Error('No Name or NIS column found.');
   let ok=0;const miss=[];
@@ -2228,6 +2228,7 @@ document.addEventListener('change',e=>{
   if(a==='who'){who=t.value;render();return}
   if(a==='file'){if(t.files[0])upload(t.files[0]).catch(x=>showMsg('Upload failed: '+errText(x)));return}
   const r=rec(cur);
+  if(a==='pp'){r.pp=t.checked;r.pre=r.pre||{}}
   if(a==='phase')r.phases=PH.filter(p=>p===t.value?t.checked:r.phases.includes(p));
   if(a==='mod')r.mods=t.checked?r.mods.concat({n:t.value,k:70}):r.mods.filter(m=>m.n!==t.value);
   if(a==='kkm'){const m=r.mods.find(x=>x.n===t.dataset.m),v=num(t.value);if(v!=='')m.k=v}
@@ -2274,7 +2275,7 @@ function line(s){
   const has=S.ix.cl.has(s.classroomId),r=has?rec(s.classroomId):null,a=has?att(r,s.id):null;
   return {t:has?result(r,'sc',s.id):{},p:has?result(r,'pr',s.id):{},a,days:new Set(s.rows.map(x=>x.date)).size,hours:s.rows.reduce((n,x)=>n+(x.hours||0),0)};
 }
-const COL=['#1e3a8a','#0891b2','#15803d','#b91c1c','#475569'];
+const COL=['#2563eb','#f59e0b','#16a34a','#dc2626','#7c3aed'];
 function graph(c){
   const t=(x,y,s,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'">'+esc(s)+'</text>';
   let g='';
@@ -2317,6 +2318,7 @@ function slides(){
   if(sc.t==='st'){const s=sc.st[0],r=S.ix.cl.has(s.classroomId)&&rec(s.classroomId);
     if(r)table('Module scores',['Module','KKM','Theory','Practical'],r.mods.map(m=>[m.n,m.k,score(r,'sc',s.id,m.n),score(r,'pr',s.id,m.n)]));
   }else table('Participant results',['Name','Theory','Practical','Attendance','OJT hours','Remedial'],sc.st.map((s,i)=>[s.name,f(l[i].t.avg),f(l[i].p.avg),l[i].a==null?'-':l[i].a.toFixed(0)+'%',f(l[i].hours),l[i].t.rem||l[i].p.rem?'Yes':'No']));
+  const av=adv(sc.st);if(av.rows.length){out.push({title:'Advancement of knowledge',kpis:av.kpis,charts:[av.chart]});table('Improvement per participant',av.table[0],av.table.slice(1))}
   if(photos().length)out.push({title:'Activity photos',photos:photos()});
   return out;
 }
@@ -2336,7 +2338,7 @@ function pptx(){
   const p=new PptxGenJS(),hex=c=>c.slice(1);p.layout='LAYOUT_WIDE';
   slides().forEach(s=>{const d=p.addSlide();d.background={color:s.cover?'1E1B4B':'F5F7FB'};
     if(s.cover){d.addShape('rect',{x:.8,y:4.3,w:3,h:.12,fill:{color:'F59E0B'}});d.addText(s.title,{x:.7,y:2,w:12,h:1.2,fontSize:48,bold:true,color:'FFFFFF'});d.addText(s.sub,{x:.7,y:3.2,w:12,h:.8,fontSize:22,color:'C7D2FE'});return}
-    d.addShape('rect',{x:0,y:0,w:13.33,h:.95,fill:{color:'0F1F45'}});d.addText(s.title,{x:.4,y:.1,w:12,h:.75,fontSize:26,bold:true,color:'FFFFFF'});
+    d.addShape('rect',{x:0,y:0,w:13.33,h:.95,fill:{color:'1E1B4B'}});d.addText(s.title,{x:.4,y:.1,w:12,h:.75,fontSize:26,bold:true,color:'FFFFFF'});
     if(s.kpis)s.kpis.forEach((k,i)=>d.addText([{text:k[0],options:{fontSize:14,breakLine:true}},{text:String(k[1]),options:{fontSize:28,bold:true}}],{x:.4+i*2.53,y:1.15,w:2.4,h:1.15,color:'FFFFFF',align:'center',fill:{color:hex(COL[[0,4,1,2,3][i]])}}));
     if(s.charts)s.charts.forEach((c,i)=>{const n=s.charts.length,y=s.kpis?2.5:1.2,w=n>1?6.15:12.5,x=.4+i*6.35,h=7.3-y,pie=c.type==='doughnut';
       const data=c.series.filter(q=>q[1].some(v=>v)).map(q=>({name:q[0],labels:c.labels,values:q[1]}));
@@ -2359,7 +2361,7 @@ const savePhoto=(i,p)=>guard('Saving photo',async()=>{const k='photo_'+sel+'_'+i
   const h=base();if(!DB||!S.ix.cl.has(cur))return h;
   const c=S.ix.cl.get(cur),r=rec(cur);
   const top=v!=='icdash'?[]:studs(cur).map(s=>({s,x:result(r,'sc',s.id)})).filter(a=>a.x.done).sort((a,b)=>b.x.avg-a.x.avg).slice(0,3);
-  return h.replace('<div class="ic">','<div class="ic"><div class="hero"><div><h2>'+esc(c.name)+'</h2>'+esc(coName(c))+'<div class="small">'+studs(cur).length+' participants, '+r.mods.length+' modules'+(c.period?', '+c.period.start+' to '+c.period.end:'')+'<br>Phases: '+esc(r.phases.join(', '))+'</div></div><div class="row">'+top.map((a,i)=>'<div class="pod"><i>'+['Rank 1','Rank 2','Rank 3'][i]+'</i>'+esc(a.s.name)+'<br>'+a.x.avg.toFixed(1)+'</div>').join('')+'</div></div>');
+  return h.replace('<div class="ic">','<div class="ic"><div class="hero"><div><h2>'+esc(c.name)+'</h2>'+esc(coName(c))+'</div><div class="row">'+top.map((a,i)=>'<div class="pod"><i>'+['🥇','🥈','🥉'][i]+'</i>'+esc(a.s.name)+'<br>'+a.x.avg.toFixed(1)+'</div>').join('')+'</div></div>');
 }});
 VIEWS.report=view(()=>{
   scope();
@@ -2368,8 +2370,8 @@ VIEWS.report=view(()=>{
   const shots=[0,1,2,3].map(i=>{const p=(DB['photo_'+sel+'_'+i]||{}).p;return p?'<figure><img alt="Activity photo" src="'+p+'"><button class="btn soft" data-r="del" data-i="'+i+'">Remove</button></figure>':''}).join('');
   return '<div class="hero"><div><h2>Reports</h2>'+esc(scope().name)+'</div><select data-r="sel" aria-label="Report for">'+g('Company',ids.map(i=>o('co:'+i,(S.ix.co.get(i)||{}).name||i)))+g('Classroom',S.classrooms.map(c=>o('cl:'+c.id,coName(c)+' / '+c.name)))+g('Student',S.students.map(s=>o('st:'+s.id,s.name)))+'</select></div>'+
   '<div class="row"><button class="btn primary" data-r="play">Start slideshow</button><button class="btn soft" data-r="pptx">Download PowerPoint</button><label class="btn soft">Attach photo<input type="file" accept="image/*" data-r="file" hidden></label></div>'+
-  kpis(ov.kpis)+'<div class="gg">'+charts(scope().st,scope().t==='st').map(graph).join('')+'</div>'+
-  deckNow.filter(s=>s.rows).map(s=>'<div class="card scroll"><h3>'+s.title+'</h3>'+tbl(s.rows)+'</div>').join('')+
+  kpis(ov.kpis)+advCard(scope().st)+'<div class="gg">'+charts(scope().st,scope().t==='st').map(graph).join('')+'</div>'+
+  deckNow.filter(s=>s.rows&&s.title!=='Improvement per participant').map(s=>'<div class="card scroll"><h3>'+s.title+'</h3>'+tbl(s.rows)+'</div>').join('')+
   '<div class="card"><h3>Activity photos</h3><div class="shots">'+(shots||'<p class="muted">Attach up to 4 photos. They become the last slide.</p>')+'</div></div>';
 });
 const dash=VIEWS.icdash;
@@ -2396,7 +2398,7 @@ renderSide=function(){side2();if(S.view!=='students'){const n=$('#nav .nav-sub')
   const b=$('#nav [data-v="report"]');if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">Reporting</div>')};
 /* Corporate style, scorecard drill-down and usability */
 const css3=document.createElement('style');
-css3.textContent=`.ic .hero,.stage.cover{background:#0f1f45}.ic .hero{border-radius:10px;border-left:6px solid #0891b2;padding:18px 22px}.ic .hero h2{font-size:1.35rem}.ic .card,.ic .gbox{border-radius:10px;box-shadow:none;border:1px solid rgba(100,116,139,.25)}.ic .kpi,.ic .kpi:nth-child(n){background:var(--soft);color:inherit;border:1px solid rgba(100,116,139,.25);border-top:3px solid #1e3a8a;text-align:left;font:inherit;cursor:pointer}.ic .kpi .muted{color:var(--muted)}.ic .kp>div{background:var(--soft)!important;color:inherit;border:1px solid rgba(100,116,139,.25);border-top:3px solid #1e3a8a!important;border-radius:10px;cursor:pointer}.ic .kpi small,.ic .kp small{display:block;color:var(--muted);margin-top:4px}.ic .kpi:hover,.ic .kp>div:hover{border-color:#0891b2}.ic .pod{border-radius:8px;text-align:left;font-weight:600}.ic .tb th,.stage .tb th{background:#1e3a8a}.stage .kp>div{border-radius:8px}.modal{position:fixed;inset:0;z-index:900;background:rgba(2,6,23,.6);display:grid;place-items:center;padding:16px}.modal .ic{width:min(1100px,100%);max-height:90vh;overflow:auto;background:var(--soft);border-radius:12px;padding:18px;display:block}.modal .card{margin-top:12px;overflow:auto}`;
+css3.textContent=`.ic button.kpi{border:0;text-align:left;font:inherit;color:#fff;cursor:pointer}.ic .kp>div{cursor:pointer}.ic .kpi small{display:block;opacity:.85;margin-top:4px}.modal{position:fixed;inset:0;z-index:900;background:rgba(2,6,23,.6);display:grid;place-items:center;padding:16px}.modal .ic{width:min(1100px,100%);max-height:90vh;overflow:auto;background:var(--soft);border-radius:18px;padding:18px;display:block}.modal .card{margin-top:12px;overflow:auto}`;
 document.head.appendChild(css3);
 const snap={};
 const find='<input type="search" data-find placeholder="Search participant" aria-label="Search participant">';
@@ -2404,7 +2406,8 @@ function detail(label){
   const rep=S.view==='report',st=rep?scope().st:studs(cur),has=st.filter(s=>S.ix.cl.has(s.classroomId)),l=has.map(line);
   const k=/Theory/.test(label)?'sc':/Practical/.test(label)?'pr':'';
   let head,rows,extra='';
-  if(k){
+  if(/test|mprov/.test(label)){const a=adv(st);head=a.table[0];rows=a.table.slice(1)}
+  else if(k){
     const mods=[...new Set(has.flatMap(s=>rec(s.classroomId).mods.map(m=>m.n)))];
     const sum=mods.map(m=>{let v=[],low=0;has.forEach(s=>{const r=rec(s.classroomId),x=score(r,k,s.id,m),mo=r.mods.find(q=>q.n===m);if(x!==''){v.push(x);if(mo&&x<mo.k)low++}});return [m,v.length,fx(mean(v)),v.length?Math.max(...v):'-',v.length?Math.min(...v):'-',low]});
     extra='<div class="card"><h3>By module</h3>'+tbl([['Module','Scored','Average','Highest','Lowest','Below KKM'],...sum])+'</div>';
@@ -2446,6 +2449,36 @@ addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue
   if(snap[cur]!==now)h=h.replace(/data-ic="save">/,'data-ic="save">● ').replace('<div class="card','<p class="pill warn">Unsaved changes. Click Save to keep them.</p><div class="card');
   if(v==='icscore'){h=h.replace('<div class="card',()=>find+'<div class="card');let i=0;h=h.replace(/<th>(\d\d\/\d\d)<\/th>/g,(m,d)=>'<th>'+d+'<br><button class="btn soft" data-all="'+(i++)+'" title="Mark everyone present">All P</button></th>')}
   return h}});
+/* Pre-test, post-test and advancement of knowledge */
+const pct=v=>v==null?'-':(v>0?'+':'')+v.toFixed(1)+'%';
+const gain=(a,b)=>a?100*(b-a)/a:null;
+function adv(st){
+  const has=st.filter(s=>S.ix.cl.has(s.classroomId)&&rec(s.classroomId).pp),mods={},all=[[],[]];
+  const rows=has.map(s=>{const r=rec(s.classroomId),a=[],b=[];
+    r.mods.forEach(m=>{const x=score(r,'pre',s.id,m.n),y=score(r,'sc',s.id,m.n);if(x===''||y==='')return;
+      a.push(x);b.push(y);const o=mods[m.n]||(mods[m.n]=[[],[]]);o[0].push(x);o[1].push(y)});
+    all[0].push(...a);all[1].push(...b);
+    return {name:s.name,pre:mean(a),post:mean(b),g:gain(mean(a),mean(b))}}).filter(x=>x.pre!=null).sort((p,q)=>q.g-p.g);
+  const pre=mean(all[0]),post=mean(all[1]),names=Object.keys(mods);
+  return {on:has.length>0,rows,
+    kpis:[['Pre-test average',fx(pre)],['Post-test average',fx(post)],['Improvement',pct(gain(pre,post))],['Participants improved',rows.filter(x=>x.post>x.pre).length+' of '+rows.length]],
+    chart:{type:'bar',title:'Pre-test vs post-test per module',labels:names,series:[['Pre-test',names.map(n=>mean(mods[n][0]))],['Post-test',names.map(n=>mean(mods[n][1]))]]},
+    table:[['Participant','Pre-test','Post-test','Points','Improvement'],...rows.map(x=>[x.name,fx(x.pre),fx(x.post),(x.post>x.pre?'+':'')+(x.post-x.pre).toFixed(1),pct(x.g)])]};
+}
+function advCard(st){
+  const a=adv(st);if(!a.on)return '';
+  const head='<div class="card"><h3>Advancement of knowledge</h3>';
+  if(!a.rows.length)return head+'<p class="muted">Enter both pre-test and post-test scores to see the improvement.</p></div>';
+  return head+kpis(a.kpis)+'<div class="gg" style="margin-top:14px">'+graph(a.chart)+'<div class="gbox"><div class="gt">Improvement per participant</div><div style="max-height:300px;overflow:auto;margin-top:8px">'+a.rows.map(x=>'<div class="adv"><span>'+esc(x.name)+'<small>'+fx(x.pre)+' to '+fx(x.post)+'</small></span><div class="bar"><i style="width:'+x.post+'%"></i><em style="left:'+x.pre+'%" title="Pre-test"></em></div><b class="'+(x.g<0?'down':'up')+'">'+pct(x.g)+'</b></div>').join('')+'</div></div></div></div>';
+}
+const css4=document.createElement('style');
+css4.textContent='.adv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px;gap:10px;align-items:center;padding:6px 0}.adv small{display:block;opacity:.7}.adv .bar{position:relative;height:12px;border-radius:8px;background:rgba(128,128,128,.2)}.adv .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#7c3aed,#db2777)}.adv .bar em{position:absolute;top:-3px;width:3px;height:18px;background:currentColor}.adv b{text-align:right}.adv .up{color:#16a34a}.adv .down{color:#dc2626}';
+document.head.appendChild(css4);
+const dash4=VIEWS.icdash;
+VIEWS.icdash=()=>{const h=dash4();if(!DB||!S.ix.cl.has(cur))return h;return h.replace('<div class="grid two">',()=>advCard(studs(cur))+'<div class="grid two">')};
+const setup4=VIEWS.icsetup;
+VIEWS.icsetup=()=>{const h=setup4();if(!DB||!S.ix.cl.has(cur))return h;const on=rec(cur).pp;
+  return h.replace('<div class="card"><h3>2.',()=>'<div class="card"><h3>Theory tests</h3><label class="mod'+(on?' on':'')+'">This class has a pre-test and post-test<input type="checkbox" data-ic="pp"'+(on?' checked':'')+'></label></div><div class="card"><h3>2.')};
 render();
 })();
 </script>
