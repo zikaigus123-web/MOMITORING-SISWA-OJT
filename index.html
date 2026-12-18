@@ -2892,7 +2892,7 @@ if(!IC){console.error('Final evaluation: the In class training script did not lo
 const PHASE={ic:'In class training',ojt:'OJT',fe:'Final evaluation'};
 const css=document.createElement('style');
 css.textContent=`.fe [hidden]{display:none!important}
-.fe .ph{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.fe .phgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .fe .phc{background:var(--soft);border-radius:18px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:4px}
 .fe .phc h3{margin:0}
 .fe .ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2)}
@@ -3117,7 +3117,7 @@ function studentRecap(id){
     r.mods.map(m=>{const a=IC.score(r,'sc',s.id,m.n),b=IC.score(r,'pr',s.id,m.n);return '<tr><td class="nm">'+esc(m.n)+'</td><td>'+m.k+'</td><td'+(a!==''&&a<m.k?' class="low"':'')+'>'+a+'</td><td'+(b!==''&&b<m.k?' class="low"':'')+'>'+b+'</td></tr>'}).join('')+'</tbody></table></div></div>':'';
   const kept=R.a.kept;
   const ojtBars=o.on&&o.hours?'<div class="grid two"><div class="card"><h3>OJT hours by activity</h3>'+hbars(group(kept,'act','No activity label'),'h')+'</div><div class="card"><h3>OJT hours by unit</h3>'+hbars(group(kept,'unit','No unit'),'h')+'</div></div>':'';
-  return hero+'<div class="ph">'+icCard+ojtCard+feCard+'</div>'+mods+ojtBars;
+  return hero+'<div class="phgrid">'+icCard+ojtCard+feCard+'</div>'+mods+ojtBars;
 }
 VIEWS.recap=()=>{
   const g=gate();if(g)return g;
@@ -3209,6 +3209,261 @@ Object.assign(TITLES,{feeval:'Final evaluation',recap:'Overall recap'});
 const sideFe=renderSide;
 renderSide=function(){sideFe();const b=$('#nav [data-v="feeval"]');if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">Final evaluation</div>')};
 render();
+})();
+</script>
+<script>
+/* Language switch: English (default) and Indonesian. Load LAST.
+   The app is written in English. This script swaps the visible text for Indonesian and back, without touching your data
+   (names, companies, journal descriptions are never translated unless they equal a menu word exactly).
+   To fix or add a word: add a line to ID_DICT below, in the form 'English text': 'Teks Indonesia'. */
+(function(){
+"use strict";
+const ID_DICT={
+/* menu and pages */
+'To do':'Tugas','Overall dashboard':'Dasbor keseluruhan','In class training':'Pelatihan di kelas','On the job training':'Pelatihan di lapangan (OJT)',
+'Final evaluation':'Evaluasi akhir','Data checking':'Pemeriksaan data','Reporting':'Pelaporan','Class dashboard':'Dasbor kelas','Scores & attendance':'Nilai & kehadiran',
+'Class setup':'Pengaturan kelas','Student dashboard':'Dasbor siswa','Students':'Siswa','Student':'Siswa','Companies':'Perusahaan','Company':'Perusahaan','Add journals':'Tambah jurnal',
+'Screening data':'Data screening','Rules & settings':'Aturan & pengaturan','User management':'Manajemen pengguna','Reports':'Laporan','Change history':'Riwayat perubahan',
+'Overall recap':'Rekap menyeluruh','Overview':'Ringkasan','Sign out':'Keluar','Sign in':'Masuk','Open spreadsheet':'Buka spreadsheet','Open the spreadsheet':'Buka spreadsheet',
+'JURNAL OJT':'JURNAL OJT','SCREENING SYSTEM':'SISTEM SCREENING','JURNAL OJT / SCREENING':'JURNAL OJT / SCREENING','Main menu':'Menu utama','Quick menu':'Menu cepat','More':'Lainnya',
+'Collapse or expand the menu':'Ciutkan atau buka menu','Database connection':'Koneksi database','Switch light or dark theme':'Ganti tema terang atau gelap','Switch theme':'Ganti tema',
+'Reload data':'Muat ulang data','Export all (.xlsx)':'Ekspor semua (.xlsx)','PDF report':'Laporan PDF','Template':'Template','Download template':'Unduh template',
+'Template: for companies that are not in Vocatic':'Template: untuk perusahaan yang tidak memakai Vocatic','Template pre-filled with this classroom and its participants':'Template yang sudah terisi kelas ini dan pesertanya',
+'Connected · Admin':'Terhubung · Admin','Connecting…':'Menghubungkan…','Loading…':'Memuat…','Close':'Tutup','Cancel':'Batal','Save':'Simpan','Edit':'Ubah','Open':'Buka','Add':'Tambah','Remove':'Hapus',
+'Yes':'Ya','No':'Tidak','All':'Semua','Done':'Selesai','Details':'Rincian','Refresh':'Muat ulang','Options':'Opsi','Status':'Status','Name':'Nama','Name *':'Nama *','Role':'Peran','When':'Kapan','Who':'Siapa','What':'Apa',
+'Try again':'Coba lagi','Choose…':'Pilih…','Active':'Aktif','Admin':'Admin','Accounts':'Akun','Add user':'Tambah pengguna','Username':'Nama pengguna','Area PIC':'PIC Area','PIC':'PIC','Passcode':'Kode akses',
+/* dashboard and tiles */
+'Student attendance overview':'Ringkasan kehadiran siswa','Needs attention':'Perlu perhatian','Most alpha first':'Alpha terbanyak lebih dulu','Hours by student':'Jam per siswa','Attendance':'Kehadiran',
+'All students':'Semua siswa','Attendance calendar':'Kalender kehadiran','Click a name to show the dates':'Klik nama untuk menampilkan tanggal','Hours by activity':'Jam menurut kegiatan','Hours by unit':'Jam menurut unit',
+'Hours per day':'Jam per hari','Hours and percentage':'Jam dan persentase','View students':'Lihat siswa','Total hours':'Total jam','Alpha':'Alpha','Alpha (no journal)':'Alpha (tidak ada jurnal)','Alpha days':'Hari alpha',
+'Day off':'Hari libur','Days off':'Hari libur','Present':'Hadir','Not counted':'Tidak dihitung','Days filled in':'Hari terisi','Days with an entry':'Hari dengan catatan','days with an entry':'hari dengan catatan',
+'days with no journal':'hari tanpa jurnal','days without an entry':'hari tanpa catatan','hours of practice':'jam praktik','Missing':'Kosong','Missing days':'Hari kosong','Missing days, rows to check, remedial':'Hari kosong, baris perlu dicek, remedial',
+'With alpha':'Dengan alpha','No alpha':'Tanpa alpha','✓ No alpha':'✓ Tanpa alpha','Journal coverage':'Cakupan jurnal','Journal coverage per class':'Cakupan jurnal per kelas','Journal days':'Hari jurnal','Journals':'Jurnal',
+'Hours logged':'Jam tercatat','Total hours that day':'Total jam hari itu','Rows to check':'Baris perlu dicek','OJT issues':'Masalah OJT','On track':'Sesuai jalur','In class':'di kelas','in class':'di kelas',
+'Theory average':'Rata-rata teori','Practical average':'Rata-rata praktik','Theory':'Teori','Practical':'Praktik','Remedial':'Remedial','Need remedial':'Perlu remedial','Remedial list':'Daftar remedial',
+'Participants':'Peserta','Participant':'Peserta','participants':'peserta','all participants':'semua peserta','People':'Orang','Improvement':'Peningkatan','Participants improved':'Peserta yang meningkat',
+'Improvement per participant':'Peningkatan per peserta','Advancement of knowledge':'Peningkatan pengetahuan','Pre-test':'Pre-test','Post-test':'Post-test','Pre-test average':'Rata-rata pre-test','Post-test average':'Rata-rata post-test',
+'Pre-test to post-test':'Pre-test ke post-test','pre-test to post-test':'pre-test ke post-test','Pre-test vs post-test per module':'Pre-test vs post-test per modul','Theory tests':'Tes teori',
+'This class has a pre-test and post-test':'Kelas ini memiliki pre-test dan post-test','Theory vs practical':'Teori vs praktik','Theory result status':'Status hasil teori','Theory by module':'Teori per modul',
+'Practical by module':'Praktik per modul','Theory mastery by module':'Penguasaan teori per modul','Practical mastery by module':'Penguasaan praktik per modul','Score per module':'Nilai per modul','Module scores':'Nilai modul',
+'Module':'Modul','Rank':'Peringkat','Average':'Rata-rata','Hrs':'Jam','Hours':'Jam','Unit':'Unit','Unit A':'Unit A','Score':'Nilai','Passed':'Lulus','Complete':'Selesai','Incomplete':'Belum lengkap','In progress':'Sedang berjalan','Not started':'Belum dimulai',
+'Not part of this class':'Tidak termasuk dalam kelas ini','Not part of this class.':'Tidak termasuk dalam kelas ini.','This phase is not part of this class.':'Fase ini tidak termasuk dalam kelas ini.',
+'Class average':'Rata-rata kelas','Class':'Kelas','Classroom':'Kelas','Classrooms':'Kelas','All classrooms':'Semua kelas','Every class at a glance':'Semua kelas sekilas','Click Open for the class dashboard':'Klik Buka untuk dasbor kelas',
+'Theory and practical average per class':'Rata-rata teori dan praktik per kelas','Attendance per class (%)':'Kehadiran per kelas (%)','Attendance per participant (%)':'Kehadiran per peserta (%)','Average per participant':'Rata-rata per peserta',
+'Attendance matrix':'Matriks kehadiran','Remedial in class training':'Remedial di pelatihan kelas','Nothing needs attention.':'Tidak ada yang perlu perhatian.','Nothing is waiting':'Tidak ada yang menunggu','Do next':'Kerjakan berikutnya',
+'Start by adding a company and classroom':'Mulai dengan menambah perusahaan dan kelas','Setup':'Pengaturan','Data check':'Cek data','Scores':'Nilai','Report':'Laporan','Journals':'Jurnal','upload':'unggah',
+'choose modules':'pilih modul','add students':'tambah siswa','loading':'memuat','could not load':'gagal memuat','Assign classroom':'Tentukan kelas',
+/* final evaluation and recap */
+'Final project':'Proyek akhir','Final project name *':'Nama proyek akhir *','Final project name':'Nama proyek akhir','Final project average':'Rata-rata proyek akhir','final project':'proyek akhir','Final score':'Nilai akhir','Presentation date':'Tanggal presentasi',
+'Presentation score':'Nilai presentasi','Score (0-100)':'Nilai (0-100)','Examiner':'Penguji','Feedback':'Umpan balik','Pass mark':'Nilai lulus','Not yet scored':'Belum dinilai','Scored':'Sudah dinilai','Presented':'Sudah presentasi','Average score':'Nilai rata-rata',
+'Download Excel':'Unduh Excel','Open overall recap':'Buka rekap menyeluruh','Enter final evaluation':'Isi evaluasi akhir','Turn it on':'Aktifkan','Final evaluation is not turned on for this class.':'Evaluasi akhir belum diaktifkan untuk kelas ini.',
+'Unsaved changes. Click Save to keep them.':'Perubahan belum disimpan. Klik Simpan.','Search participant':'Cari peserta','Final project score per participant':'Nilai proyek akhir per peserta','Final evaluation saved':'Evaluasi akhir tersimpan',
+'No participants in this class. Add them under Companies.':'Belum ada peserta di kelas ini. Tambahkan di menu Perusahaan.','No classes yet. Add a company and a classroom under Companies.':'Belum ada kelas. Tambahkan perusahaan dan kelas di menu Perusahaan.',
+'Final evaluation data did not load:':'Data evaluasi akhir gagal dimuat:','In class data did not load:':'Data pelatihan kelas gagal dimuat:','All participants':'Semua peserta','PDF recap':'Rekap PDF','PDF: one page per participant':'PDF: satu halaman per peserta',
+'Phase progress':'Progres fase','Not started':'Belum dimulai','Needs attention':'Perlu perhatian','To follow up':'Perlu ditindaklanjuti','Every participant at a glance':'Semua peserta sekilas','Click a row to open one participant.':'Klik baris untuk membuka satu peserta.',
+'Click a row to open':'Klik baris untuk membuka','Click a row to filter the dashboard':'Klik baris untuk memfilter dasbor','Overall':'Keseluruhan','OJT days':'Hari OJT','OJT hours':'Jam OJT','Not used by this class':'Tidak dipakai kelas ini',
+'No final project entered yet.':'Proyek akhir belum diisi.','Result (pass mark 70)':'Hasil (nilai lulus 70)','Points to follow up':'Poin tindak lanjut','PARTICIPANT RECAP':'REKAP PESERTA','Trainer':'Pelatih','Date':'Tanggal','Result':'Hasil','Final project result':'Hasil proyek akhir',
+'Participant results':'Hasil peserta','Final report (.xlsx)':'Laporan akhir (.xlsx)','OJT':'OJT','Certification':'Sertifikasi','Overall recap':'Rekap menyeluruh','all phases done':'semua fase selesai','see the list below':'lihat daftar di bawah',
+'in this class':'di kelas ini','still to present':'belum presentasi','participants scored':'peserta sudah dinilai','at or above the pass mark':'di atas atau sama dengan nilai lulus','below the pass mark':'di bawah nilai lulus','Not yet scored':'Belum dinilai',
+'in class training':'pelatihan di kelas','all participants':'semua peserta','Edit classroom':'Ubah kelas',
+/* students, companies, upload */
+'1. In class training':'1. Pelatihan di kelas','2. On the job training':'2. Pelatihan di lapangan (OJT)','3. Final evaluation':'3. Evaluasi akhir','All companies':'Semua perusahaan','To check':'Perlu dicek','View details':'Lihat rincian','Review':'Tinjau',
+'Att.':'Hadir','Attend.':'Hadir','across all students':'di semua siswa','flagged by the rules':'ditandai oleh aturan','▲ No rows kept':'▲ Tidak ada baris dipakai','Remedial in class training':'Remedial di pelatihan kelas',
+'OJT hours by activity':'Jam OJT menurut kegiatan','OJT hours by unit':'Jam OJT menurut unit','Kept rows':'Baris dipakai','Dropped rows':'Baris dibuang','Rows kept, of':'Baris dipakai, dari','Check':'Cek','Hours by weekday':'Jam menurut hari','Hours per month':'Jam per bulan',
+'Add participants':'Tambah peserta','Add one participant at a time, or paste a list. NIS is used to match the participant when you upload the company template.':'Tambahkan satu peserta, atau tempel daftar. NIS dipakai untuk mencocokkan peserta saat mengunggah template perusahaan.',
+'Add pasted list':'Tambah daftar tempelan','Or paste many':'Atau tempel banyak','Added so far':'Sudah ditambahkan','Paste at least one line.':'Tempel minimal satu baris.','In this classroom':'Di kelas ini','Not assigned':'Belum ditentukan','Not assigned to a classroom':'Belum masuk kelas',
+'New company':'Perusahaan baru','NEW COMPANY':'PERUSAHAAN BARU','Company name *':'Nama perusahaan *','Company ID':'ID perusahaan','ID is automatic':'ID otomatis','Area':'Area','Area *':'Area *','Areas':'Area','All areas':'Semua area','Choose an area':'Pilih area',
+'Choose an area.':'Pilih area.','+ New area...':'+ Area baru...','New area name *':'Nama area baru *','Area name':'Nama area','PIC of the area':'PIC area','Person in charge':'Penanggung jawab','PIC (person in charge)':'PIC (penanggung jawab)','Contact person':'Narahubung',
+'Phone / WA':'Telepon / WA','Email':'Email','Address':'Alamat','Save company':'Simpan perusahaan','Save classroom':'Simpan kelas','Save student':'Simpan siswa','Save changes':'Simpan perubahan','Save entry':'Simpan catatan','Save setup':'Simpan pengaturan',
+'Add classroom':'Tambah kelas','Classroom name *':'Nama kelas *','Period start':'Awal periode','Period end':'Akhir periode','Learning hours per day':'Jam belajar per hari','Modules (one per line)':'Modul (satu per baris)','Apply to all selected':'Terapkan ke semua yang dipilih',
+'Add module':'Tambah modul','Other module name':'Nama modul lain','Company details (edit or delete)':'Rincian perusahaan (ubah atau hapus)','Delete company':'Hapus perusahaan','Delete area':'Hapus area','Delete this row':'Hapus baris ini','Remove participant':'Hapus peserta',
+'Remove this participant':'Hapus peserta ini','Search companies':'Cari perusahaan','Search name, area, phone...':'Cari nama, area, telepon...','Search name, NIS, company':'Cari nama, NIS, perusahaan','Search students':'Cari siswa','Search name, action, role…':'Cari nama, aksi, peran…',
+'One per line: Name, NIS, Unit\n(copying the NAMA / NIS / UNIT columns from Excel works too)':'Satu per baris: Nama, NIS, Unit\n(menyalin kolom NAMA / NIS / UNIT dari Excel juga bisa)','e.g. Area 1':'mis. Area 1','e.g. Excavator':'mis. Excavator','e.g. Kelas 1':'mis. Kelas 1',
+'An area groups companies under one PIC. Each company belongs to one area.':'Satu area mengelompokkan perusahaan di bawah satu PIC. Setiap perusahaan masuk ke satu area.',
+'After saving you can add its classrooms and participants.':'Setelah disimpan, Anda bisa menambahkan kelas dan pesertanya.','Add a company':'Tambah perusahaan','Add the company, its classrooms and participants under Companies, then add daily entries from a student page.':'Tambahkan perusahaan, kelas dan pesertanya di menu Perusahaan, lalu tambahkan catatan harian dari halaman siswa.',
+'Upload journals':'Unggah jurnal','Upload Excel':'Unggah Excel','Choose files':'Pilih file','Drop files here, or choose them. Vocatic journals (.xls), the company template (.xlsx) and the combined master workbook (.xlsx) all work. A student with the same name is replaced.':'Seret file ke sini, atau pilih file. Jurnal Vocatic (.xls), template perusahaan (.xlsx) dan workbook induk gabungan (.xlsx) semuanya bisa. Siswa dengan nama yang sama akan ditimpa.',
+'Which file do I use?':'File mana yang dipakai?','The company uses Vocatic':'Perusahaan memakai Vocatic','The company is not in Vocatic':'Perusahaan tidak memakai Vocatic','Master workbook or CSV':'Workbook induk atau CSV','Enter it by hand':'Isi manual',
+'Upload the journal exported from Vocatic (.xls), as before. Name, site and period are read from the file, and you choose the classroom of each student while uploading.':'Unggah jurnal hasil ekspor Vocatic (.xls) seperti biasa. Nama, lokasi dan periode dibaca dari file, dan Anda memilih kelas tiap siswa saat mengunggah.',
+'Download the template, fill in the company, classroom, participants and daily entries, then upload it here. The company, classroom and participants are created for you, and the days go through the same screening.':'Unduh template, isi perusahaan, kelas, peserta dan catatan harian, lalu unggah di sini. Perusahaan, kelas dan peserta dibuat otomatis, dan hari-harinya melewati screening yang sama.',
+'Download blank template':'Unduh template kosong','Vocatic students are assigned to a classroom. A template shows a preview of the company, classroom and participants first.':'Siswa Vocatic dimasukkan ke kelas. Template menampilkan pratinjau perusahaan, kelas dan peserta terlebih dahulu.',
+'Vocatic (.xls) or company template (.xlsx). Students go into this classroom.':'Vocatic (.xls) atau template perusahaan (.xlsx). Siswa masuk ke kelas ini.','What happens next':'Apa yang terjadi selanjutnya','You confirm where it goes':'Anda mengonfirmasi tujuannya','Ready to export':'Siap diekspor',
+'One sheet with the columns Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi and Deskripsi. Several students can share one file.':'Satu sheet dengan kolom Tanggal, Kehadiran, Kegiatan, Unit / Alat Berat, Durasi dan Deskripsi. Beberapa siswa boleh dalam satu file.',
+'Screened in the page':'Disaring di halaman','The raw rows are stored, so nothing is lost.':'Baris mentah tetap disimpan, jadi tidak ada yang hilang.','Write to spreadsheet':'Tulis ke spreadsheet','Saved to your spreadsheet':'Tersimpan di spreadsheet Anda','Saved to the spreadsheet':'Tersimpan di spreadsheet',
+'Add entry':'Tambah catatan','Add a daily entry':'Tambah catatan harian','Add day':'Tambah hari','Save and add the next day':'Simpan dan tambah hari berikutnya','Date *':'Tanggal *','Description (Deskripsi) *':'Deskripsi *','Activity (Kegiatan)':'Kegiatan','Hours (Durasi)':'Jam (Durasi)',
+'Unit / equipment':'Unit / peralatan','Unit / Alat Berat':'Unit / Alat Berat','Lokasi (goes into the report)':'Lokasi (masuk ke laporan)','Source file':'File sumber','Kegiatan':'Kegiatan','Deskripsi':'Deskripsi','Tanggal':'Tanggal',
+'No journal yet':'Belum ada jurnal','No journal yet.':'Belum ada jurnal.','Journal screening overview':'Ringkasan screening jurnal','Open the student, classroom or company for the final report, alpha and charts.':'Buka siswa, kelas atau perusahaan untuk laporan akhir, alpha dan grafik.',
+/* rules, reports, charts */
+'Screening rules':'Aturan screening','Keep days off':'Pertahankan hari libur','Keep OFF days that have no description and 0 hours as a day off. Turn this off to match the earlier Excel workbook, which counted those days as missing.':'Anggap hari OFF tanpa deskripsi dan 0 jam sebagai hari libur. Matikan agar sesuai dengan workbook Excel sebelumnya, yang menghitung hari tersebut sebagai kosong.',
+'The period is used when a journal file has no period of its own. The hours are the default for entries and template rows without a duration.':'Periode dipakai saat file jurnal tidak memiliki periode sendiri. Jam adalah bawaan untuk catatan dan baris template tanpa durasi.',
+'Delete all data':'Hapus semua data','Removes every student and journal row from the spreadsheet. Areas, companies and classrooms are kept.':'Menghapus semua siswa dan baris jurnal dari spreadsheet. Area, perusahaan dan kelas tetap ada.',
+'A blank description that is the only row on its date is kept only if it has hours above 0.':'Deskripsi kosong yang menjadi satu-satunya baris pada tanggalnya hanya dipakai jika jamnya lebih dari 0.','A blank, "None" or 0 description is dropped when the same date has a row with a real description.':'Deskripsi kosong, "None" atau 0 dibuang jika tanggal yang sama punya baris dengan deskripsi nyata.',
+'An OFF row is dropped when the same date has an ON row with a real description.':'Baris OFF dibuang jika tanggal yang sama punya baris ON dengan deskripsi nyata.','An exact duplicate row (same date, attendance, activity, unit, hours and description) is dropped. The first copy stays.':'Baris duplikat persis (tanggal, kehadiran, kegiatan, unit, jam dan deskripsi sama) dibuang. Salinan pertama tetap.',
+'Different descriptions on the same date are all kept. They count as separate shifts.':'Deskripsi berbeda pada tanggal yang sama semuanya dipakai. Dihitung sebagai shift terpisah.','Duplicates and blank rows are flagged with a reason.':'Duplikat dan baris kosong ditandai beserta alasannya.',
+'Blank descriptions':'Deskripsi kosong','Exact duplicates':'Duplikat persis','Lone blank row':'Satu baris kosong','Separate shifts':'Shift terpisah','OFF versus ON':'OFF vs ON','OFF':'OFF','ON':'ON','Kept':'Dipakai','Dropped':'Dibuang','Rows in':'Baris masuk','Rows kept':'Baris dipakai','Screening result':'Hasil screening',
+'How many journal rows passed screening and how many were removed.':'Berapa baris jurnal yang lolos screening dan berapa yang dibuang.','Kept versus dropped rows':'Baris dipakai vs dibuang','Activity and unit breakdown':'Rincian kegiatan dan unit','By area, company and classroom':'Menurut area, perusahaan dan kelas',
+'Start slideshow':'Mulai tayangan','Download PowerPoint':'Unduh PowerPoint','Attach photo':'Lampirkan foto','Attach up to 4 photos. They become the last slide.':'Lampirkan hingga 4 foto. Foto menjadi slide terakhir.','Activity photos':'Foto kegiatan','Report for':'Laporan untuk',
+'Choose what to export':'Pilih yang akan diekspor','All students combined':'Semua siswa digabung','All students in the current filter, one combined PDF':'Semua siswa pada filter saat ini, satu PDF gabungan','One student, with signature section':'Satu siswa, dengan kolom tanda tangan','Create PDF':'Buat PDF','PDF':'PDF','CSV':'CSV',
+'The report opens your browser\'s print dialog. Choose "Save as PDF" as the destination.':'Laporan membuka dialog cetak browser. Pilih "Save as PDF" sebagai tujuan.','Saved filters':'Filter tersimpan','Save filter':'Simpan filter','Save the current area, company, classroom, status and search':'Simpan area, perusahaan, kelas, status dan pencarian saat ini',
+'Filter by area, company and classroom':'Filter menurut area, perusahaan dan kelas','Saved or edited':'Disimpan atau diubah','Deleted':'Dihapus','All changes':'Semua perubahan','The latest 300 changes. Who is the passcode role used (admin, editor or viewer).':'300 perubahan terakhir. Kolom Siapa menunjukkan peran kode akses yang dipakai (admin, editor atau viewer).',
+'Admin accounts see and change everything. A PIC account sees and changes only its own area. The master passcode in Script properties always works as admin.':'Akun admin melihat dan mengubah semuanya. Akun PIC hanya melihat dan mengubah areanya sendiri. Kode akses utama di Script properties selalu berfungsi sebagai admin.',
+'Mark everyone present':'Tandai semua hadir','All P':'Semua H','Click a box to change it: H present, S sick, I permitted, A absent.':'Klik kotak untuk mengubah: H hadir, S sakit, I izin, A alfa.','Phone':'Telepon','Download the template':'Unduh template',
+'Students with the most missing days come first. The bar shows days logged so far.':'Siswa dengan hari kosong terbanyak berada di atas. Bar menunjukkan hari yang sudah tercatat.','Each bar is the total training hours logged on that date.':'Setiap bar adalah total jam pelatihan yang tercatat pada tanggal itu.',
+'Each student’s attendance, day by day.':'Kehadiran tiap siswa, hari demi hari.','Classroom theory results compared with field practice.':'Hasil teori di kelas dibandingkan dengan praktik lapangan.','Who has logged the most training hours.':'Siapa yang paling banyak mencatat jam pelatihan.',
+'Where the training time went, by type of activity.':'Ke mana waktu pelatihan digunakan, menurut jenis kegiatan.','Time spent on each unit or heavy equipment.':'Waktu yang dihabiskan pada tiap unit atau alat berat.','Time spent on each unit or heavy equipment for the whole class.':'Waktu pada tiap unit atau alat berat untuk seluruh kelas.',
+'Where the on-the-job training time went, by type of activity.':'Ke mana waktu OJT digunakan, menurut jenis kegiatan.','Where the on-the-job training time went, by type of activity for the whole class.':'Ke mana waktu OJT digunakan, menurut jenis kegiatan untuk seluruh kelas.',
+'Where the group is strong or weak in theory, strongest module first.':'Di mana kelompok kuat atau lemah pada teori, modul terkuat lebih dulu.','Where the group is strong or weak in practical work, strongest module first.':'Di mana kelompok kuat atau lemah pada praktik, modul terkuat lebih dulu.',
+'Average theory score per module for the whole class, strongest first. Choose a participant in the chart above to see one person.':'Rata-rata nilai teori per modul untuk seluruh kelas, terkuat lebih dulu. Pilih peserta di grafik di atas untuk melihat satu orang.','Average practical score per module for the whole class, strongest first.':'Rata-rata nilai praktik per modul untuk seluruh kelas, terkuat lebih dulu.',
+'at or above KKM':'di atas atau sama dengan KKM','below KKM ▼':'di bawah KKM ▼','KKM line':'garis KKM','KKM':'KKM','Bar chart':'Diagram batang','Hours logged per day':'Jam tercatat per hari','Hours on a work day':'Jam pada hari kerja','Percentage':'Persentase','Days':'Hari',
+'Theory and practical scores per module':'Nilai teori dan praktik per modul','Theory, practical and final project per participant':'Teori, praktik dan proyek akhir per peserta','Hydraulic system analysis':'Hydraulic system analysis',
+'1. Phases this class takes':'1. Fase yang diikuti kelas ini','Phases this class takes':'Fase yang diikuti kelas ini','Choose this class’s modules under Class setup first.':'Pilih modul kelas ini di Pengaturan kelas terlebih dahulu.','Remedial: 1':'Remedial: 1',
+'Add training days under Scores & attendance to fill the matrix.':'Tambahkan hari pelatihan di Nilai & kehadiran untuk mengisi matriks.','No score is below its KKM.':'Tidak ada nilai di bawah KKM.','Class setup':'Pengaturan kelas','Save setup':'Simpan pengaturan','Participants in this class':'Peserta di kelas ini',
+'This area still has companies. Move or delete them first.':'Area ini masih memiliki perusahaan. Pindahkan atau hapus dulu.','Delete its classrooms first.':'Hapus kelasnya terlebih dahulu.','That area already exists.':'Area itu sudah ada.','Enter the area name.':'Isi nama area.','Enter the classroom name.':'Isi nama kelas.',
+'Enter the company name.':'Isi nama perusahaan.','Enter the name.':'Isi nama.','Enter the name of the new area.':'Isi nama area baru.','Choose the date.':'Pilih tanggal.','Write what was done that day.':'Tulis apa yang dikerjakan hari itu.','Hours must be between 0 and 24.':'Jam harus antara 0 dan 24.',
+'The period ends before it starts.':'Periode berakhir sebelum dimulai.','Fill in both the start and the end of the period, or leave both empty.':'Isi awal dan akhir periode, atau kosongkan keduanya.','This company already has a classroom with that name.':'Perusahaan ini sudah punya kelas dengan nama itu.',
+'Classroom saved':'Kelas tersimpan','Company saved':'Perusahaan tersimpan','Entry added':'Catatan ditambahkan','Row deleted':'Baris dihapus','Restored':'Dipulihkan','Filter saved':'Filter tersimpan','Saved filter deleted':'Filter tersimpan dihapus','Choose a saved filter first.':'Pilih filter tersimpan terlebih dahulu.',
+'Classroom deleted. Its participants are kept, not assigned.':'Kelas dihapus. Pesertanya tetap ada, belum ditentukan kelasnya.','User saved':'Pengguna tersimpan','User deleted':'Pengguna dihapus','A report holds 4 photos. Remove one first.':'Satu laporan memuat 4 foto. Hapus satu dulu.','No Name or NIS column found.':'Kolom Nama atau NIS tidak ditemukan.',
+'Cannot reach the server. Check your connection and the deployment URL.':'Tidak dapat menjangkau server. Periksa koneksi dan URL deployment.','Printing is not available in this browser.':'Pencetakan tidak tersedia di browser ini.','The report could not be prepared.':'Laporan tidak dapat disiapkan.','Loading from the spreadsheet...':'Memuat dari spreadsheet...',
+'In the print dialog, choose "Save as PDF" as the destination.':'Di dialog cetak, pilih "Save as PDF" sebagai tujuan.','This photo could not be made small enough.':'Foto ini tidak bisa diperkecil cukup.','The PowerPoint library did not load. Check your connection and reload.':'Pustaka PowerPoint gagal dimuat. Periksa koneksi lalu muat ulang.',
+'Saving':'Menyimpan','Saving...':'Menyimpan...','Saving participants':'Menyimpan peserta','Saving photo':'Menyimpan foto','Saving the entry':'Menyimpan catatan','Saving the setting':'Menyimpan pengaturan','Saving user':'Menyimpan pengguna','Deleting user':'Menghapus pengguna','Deleting the row':'Menghapus baris',
+'Deleting all data':'Menghapus semua data','Writing the final sheet':'Menulis sheet akhir','Click again to delete':'Klik lagi untuk menghapus','Sign in':'Masuk',
+'Use the username and passcode an admin gave you. The master admin leaves the username empty.':'Gunakan nama pengguna dan kode akses dari admin. Admin utama mengosongkan nama pengguna.','Wrong username or passcode.':'Nama pengguna atau kode akses salah.',
+/* weekdays and months (short and long) */
+'Mon':'Sen','Tue':'Sel','Wed':'Rab','Thu':'Kam','Fri':'Jum','Sat':'Sab','Sun':'Min'
+};
+const DAYS={Monday:'Senin',Tuesday:'Selasa',Wednesday:'Rabu',Thursday:'Kamis',Friday:'Jumat',Saturday:'Sabtu',Sunday:'Minggu',Mon:'Sen',Tue:'Sel',Wed:'Rab',Thu:'Kam',Fri:'Jum',Sat:'Sab',Sun:'Min'};
+const MONS={January:'Januari',February:'Februari',March:'Maret',April:'April',May:'Mei',June:'Juni',July:'Juli',August:'Agustus',September:'September',October:'Oktober',November:'November',December:'Desember',
+  Jan:'Jan',Feb:'Feb',Mar:'Mar',Apr:'Apr',Jun:'Jun',Jul:'Jul',Aug:'Agu',Sep:'Sep',Oct:'Okt',Nov:'Nov',Dec:'Des'};
+const LOW={};Object.keys(ID_DICT).forEach(k=>{LOW[k.toLowerCase()]=ID_DICT[k]});
+const W=k=>ID_DICT[k]!==undefined?ID_DICT[k]:k;
+const dateTok=new RegExp('\\b('+Object.keys(DAYS).concat(Object.keys(MONS)).join('|')+')\\b','g');
+const CH={Theory:'Teori',Practical:'Praktik',Attendance:'Kehadiran',Score:'Nilai','Final project':'Proyek akhir','Pre-test':'Pre-test','Post-test':'Post-test'};
+/* patterns for text that contains numbers or names: [regex, replacement function] */
+const P=[
+ [/^(\d+) h\/day$/,(m,a)=>a+' jam/hari'],
+ [/^: (.*)$/,(m,a)=>': '+trText(a)],
+ [/^(\d+) (Complete|Needs attention|Not started|In progress)$/,(m,a,b)=>a+' '+W(b)],
+ [/^(Examiner|Feedback|Final project name|Presentation date|Presentation score) (of|for) (.+)$/,(m,a,b,c)=>W(a)+(b==='of'?' ':' untuk ')+c],
+ [/^▲ (\d+) alpha$/,(m,a)=>'▲ '+a+' alpha'],
+ [/^● (Theory|Practical)$/,(m,a)=>'● '+W(a)],
+ [/^(\d+) of (\d+) days logged$/,(m,a,b)=>a+' dari '+b+' hari tercatat'],
+ [/^(\d+) of (\d+) complete$/,(m,a,b)=>a+' dari '+b+' selesai'],
+ [/^(\d+) of (\d+) scored$/,(m,a,b)=>a+' dari '+b+' dinilai'],
+ [/^(\d+) of (\d+) expected$/,(m,a,b)=>a+' dari '+b+' diharapkan'],
+ [/^of (\d+) expected$/,(m,a)=>'dari '+a+' diharapkan'],
+ [/^of (\d+) rows in$/,(m,a)=>'dari '+a+' baris masuk'],
+ [/^(\d+) dropped$/,(m,a)=>a+' dibuang'],
+ [/^(\d+) present$/,(m,a)=>a+' hadir'],[/^(\d+) days present$/,(m,a)=>a+' hari hadir'],[/^(\d+) day off$/,(m,a)=>a+' hari libur'],
+ [/^(\d+) areas?$/,(m,a)=>a+' area'],[/^(\d+) classrooms?$/,(m,a)=>a+' kelas'],[/^(\d+) participants?$/,(m,a)=>a+' peserta'],[/^(\d+) students?$/,(m,a)=>a+' siswa'],
+ [/^(\d+) still to present$/,(m,a)=>a+' belum presentasi'],[/^(\d+) things? to do$/,(m,a)=>a+' hal yang harus dikerjakan'],[/^(\d+) with alpha$/,(m,a)=>a+' dengan alpha'],
+ [/^(\d+)% of rows kept$/,(m,a)=>a+'% baris dipakai'],[/^(\d+) rows kept$/,(m,a)=>a+' baris dipakai'],
+ [/^(\d+) missing journal days?$/,(m,a)=>a+' hari jurnal kosong'],[/^(\d+) journal rows? to check$/,(m,a)=>a+' baris jurnal perlu dicek'],
+ [/^(\d+) missing$/,(m,a)=>a+' kosong'],[/^(\d+) to check$/,(m,a)=>a+' perlu dicek'],[/^remedial$/,()=>'remedial'],
+ [/^(\d+) of (\d+) students have (alpha|missing) days\. Open a student to see which dates\.$/,(m,a,b)=>a+' dari '+b+' siswa memiliki hari alpha. Buka siswa untuk melihat tanggalnya.'],
+ [/^No alpha days up to the last journal entry\.$/,()=>'Tidak ada hari alpha sampai catatan jurnal terakhir.'],
+ [/^(\d+) participants? in (\d+) class(?:es)?$/,(m,a,b)=>a+' peserta di '+b+' kelas'],
+ [/^(\d+) learning hours per day$/,(m,a)=>a+' jam belajar per hari'],[/^No period set$/,()=>'Periode belum diisi'],
+ [/^pass mark (\d+)$/,(m,a)=>'nilai lulus '+a],
+ [/^below (\d+)$/,(m,a)=>'di bawah '+a],
+ [/^(.+) \(pass mark (\d+)\)$/,(m,a,b)=>trText(a)+' (nilai lulus '+b+')'],
+ [/^Final project below the pass mark \((.*) of (\d+)\)$/,(m,a,b)=>'Proyek akhir di bawah nilai lulus ('+a+' dari '+b+')'],
+ [/^(.+), (Theory|Practical|Attendance|Score|Final project|Pre-test|Post-test): (.+)$/,(m,a,b,c)=>a+', '+CH[b]+': '+c],
+ [/^(.+): average ([\d.]+), KKM ([\d.]+), (\d+) scored$/,(m,a,b,c,d)=>a+': rata-rata '+b+', KKM '+c+', '+d+' dinilai'],
+ [/^2\. Modules and KKM \((\d+) selected\)$/,(m,a)=>'2. Modul dan KKM ('+a+' dipilih)'],
+ [/^(\d+(?:\.\d)?) to (\d+(?:\.\d)?)(.*)$/,(m,a,b,c)=>a+' ke '+b+c],
+ [/^(✓|\d+) (Setup|Journals|Data check|Scores|Final evaluation|Report)(?: \((.*)\))?$/,(m,n,l,x)=>n+' '+W(l)+(x?' ('+trText(x)+')':'')],
+ [/^(\d+) without a journal$/,(m,a)=>a+' tanpa jurnal'],[/^(\d+) with missing days$/,(m,a)=>a+' dengan hari kosong'],[/^(\d+) with rows to check$/,(m,a)=>a+' dengan baris perlu dicek'],
+ [/^(\d+) without scores$/,(m,a)=>a+' tanpa nilai'],[/^(\d+) not scored$/,(m,a)=>a+' belum dinilai'],[/^(\d+) students? without a classroom$/,(m,a)=>a+' siswa tanpa kelas'],
+ [/^Not saved\. (.+): enter the final project name before the score\.$/,(m,a)=>'Belum disimpan. '+a+': isi nama proyek akhir sebelum nilai.'],
+ [/^Not saved\. (.+): the score must be between 0 and 100\.$/,(m,a)=>'Belum disimpan. '+a+': nilai harus antara 0 dan 100.'],
+ [/^(.+) failed: (.*)$/,(m,a,b)=>trText(a)+' gagal: '+b],
+ [/^(Could not load the spreadsheet: |Upload failed: |Photo failed: |Could not restore: |Final evaluation data did not load: |In class data did not load: )(.*)$/,(m,a,b)=>({'Could not load the spreadsheet: ':'Gagal memuat spreadsheet: ','Upload failed: ':'Unggah gagal: ','Photo failed: ':'Foto gagal: ','Could not restore: ':'Gagal memulihkan: ','Final evaluation data did not load: ':'Data evaluasi akhir gagal dimuat: ','In class data did not load: ':'Data pelatihan kelas gagal dimuat: '}[a])+b],
+ [/^Deleted (.+)$/,(m,a)=>'Dihapus: '+a],
+ [/^(\d+) rows? for (.+)$/,(m,a,b)=>a+' baris untuk '+b],
+ [/^(\d+) days?$/,(m,a)=>a+' hari'],
+ [/^(\d+) pass(?:ed)?$/,(m,a)=>a+' lulus']
+];
+function dateTr(t){
+  if(!/\b(\d{4})\b|^\d{1,2} [A-Z][a-z]{2}$/.test(t))return t;
+  return t.replace(dateTok,(x)=>DAYS[x]||MONS[x]||x);
+}
+/* "Label: 3", "Alpha days (2)", "Dropped rows (0)": translate the label, keep the rest */
+function lead(t){
+  const m=/^([A-Za-z][A-Za-z ,]*?)(: ?| \(| )(\d.*)$/.exec(t);
+  if(!m)return null;
+  const k=ID_DICT[m[1]];if(k===undefined)return null;
+  return k+m[2]+m[3].replace(/ days?\b/,' hari');
+}
+function trText(raw){
+  const t=raw.replace(/\s+/g,' ').trim();
+  if(!t)return raw;
+  if(ID_DICT[t]!==undefined)return ID_DICT[t];
+  if(ID_DICT[raw.trim()]!==undefined)return ID_DICT[raw.trim()];
+  if(t.indexOf(' · ')>0)return t.split(' · ').map(trText).join(' · ');
+  for(const [re,fn] of P){const m=re.exec(t);if(m)return fn.apply(null,m)}
+  const d=dateTr(t);if(d!==t)return d;
+  const l=lead(t);if(l)return l;
+  if(LOW[t.toLowerCase()]!==undefined&&t===t.toUpperCase())return LOW[t.toLowerCase()].toUpperCase();
+  return t;
+}
+function tr(raw){
+  const lead_=/^\s*/.exec(raw)[0],trail=/\s*$/.exec(raw)[0],core=raw.trim();
+  if(!core)return raw;
+  const out=trText(core);
+  return out===core?raw:lead_+out+trail;
+}
+/* ---------- applying and undoing the translation ---------- */
+let lang=ls.get('ojt_lang')==='id'?'id':'en',busy=false,queued=false;
+const SKIP='SCRIPT,STYLE,TEXTAREA,[data-no-i18n],.desc';
+const ATTR=['placeholder','title','aria-label'];
+function walkTexts(root,fn){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentElement;if(!p||p.closest(SKIP))continue;fn(n)}}
+function toId(root){
+  walkTexts(root,n=>{
+    if(n.__t!==undefined&&n.nodeValue===n.__t)return;
+    const en=n.nodeValue,v=tr(en);
+    if(v!==en){n.__e=en;n.__t=v;n.nodeValue=v}else{delete n.__t;delete n.__e}
+  });
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    if(el.closest('[data-no-i18n]'))return;
+    el.__a=el.__a||{};
+    ATTR.forEach(a=>{const cur=el.getAttribute(a);if(!cur)return;const s=el.__a[a];if(s&&s[1]===cur)return;const v=tr(cur);if(v!==cur){el.__a[a]=[cur,v];el.setAttribute(a,v)}else delete el.__a[a]});
+  });
+}
+function toEn(root){
+  walkTexts(root,n=>{if(n.__t!==undefined&&n.nodeValue===n.__t){n.nodeValue=n.__e}delete n.__t;delete n.__e});
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    if(!el.__a)return;
+    ATTR.forEach(a=>{const s=el.__a[a];if(s&&el.getAttribute(a)===s[1])el.setAttribute(a,s[0])});el.__a=null;
+  });
+}
+function run(){
+  busy=true;try{if(lang==='id')toId(document.body);else toEn(document.body)}finally{busy=false;obs.takeRecords()}
+}
+const obs=new MutationObserver(()=>{if(busy||lang!=='id'||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;run()})});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+/* the PDF report is written in a separate document: translate its text before printing */
+const print1=printReport;
+printReport=function(title,html){
+  if(lang==='id'){
+    const d=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');
+    const w=document.createTreeWalker(d.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+    html=d.body.innerHTML;title=tr(title);
+  }
+  return print1(title,html);
+};
+/* ---------- the EN | ID switch in the top bar ---------- */
+const css=document.createElement('style');
+css.textContent='.langsw{display:inline-flex;border-radius:10px;overflow:hidden;border:1px solid rgba(128,128,128,.35);flex:none}.langsw button{border:0;padding:8px 11px;font:800 .75rem/1 inherit;background:var(--soft);color:inherit;cursor:pointer}.langsw button.on{background:#2563eb;color:#fff}.langsw button:focus-visible{outline:3px solid rgba(34,211,238,.55);outline-offset:-3px}';
+document.head.appendChild(css);
+const sw=document.createElement('div');sw.className='langsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.setAttribute('data-no-i18n','');
+sw.innerHTML='<button type="button" data-lang="en" title="English">EN</button><button type="button" data-lang="id" title="Bahasa Indonesia">ID</button>';
+$('#themeBtn').insertAdjacentElement('beforebegin',sw);
+function paint(){document.documentElement.lang=lang;sw.querySelectorAll('button').forEach(b=>{const on=b.dataset.lang===lang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+sw.addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===lang)return;
+  lang=b.dataset.lang;ls.set('ojt_lang',lang);paint();run();
+});
+window.LANG={get lang(){return lang},tr};
+paint();run();
 })();
 </script>
 </body>
