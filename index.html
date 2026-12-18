@@ -2325,7 +2325,7 @@ const score=(r,k,sid,m)=>num((r[k][sid]||{})[m]);
 function att(r,sid){const m=[...(r.ad[sid]||'')].filter(c=>c!=='-');return m.length?100*m.filter(c=>c==='H').length/m.length:num(r.att[sid])===''?null:num(r.att[sid])}
 function result(r,k,sid){
   const v=r.mods.map(m=>[score(r,k,sid,m.n),m.k]),done=v.length>0&&v.every(x=>x[0]!=='');
-  return {done,rem:v.some(x=>x[0]!==''&&x[0]<x[1]),avg:done?mean(v.map(x=>x[0])):null};
+  return {done,rem:v.some(x=>x[0]!==''&&x[0]<x[1]),avg:mean(v.map(x=>x[0]))};
 }
 const tag=x=>(x.rem?'<span class="pill warn">Remedial</span> ':'')+(!x.done?'<span class="pill">Incomplete</span>':x.rem?'':'<span class="pill">Passed</span>');
 const picker=()=>'<select data-ic="cls">'+S.classrooms.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc((S.ix.co.get(c.companyId)||{}).name||'')+' / '+esc(c.name)+'</option>').join('')+'</select>';
@@ -2462,6 +2462,7 @@ function graph(c){
     });
     g+=c.labels.map((l,i)=>{const x=45+w*(i+.5);return '<text transform="translate('+x+',246) rotate(-30)" text-anchor="end">'+esc(String(l).slice(0,10))+'</text>'}).join('');
   }
+  if(!c.series.some(q=>q[1].some(z=>z!=null&&z!==0)))g+=t(300,150,'No data yet');
   return '<div class="gbox"><div class="gt">'+esc(c.title)+'</div><svg viewBox="0 0 600 300" role="img" aria-label="'+esc(c.title)+'">'+g+'</svg></div>';
 }
 function charts(st,single){
@@ -2910,6 +2911,7 @@ css.textContent=`.fe [hidden]{display:none!important}
 .fe tr.rowlink:hover td{background:rgba(124,58,237,.08)}
 .fe .fb{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}`;
 document.head.appendChild(css);
+const cssG=document.createElement('style');cssG.textContent='.gbox{background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(67,56,202,.09)}.stage .gbox{box-shadow:none}';document.head.appendChild(cssG);
 
 /* ---------- small helpers ---------- */
 const mean=IC.mean;
@@ -3267,6 +3269,7 @@ const ID_DICT={
 'in this class':'di kelas ini','still to present':'belum presentasi','participants scored':'peserta sudah dinilai','at or above the pass mark':'di atas atau sama dengan nilai lulus','below the pass mark':'di bawah nilai lulus','Not yet scored':'Belum dinilai',
 'in class training':'pelatihan di kelas','all participants':'semua peserta','Edit classroom':'Ubah kelas',
 /* students, companies, upload */
+'No data yet':'Belum ada data',
 '1. In class training':'1. Pelatihan di kelas','2. On the job training':'2. Pelatihan di lapangan (OJT)','3. Final evaluation':'3. Evaluasi akhir','All companies':'Semua perusahaan','To check':'Perlu dicek','View details':'Lihat rincian','Review':'Tinjau',
 'Att.':'Hadir','Attend.':'Hadir','across all students':'di semua siswa','flagged by the rules':'ditandai oleh aturan','▲ No rows kept':'▲ Tidak ada baris dipakai','Remedial in class training':'Remedial di pelatihan kelas',
 'OJT hours by activity':'Jam OJT menurut kegiatan','OJT hours by unit':'Jam OJT menurut unit','Kept rows':'Baris dipakai','Dropped rows':'Baris dibuang','Rows kept, of':'Baris dipakai, dari','Check':'Cek','Hours by weekday':'Jam menurut hari','Hours per month':'Jam per bulan',
