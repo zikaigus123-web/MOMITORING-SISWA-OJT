@@ -2325,7 +2325,7 @@ const score=(r,k,sid,m)=>num((r[k][sid]||{})[m]);
 function att(r,sid){const m=[...(r.ad[sid]||'')].filter(c=>c!=='-');return m.length?100*m.filter(c=>c==='H').length/m.length:num(r.att[sid])===''?null:num(r.att[sid])}
 function result(r,k,sid){
   const v=r.mods.map(m=>[score(r,k,sid,m.n),m.k]),done=v.length>0&&v.every(x=>x[0]!=='');
-  return {done,rem:v.some(x=>x[0]!==''&&x[0]<x[1]),avg:mean(v.map(x=>x[0])),n:v.filter(x=>x[0]!=='').length,m:v.length};
+  return {done,rem:v.some(x=>x[0]!==''&&x[0]<x[1]),avg:(r.z&&v.some(x=>x[0]!==''))?v.reduce((p,x)=>p+(x[0]===''?0:x[0]),0)/v.length:mean(v.map(x=>x[0])),n:v.filter(x=>x[0]!=='').length,m:v.length};
 }
 const tag=x=>(x.rem?'<span class="pill warn">Remedial</span> ':'')+(!x.done?'<span class="pill">Incomplete</span>':x.rem?'':'<span class="pill">Passed</span>');
 const picker=()=>'<select data-ic="cls">'+S.classrooms.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc((S.ix.co.get(c.companyId)||{}).name||'')+' / '+esc(c.name)+'</option>').join('')+'</select>';
@@ -2729,7 +2729,7 @@ const t0=L=>L.reduce((n,s)=>n+an(s).kept.length,0);
 const dash5=VIEWS.icdash;
 VIEWS.icdash=()=>{const h=dash5();if(!DB||!S.ix.cl.has(cur))return h;
   const all=studs(cur),one=all.filter(s=>s.id===who),st=one.length?one:all,who2=one.length?one[0].name:'the whole class';
-  return h.replace('<div class="gg">',()=>'<div class="grid two">'+modBars(st,'sc','Theory mastery by module','Average theory score per module for '+esc(who2)+', strongest first. Choose a participant in the chart above to see one person.','','h3')+modBars(st,'pr','Practical mastery by module','Average practical score per module for '+esc(who2)+', strongest first.','','h3')+'</div>'+ojtBars(st,'grid two','','h3',' for '+esc(who2))+'<div class="gg">')};
+  return h.replace('<div class="gg">',()=>'<div class="grid two">'+modBars(st,'sc','Theory mastery by module','Average theory score per module for '+esc(who2)+', strongest first. Choose a participant in the chart above to see one person.','','h3')+modBars(st,'pr','Practical mastery by module','Average practical score per module for '+esc(who2)+', strongest first.','','h3')+'</div>'+'<div class="gg">')};
 /* Shared with the Final evaluation script */
 window.IC={get DB(){return DB},get busy(){return busy},get err(){return err},get cur(){return cur},set cur(v){cur=v},
   load,reset(){DB=null;err=''},rec,studs,result,score,att,mean,adv,graph,charts,PH,
@@ -3204,6 +3204,16 @@ VIEWS.dash=()=>{
   return m==null?h:h.slice(0,m)+tiles+h.slice(m);
 };
 
+
+/* ---------- Class setup: should a blank module count as 0 in the average? ---------- */
+const setupZ=VIEWS.icsetup;
+VIEWS.icsetup=()=>{
+  const h=setupZ();if(!IC.DB||!S.ix.cl.has(IC.cur))return h;
+  const on=!!IC.rec(IC.cur).z;
+  return h.replace('<div class="card"><h3>2.',()=>'<div class="card"><h3>Average score</h3><label class="mod'+(on?' on':'')+'">Count empty modules as 0 in the average<input type="checkbox" data-fe="zero"'+(on?' checked':'')+'></label><p class="muted small" style="margin:8px 0 0">Off: the average uses only the modules that have a score. On: the average is the sum of the scores divided by all modules of the class.</p></div><div class="card"><h3>2.');
+};
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.fe==='zero'&&IC.DB){IC.rec(IC.cur).z=t.checked;render()}});
+
 /* ---------- menu ---------- */
 const at=NAV.findIndex(n=>n[0]==='data');
 NAV.splice(at<0?NAV.length:at,0,['feeval','Final evaluation','ph-trophy'],['recap','Overall recap','ph-chart-pie-slice']);
@@ -3269,6 +3279,7 @@ const ID_DICT={
 'in this class':'di kelas ini','still to present':'belum presentasi','participants scored':'peserta sudah dinilai','at or above the pass mark':'di atas atau sama dengan nilai lulus','below the pass mark':'di bawah nilai lulus','Not yet scored':'Belum dinilai',
 'in class training':'pelatihan di kelas','all participants':'semua peserta','Edit classroom':'Ubah kelas',
 /* students, companies, upload */
+'Average score':'Nilai rata-rata','Count empty modules as 0 in the average':'Hitung modul yang kosong sebagai 0 pada rata-rata','Off: the average uses only the modules that have a score. On: the average is the sum of the scores divided by all modules of the class.':'Mati: rata-rata hanya memakai modul yang sudah ada nilainya. Hidup: rata-rata adalah jumlah nilai dibagi seluruh modul di kelas.','No scores entered yet.':'Belum ada nilai yang dimasukkan.',
 'No data yet':'Belum ada data',
 '1. In class training':'1. Pelatihan di kelas','2. On the job training':'2. Pelatihan di lapangan (OJT)','3. Final evaluation':'3. Evaluasi akhir','All companies':'Semua perusahaan','To check':'Perlu dicek','View details':'Lihat rincian','Review':'Tinjau',
 'Att.':'Hadir','Attend.':'Hadir','across all students':'di semua siswa','flagged by the rules':'ditandai oleh aturan','▲ No rows kept':'▲ Tidak ada baris dipakai','Remedial in class training':'Remedial di pelatihan kelas',
