@@ -529,7 +529,7 @@ body.role-pic :is([data-a=areasDlg],[data-a=clearAll],[data-v=rules],.zone){disp
 /* ============ CONFIG ============ */
 const CONFIG={
   // Apps Script web app URL (ends with /exec). Deploy: Execute as Me, Who has access: Anyone.
-  API_URL:"https://script.google.com/macros/s/AKfycbyGJuNcYfKTLuTgS6p3ddhuM9xnuxE0oPEPWWwCZ3MwlHVAOpaeQOVQzWYEAst8IO1w/exec"
+  API_URL:"https://script.google.com/macros/s/AKfycbzhmkH-ahmm91dJOWfqYxcc7qzXeWyQ2fbt4FmDXzOTHam1CScCSbYfNghrFwRqGhpZ/exec"
 };
 
 /* ---------- helpers ---------- */
@@ -2661,6 +2661,7 @@ VIEWS.home=()=>{
       ['Journals',n>0&&!noRows,!n?'add students':noRows?noRows+' without a journal':gap?gap+' with missing days':'',n?'upload':'companies'],
       ['Data check',n>0&&!noRows&&!chk,chk?chk+' with rows to check':'','data'],
       ['Scores',n>0&&!!DB&&!noScore,!DB?(err?'could not load':'loading'):noScore?noScore+' without scores':'','icscore']];
+    if(window.FE&&FE.on(c.id))steps.push(FE.step(c.id,st));
     steps.push(['Report',steps.every(x=>x[1]),'','report']);
     const next=steps.find(x=>!x[1]),name=((S.ix.co.get(c.companyId)||{}).name||'')+' / '+c.name;
     if(next&&next[2]&&next[2]!=='loading')todo.push('<p class="todo">'+link(next[3],c.id,next[0],'primary')+'<span><b>'+esc(name)+'</b>: '+esc(next[2])+'</span></p>');
@@ -2728,6 +2729,10 @@ const dash5=VIEWS.icdash;
 VIEWS.icdash=()=>{const h=dash5();if(!DB||!S.ix.cl.has(cur))return h;
   const all=studs(cur),one=all.filter(s=>s.id===who),st=one.length?one:all,who2=one.length?one[0].name:'the whole class';
   return h.replace('<div class="gg">',()=>'<div class="grid two">'+modBars(st,'sc','Theory mastery by module','Average theory score per module for '+esc(who2)+', strongest first. Choose a participant in the chart above to see one person.','','h3')+modBars(st,'pr','Practical mastery by module','Average practical score per module for '+esc(who2)+', strongest first.','','h3')+'</div>'+ojtBars(st,'grid two','','h3',' for '+esc(who2))+'<div class="gg">')};
+/* Shared with the Final evaluation script */
+window.IC={get DB(){return DB},get busy(){return busy},get err(){return err},get cur(){return cur},set cur(v){cur=v},
+  load,reset(){DB=null;err=''},rec,studs,result,score,att,mean,adv,graph,charts,PH,
+  persist:async id=>{await run('icSave',id,rec(id));snap[id]=JSON.stringify(rec(id))}};
 S.view='home';
 render();
 })();
@@ -2780,7 +2785,7 @@ document.addEventListener('click',async e=>{
 const H={rows:null,busy:false,err:'',q:'',f:'all'};
 NAV.push(['history','Change history','ph-clock-counter-clockwise']);TITLES.history='Change history';
 async function loadHist(){if(H.busy)return;H.busy=true;H.err='';try{H.rows=await run('loadHistory')}catch(e){H.err=errText(e)}H.busy=false;if(S.view==='history')render()}
-const act=a=>{const s=a.replace(/([A-Z])/g,' $1').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+const act=a=>{if(a==='feSaveMany')return 'Final evaluation saved';const s=a.replace(/([A-Z])/g,' $1').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
 const histRows=()=>{
   const q=H.q.trim().toLowerCase(),L=(H.rows||[]).filter(r=>(H.f==='all'||(H.f==='delete'?/^delete/.test(r.action):!/^delete/.test(r.action)))&&(!q||(r.action+' '+r.target+' '+r.detail+' '+r.role).toLowerCase().includes(q)));
   return L.length?L.map(r=>{const d=new Date(r.time);return '<tr><td style="white-space:nowrap">'+esc(isNaN(d)?r.time:d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</td><td>'+esc(r.user||r.role)+'</td><td><span class="pill '+(/^delete/.test(r.action)?'bad':'good')+'">'+esc(act(r.action))+'</span></td><td>'+esc(r.detail||r.target)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="muted">No changes match.</td></tr>';
@@ -2874,6 +2879,335 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-auth="out"]')){KEY='';try{sessionStorage.removeItem('ojtKey')}catch(x){}location.reload()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='uRole'){const a=$('#uArea');if(a)a.disabled=e.target.value==='admin'}});
+render();
+})();
+</script>
+<script>
+/* Final evaluation: final project name, presentation score, and the overall recap of every phase.
+   Load AFTER every other script. Needs window.IC from the In class training script. */
+(function(){
+"use strict";
+const IC=window.IC;
+if(!IC){console.error('Final evaluation: the In class training script did not load.');return}
+const PHASE={ic:'In class training',ojt:'OJT',fe:'Final evaluation'};
+const css=document.createElement('style');
+css.textContent=`.fe [hidden]{display:none!important}
+.fe .ph{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.fe .phc{background:var(--soft);border-radius:18px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fe .phc h3{margin:0}
+.fe .ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2)}
+.fe .ln:last-child{border-bottom:0}
+.fe .ln b{text-align:right;min-width:0;overflow-wrap:anywhere}
+.fe td input.txt{width:100%;min-width:150px;text-align:left}
+.fe td input.wide{min-width:230px}
+.fe td input[type=date]{width:auto}
+.fe .bigt{font-size:1.4rem;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.fe .seg3{display:flex;height:14px;border-radius:8px;overflow:hidden;background:rgba(128,128,128,.2)}
+.fe .seg3 i{display:block;height:100%}
+.fe .why{margin:6px 0 0;padding-left:18px}
+.fe td.l,.fe th.l{text-align:left}
+.fe tr.rowlink{cursor:pointer}
+.fe tr.rowlink:hover td{background:rgba(124,58,237,.08)}
+.fe .fb{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400}`;
+document.head.appendChild(css);
+
+/* ---------- small helpers ---------- */
+const mean=IC.mean;
+const fx=v=>v==null||v===''?'-':Number(v).toFixed(1);
+const pc=v=>v==null?'-':Math.round(v)+'%';
+const sn=v=>{const s=String(v==null?'':v).trim().replace(',','.'),n=Number(s);return s!==''&&isFinite(n)?n:''};
+const okScore=v=>v!==''&&v>=0&&v<=100;
+const studs=id=>S.students.filter(s=>s.classroomId===id);
+const cname=c=>((S.ix.co.get(c.companyId)||{}).name||'')+' / '+c.name;
+const grad=(a,b)=>'linear-gradient(135deg,'+a+','+b+')';
+const dk=(l,v,s,g)=>'<div class="dk" style="background:'+g+'"><small>'+l+'</small><b>'+v+'</b><span>'+esc(s||'')+'</span></div>';
+
+/* ---------- data: final evaluation per participant ---------- */
+const F=window.FE={data:null,busy:false,err:'',draft:{},kk:{},who:''};
+const blank=()=>({project:'',date:'',score:'',examiner:'',feedback:''});
+const saved=sid=>Object.assign(blank(),(F.data||{})[sid]);
+const get=sid=>F.draft[sid]||saved(sid);
+const norm=d=>JSON.stringify(Object.assign({},d,{score:sn(d.score)}));
+function put(sid,k,v){const d=F.draft[sid]||(F.draft[sid]=Object.assign({},saved(sid)));d[k]=v;if(norm(d)===norm(saved(sid)))delete F.draft[sid]}
+const dirty=()=>Object.keys(F.draft).length>0||Object.keys(F.kk).length>0;
+/* pass mark of a class is kept in the class record (field fk); 70 when not set */
+const kkm=id=>{const r=S.ix.cl.has(id)?IC.rec(id):null;return r&&typeof r.fk==='number'?r.fk:70};
+function status(sid,k){
+  const s=sn(get(sid).score);
+  if(!okScore(s))return {key:'none',label:'Not yet scored',cls:''};
+  return s>=k?{key:'pass',label:'Passed',cls:'good'}:{key:'low',label:'Remedial',cls:'warn'};
+}
+const pill=x=>'<span class="pill '+x.cls+'">'+esc(x.label)+'</span>';
+F.load=async()=>{if(F.busy)return;F.busy=true;F.err='';try{F.data=(await run('feLoad'))||{}}catch(e){F.err=errText(e)}F.busy=false;render()};
+F.ensure=()=>{if(!F.data&&!F.busy&&!F.err)F.load()};
+F.on=id=>{const r=IC.DB&&S.ix.cl.has(id)?IC.DB[id]:null;return !!IC.DB&&S.ix.cl.has(id)&&(!r||!r.phases||r.phases.includes(PHASE.fe))};
+F.step=(id,st)=>{
+  if(F.err)return ['Final evaluation',false,'could not load','feeval'];
+  if(!F.data){F.ensure();return ['Final evaluation',false,'loading','feeval']}
+  const k=kkm(id),none=st.filter(s=>status(s.id,k).key==='none').length;
+  return ['Final evaluation',st.length>0&&!none,st.length&&none?none+' not scored':'','feeval'];
+};
+
+/* ---------- page gate and pickers ---------- */
+const box=t=>'<div class="ic fe"><div class="card">'+t+'</div></div>';
+function gate(){
+  if(S.loading)return box('Loading…');
+  if(IC.err)return box('In class data did not load: '+esc(IC.err)+' <button class="btn soft" data-fe="retry">Try again</button>');
+  if(F.err)return box('Final evaluation data did not load: '+esc(F.err)+' <button class="btn soft" data-fe="retry">Try again</button>');
+  if(!IC.DB){if(!IC.busy)IC.load();return box('Loading…')}
+  if(!F.data){F.ensure();return box('Loading…')}
+  if(!S.classrooms.length)return box('No classes yet. Add a company and a classroom under Companies.');
+  return '';
+}
+const cid=()=>{if(!S.ix.cl.has(IC.cur))IC.cur=S.classrooms[0].id;return IC.cur};
+const picker=id=>'<select data-fe="cls" aria-label="Class">'+S.classrooms.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===id?' selected':'')+'>'+esc(cname(c))+'</option>').join('')+'</select>';
+const kpi=(l,v,s)=>'<div class="card kpi"><span class="muted">'+l+'</span><b>'+v+'</b><small>'+s+'</small></div>';
+function sumHtml(list,k){
+  const sc=list.map(s=>sn(get(s.id).score)).filter(okScore),n=list.length;
+  return kpi('Participants',n,'in this class')+kpi('Scored',sc.length+' of '+n,(n-sc.length)+' still to present')+kpi('Average score',fx(mean(sc)),'final project')+
+    kpi('Passed',sc.filter(v=>v>=k).length,'pass mark '+k)+kpi('Remedial',sc.filter(v=>v<k).length,'below '+k);
+}
+
+/* ---------- Final evaluation page: enter project name and score ---------- */
+VIEWS.feeval=()=>{
+  const g=gate();if(g)return g;
+  const id=cid(),c=S.ix.cl.get(id),r=IC.rec(id),st=studs(id),k=kkm(id),ro=S.role==='viewer',dis=ro?' disabled':'';
+  const on=r.phases.includes(PHASE.fe);
+  const rows=st.map(s=>{
+    const d=get(s.id),x=status(s.id,k),sc=sn(d.score),nm=esc(s.name);
+    return '<tr data-sid="'+esc(s.id)+'"><td class="nm">'+nm+(s.nis?'<br><small class="muted">'+esc(s.nis)+'</small>':'')+'</td>'+
+      '<td class="l"><input class="txt wide" data-fe="f" data-k="project" value="'+esc(d.project)+'" placeholder="Final project name" aria-label="Final project name of '+nm+'"'+dis+'></td>'+
+      '<td><input type="date" data-fe="f" data-k="date" value="'+esc(d.date)+'" aria-label="Presentation date of '+nm+'"'+dis+'></td>'+
+      '<td><input type="number" min="0" max="100" step="any" data-fe="f" data-k="score" value="'+esc(d.score)+'" aria-label="Presentation score of '+nm+'"'+(okScore(sc)&&sc<k?' class="low"':'')+dis+'></td>'+
+      '<td class="l"><input class="txt" data-fe="f" data-k="examiner" value="'+esc(d.examiner)+'" placeholder="Examiner" aria-label="Examiner of '+nm+'"'+dis+'></td>'+
+      '<td class="l"><input class="txt wide" data-fe="f" data-k="feedback" value="'+esc(d.feedback)+'" placeholder="Feedback" aria-label="Feedback for '+nm+'"'+dis+'></td>'+
+      '<td data-fest>'+pill(x)+'</td></tr>';
+  }).join('');
+  const banner=on?'':'<div class="card"><div class="row"><span class="pill warn">Final evaluation is not turned on for this class.</span>'+(ro?'':'<button class="btn soft" data-fe="enable">Turn it on</button>')+'</div></div>';
+  const bar='<div class="row">'+(ro?'':'<button class="btn primary" data-fe="save">Save</button>')+'<span class="pill warn" id="feDirty"'+(dirty()?'':' hidden')+'>Unsaved changes. Click Save to keep them.</span>'+
+    '<input type="search" data-find placeholder="Search participant" aria-label="Search participant"><label class="row">Pass mark <input type="number" min="0" max="100" data-fe="kkm" value="'+k+'"'+dis+'></label>'+
+    '<button class="btn soft" data-fe="xls">Download Excel</button><button class="btn soft" data-fe="recap">Open overall recap</button></div>';
+  const scored=st.some(s=>okScore(sn(get(s.id).score)));
+  const cn=key=>st.filter(s=>status(s.id,k).key===key).length;
+  const chart=scored?'<div class="gg">'+IC.graph({type:'bar',title:'Final project score per participant',labels:st.map(s=>s.name.split(' ')[0]),series:[['Score',st.map(s=>{const v=sn(get(s.id).score);return okScore(v)?v:null})]]})+
+    IC.graph({type:'doughnut',title:'Result (pass mark '+k+')',labels:['Passed','Remedial','Not yet scored'],series:[['Participants',[cn('pass'),cn('low'),cn('none')]]]})+'</div>':'';
+  return '<div class="ic fe"><div class="hero"><div><h2>Final evaluation</h2>'+esc(cname(c))+'</div>'+picker(id)+'</div>'+banner+
+    '<div class="grid" id="feSum">'+sumHtml(st,k)+'</div>'+
+    (st.length?bar+'<div class="card scroll"><table id="feTable"><thead><tr><th class="nm">Participant</th><th class="l">Final project name *</th><th>Presentation date</th><th>Score (0-100)</th><th class="l">Examiner</th><th class="l">Feedback</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+chart
+      :'<div class="card">No participants in this class. Add them under Companies.</div>')+'</div>';
+};
+
+/* update the status cells and summary while typing, without redrawing (keeps the cursor in place) */
+function refresh(){
+  const id=cid(),k=kkm(id);
+  document.querySelectorAll('#feTable tr[data-sid]').forEach(tr=>{
+    const sid=tr.dataset.sid,sc=sn(get(sid).score),td=tr.querySelector('[data-fest]'),inp=tr.querySelector('[data-k="score"]');
+    if(td)td.innerHTML=pill(status(sid,k));
+    if(inp)inp.classList.toggle('low',okScore(sc)&&sc<k);
+  });
+  const sm=$('#feSum');if(sm)sm.innerHTML=sumHtml(studs(id),k);
+  const dd=$('#feDirty');if(dd)dd.hidden=!dirty();
+}
+
+async function save(){
+  const list=[],bad=[];
+  Object.keys(F.draft).forEach(sid=>{
+    const d=F.draft[sid],s=S.students.find(x=>x.id===sid);if(!s)return;
+    const has=String(d.score).trim()!=='',sc=sn(d.score);
+    if(has&&!okScore(sc))bad.push(s.name+': the score must be between 0 and 100');
+    else if(has&&!String(d.project).trim())bad.push(s.name+': enter the final project name before the score');
+    else list.push({id:sid,project:String(d.project).trim(),date:d.date||'',score:has?sc:'',examiner:String(d.examiner).trim(),feedback:String(d.feedback).trim()});
+  });
+  if(bad.length){showMsg('Not saved. '+bad.join('. ')+'.');return}
+  showMsg('');
+  const ok=await guard('Saving',async()=>{
+    if(list.length)await run('feSaveMany',list);
+    for(const c of Object.keys(F.kk))await IC.persist(c);
+  });
+  if(ok){list.forEach(x=>{F.data[x.id]={project:x.project,date:x.date,score:x.score,examiner:x.examiner,feedback:x.feedback}});F.draft={};F.kk={};toast('Final evaluation saved');render()}
+}
+
+function xlsFinal(){
+  const id=cid(),c=S.ix.cl.get(id),k=kkm(id);
+  const rows=[['NIS','Name','Final project','Presentation date','Score','Pass mark','Result','Examiner','Feedback']].concat(studs(id).map(s=>{
+    const d=get(s.id);return [s.nis,s.name,d.project,d.date,sn(d.score),k,status(s.id,k).label,d.examiner,d.feedback]}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Final evaluation');
+  XLSX.writeFile(wb,'Final evaluation - '+c.name.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');
+}
+
+/* ---------- recap of one participant across all phases ---------- */
+const SL={off:['Not part of this class',''],none:['Not started',''],progress:['In progress',''],done:['Complete','good'],attn:['Needs attention','warn']};
+const stPill=(key,doneLabel)=>'<span class="pill '+SL[key][1]+'">'+esc(key==='done'&&doneLabel?doneLabel:SL[key][0])+'</span>';
+function recapOf(s){
+  const has=S.ix.cl.has(s.classroomId),r=has?IC.rec(s.classroomId):null,a=an(s),k=has?kkm(s.classroomId):70;
+  const t=has?IC.result(r,'sc',s.id):{},p=has?IC.result(r,'pr',s.id):{},at=has?IC.att(r,s.id):null;
+  const anyScore=has&&['sc','pr'].some(q=>Object.keys((r[q]||{})[s.id]||{}).length>0);
+  const icOn=has&&(r.phases.includes(PHASE.ic)||anyScore);
+  const icState=!icOn?'off':(!r.mods.length||!anyScore)?'none':(t.rem||p.rem)?'attn':(t.done&&p.done)?'done':'progress';
+  const ad=has&&r.pp?(IC.adv([s]).rows[0]||null):null;
+  const days=a.dates.length,gaps=a.gaps.length,chk=a.checks.size;
+  const ojtOn=(has&&r.phases.includes(PHASE.ojt))||s.rows.length>0;
+  const ojtState=!ojtOn?'off':!s.rows.length?'none':(gaps||chk)?'attn':'done';
+  const d=get(s.id),sc=sn(d.score),x=status(s.id,k);
+  const feOn=(has&&r.phases.includes(PHASE.fe))||okScore(sc)||!!String(d.project).trim();
+  const feState=!feOn?'off':x.key==='pass'?'done':x.key==='low'?'attn':String(d.project).trim()?'progress':'none';
+  const why=[];
+  if(icOn&&(t.rem||p.rem))why.push('Remedial in class training');
+  if(ojtOn&&gaps)why.push(gaps+' missing journal day'+(gaps>1?'s':''));
+  if(ojtOn&&chk)why.push(chk+' journal row'+(chk>1?'s':'')+' to check');
+  if(feState==='attn')why.push('Final project below the pass mark ('+fx(sc)+' of '+k+')');
+  const live=[icState,ojtState,feState].filter(z=>z!=='off');
+  const overall=why.length?{key:'attn',label:'Needs attention',cls:'warn'}:live.length&&live.every(z=>z==='done')?{key:'done',label:'Complete',cls:'good'}:live.every(z=>z==='none')?{key:'none',label:'Not started',cls:''}:{key:'progress',label:'In progress',cls:''};
+  return {s,has,r,k,a,t,p,at,ad,
+    ic:{on:icOn,state:icState},
+    ojt:{on:ojtOn,state:ojtState,days,gaps,chk,hours:a.hours,elapsed:a.elapsed,cov:a.elapsed?100*days/a.elapsed:null},
+    fe:{on:feOn,state:feState,d,sc:okScore(sc)?sc:'',x},why,overall};
+}
+
+/* ---------- recap page ---------- */
+const COLR={done:'#16a34a',progress:'#2563eb',attn:'#d97706',none:'#94a3b8'};
+function progressCard(R){
+  const rows=[['In class training','ic'],['On the job training','ojt'],['Final evaluation','fe']].map(([l,key])=>{
+    const on=R.filter(x=>x[key].state!=='off'),n=on.length,done=on.filter(x=>x[key].state==='done').length;
+    const seg=['done','progress','attn','none'].map(z=>{const m=on.filter(x=>x[key].state===z).length;return m?'<i style="width:'+(100*m/n)+'%;background:'+COLR[z]+'" title="'+m+' '+esc(SL[z][0])+'"></i>':''}).join('');
+    return '<div style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>'+l+'</b><span class="muted small">'+(n?done+' of '+n+' complete':'Not used by this class')+'</span></div><div class="seg3">'+seg+'</div></div>';
+  }).join('');
+  return '<div class="card"><h3>Phase progress</h3>'+rows+'<div class="row small" style="margin-top:14px">'+['done','progress','attn','none'].map(z=>'<span><b style="color:'+COLR[z]+'">■</b> '+esc(SL[z][0])+'</span>').join('')+'</div></div>';
+}
+const na='<td class="muted">n/a</td>';
+function classRecap(id){
+  const st=studs(id),R=st.map(recapOf),k=kkm(id),fs=R.map(x=>x.fe.sc).filter(v=>v!==''),first=R.map(x=>x.s.name.split(' ')[0]);
+  const nd=R.filter(x=>x.overall.key==='done').length,na2=R.filter(x=>x.overall.key==='attn').length;
+  const tiles='<div class="dash-k">'+dk('Participants',R.length,'in this class',grad('#2563eb','#4f46e5'))+dk('Complete',nd,'all phases done',grad('#16a34a','#047857'))+dk('Needs attention',na2,'see the list below',grad('#d97706','#c2410c'))+
+    dk('Theory average',fx(mean(R.map(x=>x.t.avg))),'in class training',grad('#7c3aed','#db2777'))+dk('Practical average',fx(mean(R.map(x=>x.p.avg))),'in class training',grad('#0d9488','#0e7490'))+
+    dk('OJT hours',fmtH(R.reduce((n,x)=>n+x.ojt.hours,0)),'all participants',grad('#4338ca','#6d28d9'))+dk('Final project average',fx(mean(fs)),fs.length+' of '+R.length+' scored',grad('#db2777','#be123c'))+'</div>';
+  const fe=R.filter(x=>x.fe.on),cnt=key=>fe.filter(x=>x.fe.x.key===key).length;
+  const charts='<div class="gg">'+IC.graph({type:'bar',title:'Theory, practical and final project per participant',labels:first,series:[['Theory',R.map(x=>x.t.avg==null?null:x.t.avg)],['Practical',R.map(x=>x.p.avg==null?null:x.p.avg)],['Final project',R.map(x=>x.fe.sc===''?null:x.fe.sc)]]})+
+    (fe.length?IC.graph({type:'doughnut',title:'Final project result (pass mark '+k+')',labels:['Passed','Remedial','Not yet scored'],series:[['Participants',[cnt('pass'),cnt('low'),cnt('none')]]]}):'')+'</div>';
+  const need=R.filter(x=>x.why.length);
+  const table='<div class="card scroll"><table><thead><tr><th class="nm">Participant</th><th>Theory</th><th>Practical</th><th>Attendance</th><th>OJT days</th><th>OJT hours</th><th>Missing days</th><th class="l">Final project</th><th>Final score</th><th>Overall</th></tr></thead><tbody>'+
+    R.map(x=>'<tr class="rowlink" data-fe="open" data-id="'+esc(x.s.id)+'"><td class="nm">'+esc(x.s.name)+'</td>'+
+      (x.ic.on?'<td'+(x.t.rem?' class="low"':'')+'>'+fx(x.t.avg)+'</td><td'+(x.p.rem?' class="low"':'')+'>'+fx(x.p.avg)+'</td><td>'+(x.at==null?'-':pc(x.at))+'</td>':na+na+na)+
+      (x.ojt.on?'<td>'+x.ojt.days+'</td><td>'+fmtH(x.ojt.hours)+'</td><td'+(x.ojt.gaps?' class="low"':'')+'>'+x.ojt.gaps+'</td>':na+na+na)+
+      (x.fe.on?'<td class="l">'+(esc(x.fe.d.project)||'<span class="muted">-</span>')+'</td><td'+(x.fe.x.key==='low'?' class="low"':'')+'>'+fx(x.fe.sc)+'</td>':na+na)+
+      '<td><span class="pill '+x.overall.cls+'">'+esc(x.overall.label)+'</span></td></tr>').join('')+'</tbody></table></div>';
+  const bar='<div class="row"><button class="btn primary" data-fe="pdfAll">PDF: one page per participant</button><button class="btn soft" data-fe="xlsRecap">Download Excel</button><button class="btn soft" data-fe="edit" data-c="'+esc(id)+'">Enter final evaluation</button><span class="muted small">Click a row to open one participant.</span></div>';
+  return bar+tiles+progressCard(R)+charts+'<div class="card"><h3>To follow up</h3>'+(need.length?need.map(x=>'<p style="margin:0 0 8px"><button class="btn soft" data-fe="open" data-id="'+esc(x.s.id)+'">'+esc(x.s.name)+'</button> '+esc(x.why.join(' · '))+'</p>').join(''):'<p class="muted">Nothing needs attention.</p>')+'</div>'+
+    '<h3 style="margin:0">Every participant at a glance</h3>'+table;
+}
+const ln=(l,v)=>'<div class="ln"><span class="muted">'+l+'</span><b>'+v+'</b></div>';
+const gainTxt=g=>g==null?'':' ('+(g>0?'+':'')+g.toFixed(1)+'%)';
+function studentRecap(id){
+  const s=S.students.find(x=>x.id===id),R=recapOf(s),c=S.ix.cl.get(s.classroomId),r=R.r;
+  const hero='<div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(s.name)+'</h2><span class="muted">'+esc(s.nis?'NIS '+s.nis+' · ':'')+esc(c?cname(c):'No classroom')+'</span></div><div class="row"><span class="pill '+R.overall.cls+'">'+esc(R.overall.label)+'</span><button class="btn primary" data-fe="pdfOne" data-id="'+esc(id)+'">PDF recap</button><button class="btn soft" data-fe="back">All participants</button></div></div>'+
+    (R.why.length?'<ul class="why">'+R.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>':'')+'</div>';
+  const off='<p class="muted">This phase is not part of this class.</p>';
+  const icCard='<div class="phc"><div class="row" style="justify-content:space-between"><h3>1. In class training</h3>'+stPill(R.ic.state,'Complete')+'</div>'+(R.ic.on?
+    ln('Theory average',fx(R.t.avg)+(R.t.rem?' · remedial':''))+ln('Practical average',fx(R.p.avg)+(R.p.rem?' · remedial':''))+ln('Attendance',R.at==null?'-':pc(R.at))+
+    (R.ad?ln('Pre-test to post-test',fx(R.ad.pre)+' to '+fx(R.ad.post)+gainTxt(R.ad.g)):''):off)+'</div>';
+  const o=R.ojt;
+  const ojtCard='<div class="phc"><div class="row" style="justify-content:space-between"><h3>2. On the job training</h3>'+stPill(R.ojt.state,'On track')+'</div>'+(o.on?
+    ln('Journal days',o.days+(o.elapsed?' of '+o.elapsed+' expected':''))+ln('Hours',fmtH(o.hours))+ln('Journal coverage',pc(o.cov))+ln('Missing days',o.gaps)+ln('Rows to check',o.chk):off)+'</div>';
+  const f=R.fe,d=f.d;
+  const feCard='<div class="phc"><div class="row" style="justify-content:space-between"><h3>3. Final evaluation</h3>'+stPill(f.state,'Passed')+'</div>'+(f.on?
+    (String(d.project).trim()?'<div class="bigt">'+esc(d.project)+'</div>':'<p class="muted">No final project entered yet.</p>')+
+    ln('Presentation score',f.sc===''?'-':fx(f.sc)+' (pass mark '+R.k+')')+ln('Presentation date',d.date?esc(fmtD(d.date)):'-')+ln('Examiner',esc(d.examiner)||'-')+
+    (String(d.feedback).trim()?ln('Feedback','<span class="fb">'+esc(d.feedback)+'</span>'):'')+(S.role==='viewer'||!c?'':'<div><button class="btn soft" data-fe="edit" data-c="'+esc(s.classroomId)+'">Edit</button></div>'):off)+'</div>';
+  const mods=R.ic.on&&r&&r.mods.length&&R.ic.state!=='none'?'<div class="gg">'+IC.graph(IC.charts([s],true)[0])+'<div class="card scroll"><h3>Module scores</h3><table><thead><tr><th class="nm">Module</th><th>KKM</th><th>Theory</th><th>Practical</th></tr></thead><tbody>'+
+    r.mods.map(m=>{const a=IC.score(r,'sc',s.id,m.n),b=IC.score(r,'pr',s.id,m.n);return '<tr><td class="nm">'+esc(m.n)+'</td><td>'+m.k+'</td><td'+(a!==''&&a<m.k?' class="low"':'')+'>'+a+'</td><td'+(b!==''&&b<m.k?' class="low"':'')+'>'+b+'</td></tr>'}).join('')+'</tbody></table></div></div>':'';
+  const kept=R.a.kept;
+  const ojtBars=o.on&&o.hours?'<div class="grid two"><div class="card"><h3>OJT hours by activity</h3>'+hbars(group(kept,'act','No activity label'),'h')+'</div><div class="card"><h3>OJT hours by unit</h3>'+hbars(group(kept,'unit','No unit'),'h')+'</div></div>':'';
+  return hero+'<div class="ph">'+icCard+ojtCard+feCard+'</div>'+mods+ojtBars;
+}
+VIEWS.recap=()=>{
+  const g=gate();if(g)return g;
+  const id=cid(),c=S.ix.cl.get(id),st=studs(id);
+  if(F.who&&!st.some(s=>s.id===F.who))F.who='';
+  const sel='<select data-fe="who" aria-label="Participant"><option value="">All participants</option>'+st.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===F.who?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>';
+  const head='<div class="hero"><div><h2>Overall recap</h2>'+esc(cname(c))+'</div><div class="row">'+picker(id)+sel+'</div></div>';
+  if(!st.length)return '<div class="ic fe">'+head+'<div class="card">No participants in this class. Add them under Companies.</div></div>';
+  return '<div class="ic fe">'+head+(F.who?studentRecap(F.who):classRecap(id))+'</div>';
+};
+
+/* ---------- PDF and Excel of the recap ---------- */
+function sheet(R,first){
+  const s=R.s,c=S.ix.cl.get(s.classroomId),co=c&&S.ix.co.get(c.companyId),f=R.fe,d=f.d,o=R.ojt,r=R.r;
+  const info=rows=>'<table class="info"><tbody>'+rows.map(x=>kv(x[0],x[1])).join('')+'</tbody></table>';
+  const none=t=>'<p class="note">'+t+'</p>';
+  let h='<div class="sec'+(first?' first':'')+'"><div class="head"><div><div class="kick">PARTICIPANT RECAP</div><h1>'+esc(s.name)+'</h1><div class="note">'+esc([s.nis&&'NIS '+s.nis,co&&co.name,c&&c.name].filter(Boolean).join(' · '))+'</div></div><div class="meta">'+esc(new Date().toLocaleDateString('en-GB'))+'<br><b>'+esc(R.overall.label)+'</b></div></div>';
+  h+='<div class="kpis">'+rk('big','Overall',esc(R.overall.label))+rk('','Theory average',fx(R.t.avg))+rk('','Practical average',fx(R.p.avg))+rk('','Final project',f.sc===''?'-':fx(f.sc))+'</div>';
+  h+='<h2>1. In class training</h2>';
+  if(!R.ic.on)h+=none('Not part of this class.');
+  else{
+    h+=info([['Theory average',fx(R.t.avg)+(R.t.rem?' (remedial)':'')],['Practical average',fx(R.p.avg)+(R.p.rem?' (remedial)':'')],['Attendance',R.at==null?'-':pc(R.at)]].concat(R.ad?[['Pre-test to post-test',fx(R.ad.pre)+' to '+fx(R.ad.post)+gainTxt(R.ad.g)]]:[]));
+    if(r.mods.length)h+='<table style="margin-top:8px"><thead><tr><th>Module</th><th class="num">KKM</th><th class="num">Theory</th><th class="num">Practical</th></tr></thead><tbody>'+r.mods.map(m=>'<tr><td>'+esc(m.n)+'</td><td class="num">'+m.k+'</td><td class="num">'+IC.score(r,'sc',s.id,m.n)+'</td><td class="num">'+IC.score(r,'pr',s.id,m.n)+'</td></tr>').join('')+'</tbody></table>';
+  }
+  h+='<h2>2. On the job training</h2>';
+  h+=o.on?info([['Journal days',o.days+(o.elapsed?' of '+o.elapsed+' expected':'')],['Hours',fmtH(o.hours)],['Journal coverage',pc(o.cov)],['Missing days',String(o.gaps)],['Rows to check',String(o.chk)]]):none('Not part of this class.');
+  h+='<h2>3. Final evaluation</h2>';
+  h+=f.on?info([['Final project',d.project||'-'],['Presentation date',d.date?fmtD(d.date):'-'],['Presentation score',f.sc===''?'-':fx(f.sc)],['Pass mark',String(R.k)],['Result',f.x.label],['Examiner',d.examiner||'-'],['Feedback',d.feedback||'-']]):none('Not part of this class.');
+  if(R.why.length)h+='<h2>Points to follow up</h2><ul>'+R.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>';
+  return h+'<div class="sign"><div class="sigrow"><div>Trainer</div><div>Area PIC</div><div>Date</div></div></div></div>';
+}
+function pdfRecap(list,title){if(!list.length){toast('No participants to print.');return}printReport(title,list.map((x,i)=>sheet(x,!i)).join(''))}
+function xlsRecap(){
+  const id=cid(),c=S.ix.cl.get(id),R=studs(id).map(recapOf);
+  const rows=[['NIS','Name','Theory average','Practical average','Attendance %','OJT days','OJT hours','Missing days','Rows to check','Final project','Presentation date','Final score','Pass mark','Final result','Overall','Points to follow up']].concat(R.map(x=>[
+    x.s.nis,x.s.name,x.t.avg==null?'':+x.t.avg.toFixed(1),x.p.avg==null?'':+x.p.avg.toFixed(1),x.at==null?'':Math.round(x.at),x.ojt.days,+x.ojt.hours.toFixed(1),x.ojt.gaps,x.ojt.chk,
+    x.fe.d.project,x.fe.d.date,x.fe.sc,x.k,x.fe.on?x.fe.x.label:'n/a',x.overall.label,x.why.join('; ')]));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Recap');
+  XLSX.writeFile(wb,'Recap - '+c.name.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+  const t=e.target;if(t.dataset.fe!=='f')return;
+  put(t.closest('tr').dataset.sid,t.dataset.k,t.value);refresh();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,a=t.dataset.fe;if(!a)return;
+  if(a==='cls'){IC.cur=t.value;F.who='';render()}
+  else if(a==='who'){F.who=t.value;render();window.scrollTo({top:0})}
+  else if(a==='kkm'){const v=sn(t.value);if(okScore(v)){const id=cid();IC.rec(id).fk=v;F.kk[id]=1;refresh()}}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fe]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
+  const a=b.dataset.fe;
+  if(a==='retry'){IC.reset();F.err='';F.data=null;render()}
+  else if(a==='save')save();
+  else if(a==='xls')xlsFinal();
+  else if(a==='xlsRecap')xlsRecap();
+  else if(a==='recap')go('recap');
+  else if(a==='open'){F.who=b.dataset.id;render();window.scrollTo({top:0})}
+  else if(a==='back'){F.who='';render()}
+  else if(a==='edit'){IC.cur=b.dataset.c;go('feeval')}
+  else if(a==='enable'){const id=cid(),r=IC.rec(id);r.phases=IC.PH.filter(p=>p===PHASE.fe||r.phases.includes(p));guard('Saving',()=>IC.persist(id)).then(render)}
+  else if(a==='pdfOne'){const s=S.students.find(x=>x.id===b.dataset.id);if(s)pdfRecap([recapOf(s)],'Recap - '+s.name)}
+  else if(a==='pdfAll'){const id=cid();pdfRecap(studs(id).map(recapOf),'Recap - '+S.ix.cl.get(id).name)}
+});
+addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- Overall dashboard: add the Final evaluation tiles ---------- */
+const dash=VIEWS.dash;
+VIEWS.dash=()=>{
+  const h=dash();
+  if(S.loading||!IC.DB)return h;
+  if(!F.data){F.ensure();return h}
+  const L=VS().filter(s=>S.ix.cl.has(s.classroomId)&&F.on(s.classroomId)||okScore(sn(get(s.id).score)));
+  if(!L.length)return h;
+  const sc=L.map(s=>({v:sn(get(s.id).score),k:kkm(s.classroomId)})).filter(x=>okScore(x.v));
+  const tiles='<h3 class="dh">Final evaluation</h3><div class="dash-k">'+dk('Presented',sc.length+' of '+L.length,'participants scored',grad('#db2777','#9d174d'))+dk('Average score',fx(mean(sc.map(x=>x.v))),'final project',grad('#7c3aed','#4338ca'))+
+    dk('Passed',sc.filter(x=>x.v>=x.k).length,'at or above the pass mark',grad('#16a34a','#047857'))+dk('Remedial',sc.filter(x=>x.v<x.k).length,'below the pass mark',grad('#d97706','#c2410c'))+dk('Not yet scored',L.length-sc.length,'still to present',grad('#475569','#1e293b'))+'</div>';
+  const m=['<div class="gg">','<div class="grid2">'].map(x=>h.indexOf(x)).filter(i=>i>=0).sort((p,q)=>p-q)[0];
+  return m==null?h:h.slice(0,m)+tiles+h.slice(m);
+};
+
+/* ---------- menu ---------- */
+const at=NAV.findIndex(n=>n[0]==='data');
+NAV.splice(at<0?NAV.length:at,0,['feeval','Final evaluation','ph-trophy'],['recap','Overall recap','ph-chart-pie-slice']);
+Object.assign(TITLES,{feeval:'Final evaluation',recap:'Overall recap'});
+const sideFe=renderSide;
+renderSide=function(){sideFe();const b=$('#nav [data-v="feeval"]');if(b)b.insertAdjacentHTML('beforebegin','<div class="navgrp">Final evaluation</div>')};
 render();
 })();
 </script>
